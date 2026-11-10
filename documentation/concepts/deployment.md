@@ -32,8 +32,14 @@ content of the live website).
 
 ```bash
 php bin/frootbox migrate        # backs up the database first
-php bin/frootbox cache:clear
 ```
+
+Live, the core empties `var/cache` by itself on the first request after
+new code: when the installed packages change (`composer install` or
+`update`) or when the file `BUILD` in the project names another build,
+as every build of the workbench does. Compiled templates and cached pages
+then come from the new code. Only after copying single files by hand,
+run `php bin/frootbox cache:clear`.
 
 Migrations only run forward. Read the Upgrade section of the
 [changelog](../../CHANGELOG.md) before a new second digit (`0.1` to

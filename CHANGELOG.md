@@ -495,6 +495,13 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Changed
 
+- Core: live, `var/cache` empties itself on the first request after new
+  code, when the installed packages or the file `BUILD` change (every
+  build of the workbench writes a new one). Compiled templates, the
+  container and cached pages no longer outlive an upload; `cache:clear`
+  keeps the marker and is only needed after copying single files by
+  hand. The deploy guide of `workbench build` drops the step.
+
 - Events: "Courses soon" shows the next published dates, also sold-out
   ones and ones not bookable online. Instead of the button such a date
   says why: sold out, booking opens soon, or booking by phone or in

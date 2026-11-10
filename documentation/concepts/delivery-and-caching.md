@@ -5,9 +5,10 @@
 Live (`APP_ENV=prod`), a guest gets each page from a **full-page cache**:
 the HTML is built once and then delivered without database queries.
 Every action that changes what visitors see empties it, including the
-actions of modules that write through a repository; drafts don't. After
-a deployment with changed templates,
-run:
+actions of modules that write through a repository; drafts don't. New
+code empties it too: on the first request after the installed packages
+or the file `BUILD` change, the core empties all of `var/cache`. After
+copying single templates by hand, run:
 
 ```bash
 php bin/frootbox cache:clear

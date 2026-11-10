@@ -56,7 +56,7 @@ php bin/frootbox blocks:check                   # schemas, templates, previews
 php bin/frootbox extension:check                # names, migrations, licenses of extensions/*
 php bin/frootbox seed content.yaml              # pages and media from a file ("upload" step, then media.create)
 php bin/frootbox actions                        # every action and query
-php bin/frootbox cache:clear                    # live, after changed templates
+php bin/frootbox cache:clear                    # live, after copying single files by hand
 php bin/frootbox about                          # version, environment, database
 ```
 
@@ -64,9 +64,11 @@ After `make:extension`, run `composer require acme/site` once, then every
 change shows up directly. Set `theme: acme/site` in `config/app.yaml`.
 
 `APP_ENV=dev` in `.env` turns off every cache: change a file, reload the
-page. Live (`APP_ENV=prod`) guests get cached pages; run `cache:clear`
-after a deployment. Without a console, a superuser empties the cache
-under **Extensions** in the backend (action `system.cache-clear`).
+page. Live (`APP_ENV=prod`) guests get cached pages and templates are
+compiled; the core empties `var/cache` by itself when the installed
+packages or the file `BUILD` change. After copying single files by
+hand, run `cache:clear`, or without a console, a superuser empties the
+cache under **Extensions** in the backend (action `system.cache-clear`).
 
 ## Modules
 
