@@ -20,6 +20,14 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Price lists: the new module `frootbox/price-lists` shows prices in the
+  style of a menu. A list has sections with items, each with an optional
+  number, a name, a description and one to four prices with a label such
+  as "250 g", in every language. Drafts and versions as for every content,
+  the block `frootbox/price-lists/PriceList`, the screen "Price lists" and
+  the actions `frootbox/price-lists/list.*`. The demo of Bohnenglück shows
+  the coffees with it.
+
 - Workbench: `build --since <build> --force-with-content` puts the
   database and the media into the diff too, for a website that is
   maintained locally only. Uploaded, it replaces the content on the

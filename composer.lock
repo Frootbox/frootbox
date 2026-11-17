@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8ed1914b718a9d171d05357b01a25a34",
+    "content-hash": "b0acf89d8caf215528108d307c8efd7a",
     "packages": [
         {
             "name": "anthropic-ai/sdk",
@@ -969,7 +969,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/modules/events",
-                "reference": "c1e7eb9a305867716c0aa286ccca71c57dcd58df"
+                "reference": "9fdc8c622b072158150ace6e28f0e06c680eadc2"
             },
             "require": {
                 "frootbox/core": "^0.1",
@@ -1002,7 +1002,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Events for the Frootbox CMS: dates with place and drafts, categories, upcoming and past events with an address for each, the next events as teasers and a calendar file",
+            "description": "Events for the Frootbox CMS: dates with place and drafts, categories, upcoming and past events with an address for each, the next events as teasers and a calendar file, and courses with free seats and a booking form from a provider",
             "homepage": "https://github.com/Frootbox/frootbox/tree/main/packages/modules/events",
             "keywords": [
                 "calendar",
@@ -1309,6 +1309,62 @@
             }
         },
         {
+            "name": "frootbox/price-lists",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/modules/price-lists",
+                "reference": "fa1b5410fa8ca9d02997fd8ac4d89ee7d88433cb"
+            },
+            "require": {
+                "frootbox/core": "^0.1",
+                "frootbox/database": "^0.1",
+                "php": ">=8.5",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0"
+            },
+            "suggest": {
+                "frootbox/backend": "The screen for the price lists"
+            },
+            "type": "frootbox-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Frootbox\\PriceLists\\": "src/",
+                    "Frootbox\\PriceLists\\Migrations\\": "migrations/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Frootbox\\PriceLists\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Price lists for the Frootbox CMS in the style of a menu: sections, items with number, description and up to four prices, drafts and a block for any theme",
+            "homepage": "https://github.com/Frootbox/frootbox/tree/main/packages/modules/price-lists",
+            "keywords": [
+                "cms",
+                "frootbox",
+                "menu",
+                "prices"
+            ],
+            "support": {
+                "issues": "https://github.com/Frootbox/frootbox/issues",
+                "source": "https://github.com/frootbox-packages/price-lists",
+                "docs": "https://github.com/Frootbox/frootbox/tree/main/documentation"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "frootbox/rich-text",
             "version": "dev-main",
             "dist": {
@@ -1468,7 +1524,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/modules/shop",
-                "reference": "8df5f04caf8b100d7aa90cda0f4a88fc64ca39ea"
+                "reference": "c7835208231fdb6f666cc6ba079206c198d8e38d"
             },
             "require": {
                 "frootbox/core": "^0.1",
@@ -1482,7 +1538,8 @@
                 "symfony/console": "^8.1"
             },
             "suggest": {
-                "avaro/shop": "Avaro as the shop behind the website"
+                "avaro/shop": "Avaro as the shop behind the website",
+                "frootbox/backend": "The screen of the sync of the catalog"
             },
             "type": "frootbox-extension",
             "extra": {
@@ -8958,6 +9015,7 @@
         "frootbox/migrate-frootbox1": 20,
         "frootbox/news": 20,
         "frootbox/people": 20,
+        "frootbox/price-lists": 20,
         "frootbox/rich-text": 20,
         "frootbox/search": 20,
         "frootbox/seo": 20,

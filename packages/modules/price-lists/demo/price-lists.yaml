@@ -1,0 +1,102 @@
+# A demo price list in German and English for the demo of Bohnenglück:
+#
+#     php bin/frootbox seed frootbox/price-lists:demo/price-lists.yaml
+#
+# The coffees as a menu with prices for 250 g and 1 kg, shown on the page
+# "Unsere Sorten" (the first page below the start page) after the coffees
+# always on the shelf.
+
+- page.tree: {}
+  as: tree
+
+- frootbox/price-lists/list.create:
+    translations:
+      de: { title: Preisliste, intro: 'Ganze Bohne oder gemahlen, für Siebträger, Filter, French Press oder Kanne.', note: 'Alle Preise inkl. MwSt., zzgl. Versand. Ab 30 Euro versenden wir innerhalb Deutschlands kostenlos.' }
+      en: { title: Price list, intro: 'Whole bean or ground, for espresso machine, filter, French press or pot.', note: 'All prices include VAT, plus shipping. Shipping within Germany is free from 30 euros.' }
+    currency: EUR
+  as: list
+
+- frootbox/price-lists/list.section-add:
+    id: '${list.id}'
+    translations:
+      de: { title: Espresso, text: Für Siebträger und Espressokocher. }
+      en: { title: Espresso, text: For espresso machines and moka pots. }
+  as: espresso
+- frootbox/price-lists/list.item-add:
+    id: '${list.id}'
+    section: '${espresso.key}'
+    translations:
+      de: { name: Hafenmorgen, text: 'Brasilien und Kolumbien. Nussig, Schokolade, wenig Säure.' }
+      en: { name: Harbour Morning, text: 'Brazil and Colombia. Nutty, chocolate, low acidity.' }
+    prices:
+      - { amount: '9.50', labels: { de: 250 g, en: 250 g } }
+      - { amount: '32.00', labels: { de: 1 kg, en: 1 kg } }
+- frootbox/price-lists/list.item-add:
+    id: '${list.id}'
+    section: '${espresso.key}'
+    translations:
+      de: { name: Kapitänsmischung, text: 'Indien und Uganda, dunkel geröstet. Kräftig, mit Crema.' }
+      en: { name: "Captain's Blend", text: 'India and Uganda, dark roast. Strong, with crema.' }
+    prices:
+      - { amount: '9.50', labels: { de: 250 g, en: 250 g } }
+      - { amount: '32.00', labels: { de: 1 kg, en: 1 kg } }
+
+- frootbox/price-lists/list.section-add:
+    id: '${list.id}'
+    translations:
+      de: { title: Filterkaffee, text: 'Für Handfilter, Maschine und French Press.' }
+      en: { title: Filter coffee, text: 'For pour-over, machine and French press.' }
+  as: filter
+- frootbox/price-lists/list.item-add:
+    id: '${list.id}'
+    section: '${filter.key}'
+    translations:
+      de: { name: Elbblüte, text: 'Äthiopien Yirgacheffe, hell geröstet. Jasmin, Bergamotte, Zitrus.' }
+      en: { name: Elbe Blossom, text: 'Ethiopia Yirgacheffe, light roast. Jasmine, bergamot, citrus.' }
+    prices:
+      - { amount: '10.50', labels: { de: 250 g, en: 250 g } }
+      - { amount: '36.00', labels: { de: 1 kg, en: 1 kg } }
+- frootbox/price-lists/list.item-add:
+    id: '${list.id}'
+    section: '${filter.key}'
+    translations:
+      de: { name: Single Origin des Monats, text: 'Jeden Monat eine neue Ernte, solange der Vorrat reicht.' }
+      en: { name: Single origin of the month, text: 'A new harvest every month, while stocks last.' }
+    prices:
+      - { amount: '12.90', labels: { de: 250 g, en: 250 g } }
+
+- frootbox/price-lists/list.section-add:
+    id: '${list.id}'
+    translations:
+      de: { title: Entkoffeiniert }
+      en: { title: Decaf }
+  as: decaf
+- frootbox/price-lists/list.item-add:
+    id: '${list.id}'
+    section: '${decaf.key}'
+    translations:
+      de: { name: Nachtwache, text: 'Schweizer Wasserverfahren. Voller Geschmack, ruhiger Schlaf.' }
+      en: { name: Night Watch, text: 'Swiss Water Process. Full taste, quiet sleep.' }
+    prices:
+      - { amount: '10.00', labels: { de: 250 g, en: 250 g } }
+      - { amount: '34.00', labels: { de: 1 kg, en: 1 kg } }
+- frootbox/price-lists/list.publish: { id: '${list.id}' }
+
+# The page "Unsere Sorten": the list goes after its first block, in both languages.
+- page.show: { id: '${tree.0.children.0.id}' }
+  as: coffees
+- page.add-block:
+    id: '${coffees.id}'
+    language: de
+    name: frootbox/price-lists/PriceList
+    area: main
+    after: '${coffees.published.translations.de.content.areas.main.0.id}'
+    options: { list: '${list.id}' }
+- page.add-block:
+    id: '${coffees.id}'
+    language: en
+    name: frootbox/price-lists/PriceList
+    area: main
+    after: '${coffees.published.translations.en.content.areas.main.0.id}'
+    options: { list: '${list.id}' }
+- page.publish: { ids: ['${coffees.id}'] }

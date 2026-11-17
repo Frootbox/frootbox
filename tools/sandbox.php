@@ -46,8 +46,8 @@ $directory = is_string($options['dir'] ?? null) ? trim($options['dir'], '/') : '
 $environment = is_string($options['env'] ?? null) ? $options['env'] : 'dev';
 $url = is_string($options['url'] ?? null) ? $options['url'] : null;
 $themes = [
-    // The news, the contact form, the team, the events, the jobs, the collections and the search follow the demo of Bohnenglück (decisions 0219, 0222, 0226, 0227, 0228, 0231, 0246).
-    'bohnenglueck' => ['name' => 'Bohnenglück', 'package' => 'frootbox/theme-bohnenglueck', 'seed' => 'demo/site.yaml', 'more' => ['frootbox/news:demo/news.yaml', 'frootbox/forms:demo/contact.yaml', 'frootbox/people:demo/people.yaml', 'frootbox/events:demo/events.yaml', 'frootbox/jobs:demo/jobs.yaml', 'frootbox/collections:demo/collections.yaml', 'frootbox/search:demo/search.yaml']],
+    // The news, the contact form, the team, the events, the jobs, the collections, the search and the price list follow the demo of Bohnenglück (decisions 0219, 0222, 0226, 0227, 0228, 0231, 0246, 0368).
+    'bohnenglueck' => ['name' => 'Bohnenglück', 'package' => 'frootbox/theme-bohnenglueck', 'seed' => 'demo/site.yaml', 'more' => ['frootbox/news:demo/news.yaml', 'frootbox/forms:demo/contact.yaml', 'frootbox/people:demo/people.yaml', 'frootbox/events:demo/events.yaml', 'frootbox/jobs:demo/jobs.yaml', 'frootbox/collections:demo/collections.yaml', 'frootbox/search:demo/search.yaml', 'frootbox/price-lists:demo/price-lists.yaml']],
     'base' => ['name' => 'Basis', 'package' => 'frootbox/theme-base', 'seed' => 'demo/site.yaml'],
     'agency' => ['name' => 'Atelier Nordlicht', 'package' => 'frootbox-test/theme-agency', 'seed' => 'demo/site.yaml', 'fixtures' => true],
 ];

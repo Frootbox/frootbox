@@ -1,0 +1,44 @@
+{
+    "name": "frootbox/price-lists",
+    "description": "Price lists for the Frootbox CMS in the style of a menu: sections, items with number, description and up to four prices, drafts and a block for any theme",
+    "type": "frootbox-extension",
+    "license": "MIT",
+    "keywords": [
+        "cms",
+        "frootbox",
+        "prices",
+        "menu"
+    ],
+    "homepage": "https://github.com/Frootbox/frootbox/tree/main/packages/modules/price-lists",
+    "support": {
+        "issues": "https://github.com/Frootbox/frootbox/issues",
+        "source": "https://github.com/frootbox-packages/price-lists",
+        "docs": "https://github.com/Frootbox/frootbox/tree/main/documentation"
+    },
+    "require": {
+        "php": ">=8.5",
+        "frootbox/core": "^0.1",
+        "frootbox/database": "^0.1",
+        "psr/http-message": "^2.0",
+        "psr/http-server-handler": "^1.0"
+    },
+    "suggest": {
+        "frootbox/backend": "The screen for the price lists"
+    },
+    "autoload": {
+        "psr-4": {
+            "Frootbox\\PriceLists\\": "src/",
+            "Frootbox\\PriceLists\\Migrations\\": "migrations/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Frootbox\\PriceLists\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

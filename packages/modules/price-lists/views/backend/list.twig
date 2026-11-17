@@ -1,0 +1,231 @@
+{#- A price list: texts by language and currency, sections and items in the draft; publishing and deleting (decision 0368), as tabs (decision 0235). -#}
+{% extends '@backend/layout.twig' %}
+{% import '@backend/ui.twig' as ui %}
+{% set refresh = 'list-detail' %}
+{% set self = path('frootbox.price-lists.lists.show', {id: list.id}) %}
+{% set heading = title ?: t('Without a title') %}
+{% set code = language.code %}
+{% set dir = language.direction.value %}
+{% set editable = can('frootbox/price-lists/list.update') %}
+
+{% block title %}{{ heading }} · {{ t('Price lists') }}{% endblock %}
+
+{% block content %}
+<div class="fb-stack fb-stack--lg" id="list-detail">
+    {% include '@frootbox/price-lists/backend/list-header.twig' with {switch: self} %}
+
+    <fb-tab-panels label="{{ t('Parts of the price list') }}">
+        <section id="items" data-count="{{ data.count() }}">
+            <h2>{{ icon('list') }}{{ t('Sections and items') }}</h2>
+            <div class="fb-stack">
+                {% if sections is empty %}
+                <div class="fb-card fb-card--padded">
+                    {{ ui.empty({icon: 'list', title: t('No sections yet'), text: t('Start with a section, e.g. "Espresso" or "Starters", then add its items with their prices.'), action: editable ? {label: t('Add a section'), attrs: {commandfor: 'section-add', command: 'show-modal'}, icon: 'plus'} : null}) }}
+                </div>
+                {% endif %}
+                {% for section in sections %}
+                {% set s = loop.index0 %}
+                <section class="fb-card" aria-labelledby="section-{{ section.key }}">
+                    <div class="fb-card__header">
+                        <h3 class="fb-heading-4" id="section-{{ section.key }}"{% if section.title %} lang="{{ code }}" dir="{{ dir }}"{% endif %}>{{ section.title ?: t('Without a title') }}</h3>
+                        {% if editable %}
+                        <div class="fb-cluster">
+                            {% for move in [{position: s - 1, icon: 'arrow-up', label: t('Move {name} up', {name: section.title ?: t('the section')}), show: not loop.first}, {position: s + 1, icon: 'arrow-down', label: t('Move {name} down', {name: section.title ?: t('the section')}), show: not loop.last}] %}
+                            {% if move.show %}
+                            <fb-form action="frootbox/price-lists/list.section-update" refresh="{{ refresh }}" done="{{ t('Moved') }}">
+                                <form novalidate>
+                                    <input type="hidden" name="id" value="{{ list.id }}">
+                                    <input type="hidden" name="section" value="{{ section.key }}">
+                                    <input type="hidden" name="position" value="{{ move.position }}" data-type="number">
+                                    {{ ui.button({label: move.label, type: 'submit', variant: 'ghost', small: true, icon: move.icon, icon_only: true}) }}
+                                </form>
+                            </fb-form>
+                            {% endif %}
+                            {% endfor %}
+                            {{ ui.button({label: t('Edit {name}', {name: section.title ?: t('the section')}), variant: 'ghost', small: true, icon: 'pencil', icon_only: true, attrs: {commandfor: 'section-update', command: 'show-modal', 'data-fb-fill': section.fill|json_encode}}) }}
+                            {{ ui.button({label: t('Remove {name}', {name: section.title ?: t('the section')}), variant: 'ghost', small: true, icon: 'trash', icon_only: true, attrs: {commandfor: 'section-remove', command: 'show-modal', 'data-fb-fill': {section: section.key}|json_encode}}) }}
+                            {{ ui.button({label: t('New item'), variant: 'outline', small: true, icon: 'plus', attrs: {commandfor: 'item-add', command: 'show-modal', 'data-fb-fill': {section: section.key}|json_encode}}) }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if section.items is empty %}
+                    <div class="fb-card__body"><p class="fb-muted">{{ t('No items yet.') }}</p></div>
+                    {% else %}
+                    <ol>
+                        {%- for item in section.items %}
+                        {% set i = loop.index0 %}
+                        <li class="fb-list__item">
+                            <span class="fb-list__main">
+                                <span class="fb-list__title"{% if item.name %} lang="{{ code }}" dir="{{ dir }}"{% endif %}>{% if item.number %}{{ item.number }} · {% endif %}{{ item.name ?: t('Without a name') }}</span>
+                                <span class="fb-list__meta">{{ item.prices ?: t('No price yet') }}</span>
+                            </span>
+                            {% if editable %}
+                            {% for move in [{position: i - 1, icon: 'arrow-up', label: t('Move {name} up', {name: item.name ?: t('the item')}), show: not loop.first}, {position: i + 1, icon: 'arrow-down', label: t('Move {name} down', {name: item.name ?: t('the item')}), show: not loop.last}] %}
+                            {% if move.show %}
+                            <fb-form action="frootbox/price-lists/list.item-update" refresh="{{ refresh }}" done="{{ t('Moved') }}">
+                                <form novalidate>
+                                    <input type="hidden" name="id" value="{{ list.id }}">
+                                    <input type="hidden" name="item" value="{{ item.key }}">
+                                    <input type="hidden" name="position" value="{{ move.position }}" data-type="number">
+                                    {{ ui.button({label: move.label, type: 'submit', variant: 'ghost', small: true, icon: move.icon, icon_only: true}) }}
+                                </form>
+                            </fb-form>
+                            {% endif %}
+                            {% endfor %}
+                            {{ ui.button({label: t('Edit {name}', {name: item.name ?: t('the item')}), variant: 'ghost', small: true, icon: 'pencil', icon_only: true, attrs: {commandfor: 'item-update', command: 'show-modal', 'data-fb-fill': item.fill|json_encode}}) }}
+                            {{ ui.button({label: t('Remove {name}', {name: item.name ?: t('the item')}), variant: 'ghost', small: true, icon: 'trash', icon_only: true, attrs: {commandfor: 'item-remove', command: 'show-modal', 'data-fb-fill': {item: item.key}|json_encode}}) }}
+                            {% endif %}
+                        </li>
+                        {%- endfor %}
+                    </ol>
+                    {% endif %}
+                </section>
+                {% endfor %}
+                {% if editable and sections is not empty %}
+                <div class="fb-cluster">{{ ui.button({label: t('Add a section'), variant: 'outline', icon: 'plus', attrs: {commandfor: 'section-add', command: 'show-modal'}}) }}</div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section id="texts">
+            <h2>{{ icon('type') }}{{ t('Texts') }}</h2>
+            <div class="fb-card fb-card--padded fb-stack">
+                {% if translation %}
+                <fb-form action="frootbox/price-lists/list.update" refresh="{{ refresh }}" done="{{ t('Saved') }}">
+                    <form class="fb-stack" novalidate>
+                        <input type="hidden" name="id" value="{{ list.id }}">
+                        {{ ui.field({label: t('Title'), name: 'translations.' ~ code ~ '.title', id: 'list-title', value: translation.title, required: true, disabled: not editable, attrs: {lang: code, dir: dir, maxlength: 200}}) }}
+                        {{ ui.field({label: t('Introduction'), name: 'translations.' ~ code ~ '.intro', id: 'list-intro', value: translation.intro, optional: true, multiline: true, disabled: not editable, hint: t('A sentence or two below the title.'), attrs: {lang: code, dir: dir, rows: 2, maxlength: 1000}}) }}
+                        {{ ui.field({label: t('Footnote'), name: 'translations.' ~ code ~ '.note', id: 'list-note', value: translation.note, optional: true, multiline: true, disabled: not editable, hint: t('Small print below the list, e.g. "All prices include VAT."'), attrs: {lang: code, dir: dir, rows: 2, maxlength: 500}}) }}
+                        {{ ui.field({label: t('Currency'), name: 'currency', id: 'list-currency', value: data.currency, required: true, disabled: not editable, hint: t('The code of the currency of all prices, e.g. EUR or CHF.'), attrs: {maxlength: 3, size: 4, dir: 'ltr', autocomplete: 'off'}}) }}
+                        {% if editable %}
+                        <div class="fb-form__actions">{{ ui.button({label: t('Save'), type: 'submit', saves: true}) }}<p class="fb-form__note">{{ t('Changes go into the draft. Visitors see them after publishing.') }}</p></div>
+                        {% endif %}
+                    </form>
+                </fb-form>
+                {% else %}
+                <div class="fb-missing">
+                    <p class="fb-missing__title">{{ t('No version in {language} yet', {language: language.title}) }}</p>
+                    <p class="fb-muted">{{ t('Visitors in this language see the price list in the first language.') }}</p>
+                    {% if editable %}
+                    <fb-form action="frootbox/price-lists/list.update" refresh="{{ refresh }}" done="{{ t('Saved') }}">
+                        <form novalidate>
+                            <input type="hidden" name="id" value="{{ list.id }}">
+                            <input type="hidden" name="translations.{{ code }}.title" value="{{ source.title }}">
+                            {{ ui.button({label: t('Add the version in {language}', {language: language.title}), type: 'submit', variant: 'tonal', icon: 'plus'}) }}
+                        </form>
+                    </fb-form>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        {% if can('frootbox/price-lists/list.delete') %}
+        <section id="more">
+            <h2>{{ icon('settings') }}{{ t('More') }}</h2>
+            <div class="fb-card fb-card--padded fb-stack">
+                <h3 class="fb-heading-4">{{ t('Delete the price list') }}</h3>
+                <p class="fb-muted">{{ t('Pages that show it show nothing in its place.') }}</p>
+                <div class="fb-cluster">{{ ui.button({label: t('Delete the price list'), variant: 'danger', attrs: {commandfor: 'list-delete', command: 'show-modal'}}) }}</div>
+            </div>
+        </section>
+        {% endif %}
+    </fb-tab-panels>
+
+    {% if editable %}
+    {% for dialog in ['section-add', 'section-update'] %}
+    {% set adding = dialog == 'section-add' %}
+    <dialog class="fb-dialog" id="{{ dialog }}" aria-labelledby="{{ dialog }}-title">
+        <fb-form action="frootbox/price-lists/list.{{ dialog }}" refresh="{{ refresh }}" done="{{ adding ? t('The section is added.') : t('Saved') }}"{% if adding %} reset{% endif %}>
+            <form novalidate>
+                <input type="hidden" name="id" value="{{ list.id }}">
+                {% if not adding %}<input type="hidden" name="section">{% endif %}
+                <div class="fb-dialog__body fb-stack">
+                    <h2 class="fb-dialog__title" id="{{ dialog }}-title">{{ adding ? t('Add a section') : t('Edit the section') }}</h2>
+                    {{ ui.field({label: t('Title'), name: 'translations.' ~ code ~ '.title', id: dialog ~ '-title-field', required: true, hint: t('E.g. "Espresso" or "Starters".'), attrs: {lang: code, dir: dir, maxlength: 200}}) }}
+                    {{ ui.field({label: t('Text'), name: 'translations.' ~ code ~ '.text', id: dialog ~ '-text', optional: true, multiline: true, hint: t('A short line below the title.'), attrs: {lang: code, dir: dir, rows: 2, maxlength: 1000}}) }}
+                </div>
+                <div class="fb-dialog__actions">
+                    {{ ui.button({label: t('Cancel'), variant: 'outline', attrs: {commandfor: dialog, command: 'close'}}) }}
+                    {{ ui.button({label: adding ? t('Add') : t('Save'), type: 'submit'}) }}
+                </div>
+            </form>
+        </fb-form>
+    </dialog>
+    {% endfor %}
+
+    {% for dialog in ['item-add', 'item-update'] %}
+    {% set adding = dialog == 'item-add' %}
+    <dialog class="fb-dialog" id="{{ dialog }}" aria-labelledby="{{ dialog }}-title">
+        <fb-form action="frootbox/price-lists/list.{{ dialog }}" refresh="{{ refresh }}" done="{{ adding ? t('The item is added.') : t('Saved') }}"{% if adding %} reset{% endif %}>
+            <form novalidate>
+                <input type="hidden" name="id" value="{{ list.id }}">
+                {% if adding %}<input type="hidden" name="section">{% else %}<input type="hidden" name="item">{% endif %}
+                <div class="fb-dialog__body fb-stack">
+                    <h2 class="fb-dialog__title" id="{{ dialog }}-title">{{ adding ? t('New item') : t('Edit the item') }}</h2>
+                    {% if not adding and choices|length > 1 %}{{ ui.select({label: t('Section'), name: 'section', id: dialog ~ '-section', options: choices}) }}{% endif %}
+                    {{ ui.field({label: t('Name'), name: 'translations.' ~ code ~ '.name', id: dialog ~ '-name', required: true, attrs: {lang: code, dir: dir, maxlength: 200}}) }}
+                    {{ ui.field({label: t('Description'), name: 'translations.' ~ code ~ '.text', id: dialog ~ '-text', optional: true, multiline: true, attrs: {lang: code, dir: dir, rows: 2, maxlength: 1000}}) }}
+                    {{ ui.field({label: t('Item number'), name: 'number', id: dialog ~ '-number', optional: true, hint: t('Shown before the name, e.g. "12" on a menu.'), attrs: {maxlength: 20, size: 6, autocomplete: 'off'}}) }}
+                    <fieldset class="fb-fieldset">
+                        <legend class="fb-fieldset__legend">{{ t('Prices') }}</legend>
+                        <div class="fb-stack fb-stack--sm">
+                        {% for slot in slots %}
+                        <div class="fb-cluster">
+                            {{ ui.field({label: t('Price {number}', {number: slot + 1}), name: 'prices.' ~ slot ~ '.amount', id: dialog ~ '-amount-' ~ slot, required: slot == 0, optional: slot > 0, attrs: {inputmode: 'decimal', size: 8, autocomplete: 'off', dir: 'ltr'}}) }}
+                            {{ ui.field({label: t('Label of the price'), name: 'prices.' ~ slot ~ '.labels.' ~ code, id: dialog ~ '-label-' ~ slot, optional: true, attrs: {lang: code, dir: dir, maxlength: 60}}) }}
+                        </div>
+                        {% endfor %}
+                        </div>
+                    </fieldset>
+                    <p class="fb-hint">{{ t('Amounts like 9.50 in {currency}. With several prices, each needs a label, e.g. "250 g" and "1 kg".', {currency: data.currency}) }}</p>
+                </div>
+                <div class="fb-dialog__actions">
+                    {{ ui.button({label: t('Cancel'), variant: 'outline', attrs: {commandfor: dialog, command: 'close'}}) }}
+                    {{ ui.button({label: adding ? t('Add') : t('Save'), type: 'submit'}) }}
+                </div>
+            </form>
+        </fb-form>
+    </dialog>
+    {% endfor %}
+
+    {% for dialog in [{id: 'section-remove', name: 'section', title: t('Remove the section?'), text: t('Its items go with it. Visitors no longer see them once you publish.'), done: t('The section is removed.')}, {id: 'item-remove', name: 'item', title: t('Remove the item?'), text: t('Visitors no longer see it once you publish.'), done: t('The item is removed from the list.')}] %}
+    <dialog class="fb-dialog" id="{{ dialog.id }}" aria-labelledby="{{ dialog.id }}-title">
+        <fb-form action="frootbox/price-lists/list.{{ dialog.id }}" refresh="{{ refresh }}" done="{{ dialog.done }}">
+            <form novalidate>
+                <input type="hidden" name="id" value="{{ list.id }}">
+                <input type="hidden" name="{{ dialog.name }}">
+                <div class="fb-dialog__body">
+                    <h2 class="fb-dialog__title" id="{{ dialog.id }}-title">{{ dialog.title }}</h2>
+                    <p>{{ dialog.text }}</p>
+                </div>
+                <div class="fb-dialog__actions">
+                    {{ ui.button({label: t('Cancel'), variant: 'outline', attrs: {commandfor: dialog.id, command: 'close', autofocus: true}}) }}
+                    {{ ui.button({label: t('Remove'), variant: 'danger-solid', type: 'submit'}) }}
+                </div>
+            </form>
+        </fb-form>
+    </dialog>
+    {% endfor %}
+    {% endif %}
+
+    {% if can('frootbox/price-lists/list.delete') %}
+    <dialog class="fb-dialog" id="list-delete" aria-labelledby="list-delete-title">
+        <fb-form action="frootbox/price-lists/list.delete" next="{{ path('frootbox.price-lists.lists') }}" done="{{ t('The price list is deleted.') }}">
+            <form novalidate>
+                <input type="hidden" name="id" value="{{ list.id }}">
+                <div class="fb-dialog__body">
+                    <h2 class="fb-dialog__title" id="list-delete-title">{{ t('Delete {title}?', {title: heading}) }}</h2>
+                    <p>{{ t('Pages that show it show nothing in its place.') }}</p>
+                </div>
+                <div class="fb-dialog__actions">
+                    {{ ui.button({label: t('Cancel'), variant: 'outline', attrs: {commandfor: 'list-delete', command: 'close', autofocus: true}}) }}
+                    {{ ui.button({label: t('Delete for good'), variant: 'danger-solid', type: 'submit'}) }}
+                </div>
+            </form>
+        </fb-form>
+    </dialog>
+    {% endif %}
+</div>
+{% endblock %}

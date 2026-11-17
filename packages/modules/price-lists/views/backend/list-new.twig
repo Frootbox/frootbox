@@ -1,0 +1,27 @@
+{#- A new price list as a draft (decision 0368). -#}
+{% extends '@backend/layout.twig' %}
+{% import '@backend/ui.twig' as ui %}
+
+{% block title %}{{ t('New price list') }}{% endblock %}
+
+{% block content %}
+<div class="fb-stack fb-stack--lg">
+    <header class="fb-page-header">
+        <div class="fb-page-header__text">
+            <p class="fb-muted"><a href="{{ path('frootbox.price-lists.lists') }}">{{ t('Price lists') }}</a></p>
+            <h1 class="fb-heading-1">{{ t('New price list') }}</h1>
+        </div>
+    </header>
+
+    <fb-form action="frootbox/price-lists/list.create" next="{{ path('frootbox.price-lists.lists') }}/{id}" done="{{ t('The price list is saved as a draft. Now add its sections and items.') }}">
+        <form class="fb-card fb-card--padded fb-stack" novalidate>
+            {{ ui.field({label: t('Title'), name: 'translations.' ~ language.code ~ '.title', id: 'list-title', required: true, hint: t('Shown above the list, e.g. "Our coffees".'), attrs: {lang: language.code, dir: language.direction.value, maxlength: 200}}) }}
+            {{ ui.field({label: t('Currency'), name: 'currency', id: 'list-currency', value: 'EUR', required: true, hint: t('The code of the currency of all prices, e.g. EUR or CHF.'), attrs: {maxlength: 3, size: 4, dir: 'ltr', autocomplete: 'off'}}) }}
+            <div class="fb-form__actions">
+                {{ ui.button({label: t('Save as a draft'), type: 'submit'}) }}
+                {{ ui.button({label: t('Cancel'), variant: 'ghost', href: path('frootbox.price-lists.lists')}) }}
+            </div>
+        </form>
+    </fb-form>
+</div>
+{% endblock %}

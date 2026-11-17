@@ -1,0 +1,5 @@
+title: Price lists
+description: Price lists in the style of a menu with sections, items and up to four prices each, drafts and a block for any theme
+extension: Frootbox\PriceLists\PriceListsExtension
+# For the extension directory (decision 0282).
+icon: icon.svg

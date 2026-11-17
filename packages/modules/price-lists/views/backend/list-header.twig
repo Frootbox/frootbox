@@ -1,0 +1,56 @@
+{#- The header of a price list: title, language, status and draft (decision 0368).
+    Needs list, heading, language, refresh, languages and switch (the address without the language). -#}
+{% import '@backend/ui.twig' as ui %}
+{% set has_draft = list.draft is not null %}
+{% set published = list.published is not null %}
+<header class="fb-page-header">
+    <div class="fb-page-header__text">
+        <p class="fb-muted"><a href="{{ path('frootbox.price-lists.lists') }}">{{ t('Price lists') }}</a></p>
+        <h1 class="fb-heading-1" tabindex="-1" data-fb-focus>{{ heading }}</h1>
+    </div>
+    <div class="fb-cluster">
+        {% if (languages ?? [])|length > 1 %}
+        {{ ui.segmented(t('Languages'), languages|map(item => {
+            label: item.title,
+            href: switch ~ '?language=' ~ item.code,
+            current: item.code == language.code,
+            attrs: {lang: item.code},
+        })) }}
+        {% endif %}
+        {{ ui.status(list.status.value) }}
+    </div>
+</header>
+
+{% if has_draft and (can('frootbox/price-lists/list.publish') or can('frootbox/price-lists/list.discard')) %}
+<div class="fb-cluster">
+    {% if can('frootbox/price-lists/list.publish') %}
+    <fb-form action="frootbox/price-lists/list.publish" refresh="{{ refresh }}" done="{{ t('The price list is published.') }}">
+        <form novalidate>
+            <input type="hidden" name="id" value="{{ list.id }}">
+            {{ ui.button({label: t('Publish'), type: 'submit'}) }}
+        </form>
+    </fb-form>
+    {% endif %}
+    {% if can('frootbox/price-lists/list.discard') %}
+        {{ ui.button({label: t('Discard the draft'), variant: 'danger', attrs: {commandfor: 'list-discard', command: 'show-modal'}}) }}
+    {% endif %}
+</div>
+{% endif %}
+
+{% if has_draft and can('frootbox/price-lists/list.discard') %}
+<dialog class="fb-dialog" id="list-discard" aria-labelledby="list-discard-title">
+    <fb-form action="frootbox/price-lists/list.discard" {% if published %}refresh="{{ refresh }}"{% else %}next="{{ path('frootbox.price-lists.lists') }}"{% endif %} done="{{ t('The draft is discarded.') }}">
+        <form novalidate>
+            <input type="hidden" name="id" value="{{ list.id }}">
+            <div class="fb-dialog__body">
+                <h2 class="fb-dialog__title" id="list-discard-title">{{ t('Discard the draft?') }}</h2>
+                <p>{{ published ? t('Your changes to this price list are lost. The published version stays.') : t('The price list was never published and is gone afterwards.') }}</p>
+            </div>
+            <div class="fb-dialog__actions">
+                {{ ui.button({label: t('Keep the draft'), variant: 'outline', attrs: {commandfor: 'list-discard', command: 'close', autofocus: true}}) }}
+                {{ ui.button({label: t('Discard'), variant: 'danger-solid', type: 'submit'}) }}
+            </div>
+        </form>
+    </fb-form>
+</dialog>
+{% endif %}

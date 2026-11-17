@@ -1,0 +1,41 @@
+{# frootbox
+title: Price list
+description: A price list from the backend in the style of a menu, e.g. coffees, dishes or services. Sections with items, dotted lines to the prices.
+group: list
+keywords: [Prices, Menu, Price list, Card, Dishes, Drinks, Services]
+options:
+  list: { type: choice, label: Price list, source: frootbox/price-lists/list.choices }
+#}
+{% if list %}
+{% set l = list %}
+<section class="price-lists" id="price-list-{{ l.id }}"{% if l.language != content_language() %} lang="{{ l.language }}" dir="{{ l.direction }}"{% endif %}>
+  {% if l.title or l.intro %}
+  <div class="price-lists__head">
+    {% if l.title %}{{ heading_text(l.title, 0, {class: 'price-lists__title'}) }}{% endif %}
+    {% if l.intro %}<p class="price-lists__intro">{{ l.intro|nl2br }}</p>{% endif %}
+  </div>
+  {% endif %}
+  {% for section in l.sections %}
+  <div class="price-lists__section">
+    {% if section.title %}{{ heading_text(section.title, 1, {class: 'price-lists__section-title'}) }}{% endif %}
+    {% if section.text %}<p class="price-lists__section-text">{{ section.text|nl2br }}</p>{% endif %}
+    <dl class="price-lists__items">
+      {% for item in section.items %}
+      <div class="price-lists__item">
+        <dt class="price-lists__name">{% if item.number %}<span class="price-lists__number">{{ item.number }}</span> {% endif %}{{ item.name }}</dt>
+        <dd class="price-lists__prices">
+          {%- for price in item.prices -%}
+          <span class="price-lists__price">{% if price.label %}<span class="price-lists__label">{{ price.label }}</span> {% endif %}<data class="price-lists__amount" value="{{ price.amount }}">{{ price.formatted }}</data></span>
+          {%- endfor -%}
+        </dd>
+        {% if item.text %}<dd class="price-lists__text">{{ item.text|nl2br }}</dd>{% endif %}
+      </div>
+      {% endfor %}
+    </dl>
+  </div>
+  {% endfor %}
+  {% if l.note %}<p class="price-lists__note">{{ l.note|nl2br }}</p>{% endif %}
+</section>
+{% elseif editing() %}
+<p class="price-lists__empty">{{ t('Choose a published price list in the options of this block.') }}</p>
+{% endif %}

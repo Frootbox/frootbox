@@ -3210,6 +3210,165 @@ The spaces of the people as choices for a block, "All" first; empty with only on
 
 Query · right `frootbox/people/person.list`
 
+## frootbox/price-lists
+
+### `frootbox/price-lists/list.choices`
+
+The published price lists as choices for the block "Price list"
+
+Query · right `frootbox/price-lists/list.list`
+
+### `frootbox/price-lists/list.create`
+
+Creates a price list as a draft; add sections with frootbox/price-lists/list.section-add and items with frootbox/price-lists/list.item-add, then frootbox/price-lists/list.publish puts it online
+
+Action · right `frootbox/price-lists/list.create`
+
+| Input | Type | Description |
+|---|---|---|
+| `translations` | object | Texts by language: {"de": {"title": "Unsere Kaffees", "intro": "Frisch geröstet", "note": "Alle Preise inkl. MwSt."}}; intro and note may be left out |
+| `currency` | string, optional | The currency of all prices, e.g. "EUR" or "CHF" |
+
+### `frootbox/price-lists/list.delete`
+
+Deletes a price list with its draft; blocks showing it show nothing then
+
+Action · right `frootbox/price-lists/list.delete`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+
+### `frootbox/price-lists/list.discard`
+
+Throws away the draft of a price list; a price list never published is gone then
+
+Action · right `frootbox/price-lists/list.discard`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+
+### `frootbox/price-lists/list.item-add`
+
+Adds an item with its prices to a section in the draft of a price list; the result names its key
+
+Action · right `frootbox/price-lists/list.item-add`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `section` | string | The key of the section |
+| `translations` | object | Texts by language: {"de": {"name": "Hafenmorgen", "text": "Nussig, Schokolade"}}; the text may be left out |
+| `prices` | object, optional | One to four prices: [{"amount": "9.50", "labels": {"de": "250 g"}}, {"amount": 32, "labels": {"de": "1 kg"}}]; a single price needs no label |
+| `number` | string, optional | Shown before the name, e.g. "12" on a menu |
+| `position` | integer or null, optional | Where it goes in the section, from 0; left out for the end |
+
+### `frootbox/price-lists/list.item-remove`
+
+Removes an item from the draft of a price list
+
+Action · right `frootbox/price-lists/list.item-remove`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `item` | string | The key of the item |
+
+### `frootbox/price-lists/list.item-update`
+
+Changes an item in the draft of a price list or moves it, also into another section; what is left out stays as it is
+
+Action · right `frootbox/price-lists/list.item-update`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `item` | string | The key of the item |
+| `translations` | null or object, optional | Changes by language: texts left out stay, null removes a language |
+| `prices` | null or object, optional | The prices, replacing the ones before: [{"amount": "9.50", "labels": {"de": "250 g"}}] |
+| `number` | string or null, optional | Shown before the name, e.g. "12"; empty for none |
+| `section` | string or null, optional | The key of another section to move it to |
+| `position` | integer or null, optional | The new position in its section, from 0; left out to keep it, or for the end of another section |
+
+### `frootbox/price-lists/list.list`
+
+Lists the price lists by title, with drafts and published ones
+
+Query · right `frootbox/price-lists/list.list`
+
+| Input | Type | Description |
+|---|---|---|
+| `language` | string or null, optional | Language of the titles; left out for the first language of the website |
+
+### `frootbox/price-lists/list.publish`
+
+Puts the draft of a price list online, wherever a block shows it
+
+Action · right `frootbox/price-lists/list.publish`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+
+### `frootbox/price-lists/list.section-add`
+
+Adds a section to the draft of a price list, e.g. "Espresso" or "Starters"; the result names its key
+
+Action · right `frootbox/price-lists/list.section-add`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `translations` | object | Texts by language: {"de": {"title": "Espresso", "text": "Für Siebträger und Kocher"}}; the text may be left out |
+| `position` | integer or null, optional | Where it goes, from 0; left out for the end |
+
+### `frootbox/price-lists/list.section-remove`
+
+Removes a section with its items from the draft of a price list
+
+Action · right `frootbox/price-lists/list.section-remove`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `section` | string | The key of the section |
+
+### `frootbox/price-lists/list.section-update`
+
+Changes the texts of a section in the draft of a price list or moves it to another position
+
+Action · right `frootbox/price-lists/list.section-update`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `section` | string | The key of the section |
+| `translations` | null or object, optional | Changes by language: texts left out stay, null removes a language |
+| `position` | integer or null, optional | The new position, from 0; left out to keep it |
+
+### `frootbox/price-lists/list.show`
+
+Returns a price list with its draft and its published version
+
+Query · right `frootbox/price-lists/list.show`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+
+### `frootbox/price-lists/list.update`
+
+Changes the texts or the currency in the draft of a price list; what is left out stays as it is
+
+Action · right `frootbox/price-lists/list.update`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `translations` | null or object, optional | Changes by language, e.g. {"de": {"note": "Alle Preise inkl. MwSt."}, "en": null}: texts left out stay, null removes a language |
+| `currency` | string or null, optional | The currency of all prices, e.g. "EUR" or "CHF" |
+
 ## frootbox/search
 
 ### `frootbox/search/website.find`

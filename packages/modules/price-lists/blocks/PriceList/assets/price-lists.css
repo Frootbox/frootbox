@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: MIT */
+/* A price list in the style of a menu (decision 0368). Values come from the tokens of the theme, with fallbacks. */
+.price-lists { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-l, 2rem); max-inline-size: 48rem; }
+.price-lists__head { display: flex; flex-direction: column; gap: var(--space-2xs, 0.5rem); }
+.price-lists__title { margin: 0; font-size: var(--size-2xl, 2rem); }
+.price-lists__intro, .price-lists__section-text { margin: 0; color: var(--color-muted, #57534e); }
+.price-lists__section { display: flex; flex-direction: column; gap: var(--space-xs, 0.75rem); }
+.price-lists__section-title { margin: 0; padding-block-end: var(--space-2xs, 0.5rem); border-block-end: var(--border, 1px solid #e7e5e4); font-size: var(--size-l, 1.25rem); }
+/* The items of a section share their columns, so the prices line up. */
+.price-lists__items { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2xs, 0.5rem); row-gap: var(--space-s, 1rem); margin: 0; }
+/* Name, dotted line and prices in one row, the description below. The line is the ::after of the name. */
+.price-lists__item { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; row-gap: var(--space-3xs, 0.125rem); }
+.price-lists__name { display: flex; align-items: baseline; gap: 0.3em; grid-row: 1; grid-column: 1; min-inline-size: 0; font-weight: 600; }
+.price-lists__name::after { content: ""; flex: 1 0 1.5rem; margin-inline-start: var(--space-2xs, 0.5rem); border-block-end: 2px dotted var(--color-line, #a8a29e); }
+.price-lists__number { color: var(--color-muted, #57534e); font-variant-numeric: tabular-nums; }
+.price-lists__prices { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-3xs, 0.125rem) var(--space-s, 1rem); grid-row: 1; grid-column: 2; margin: 0; }
+.price-lists__price { min-inline-size: 7.5em; text-align: end; white-space: nowrap; }
+.price-lists__label { color: var(--color-muted, #57534e); font-size: var(--size-s, 0.875rem); }
+.price-lists__amount { font-weight: 600; font-variant-numeric: tabular-nums; }
+.price-lists__text { grid-column: 1 / -1; margin: 0; max-inline-size: 36rem; color: var(--color-muted, #57534e); }
+.price-lists__note, .price-lists__empty { margin: 0; color: var(--color-muted, #57534e); font-size: var(--size-s, 0.875rem); }
+/* Narrow: the prices move below the name, so a long name keeps its room. */
+@container (max-width: 26rem) {
+  .price-lists__items { grid-template-columns: 1fr; }
+  .price-lists__name::after { display: none; }
+  .price-lists__prices { grid-row: auto; grid-column: 1; }
+  .price-lists__price { min-inline-size: 0; text-align: start; }
+}
