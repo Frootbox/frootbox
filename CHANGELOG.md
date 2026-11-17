@@ -20,6 +20,11 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Workbench: `build --since <build> --force-with-content` puts the
+  database and the media into the diff too, for a website that is
+  maintained locally only. Uploaded, it replaces the content on the
+  server. `--with-content` together with `--since` is refused now, since
+  the diff never held the content.
 - Events: further channels of a provider of courses. A provider may
   implement `ChannelSource` (`channels()`, `in()`); `CourseDates`,
   `NextCourseDates` and `CourseBooking` then get the option `channel`
