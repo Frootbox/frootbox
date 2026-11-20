@@ -508,6 +508,11 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Changed
 
+- Events: in the booking form of a course the first attendee starts with
+  the names of the person who books, copied while typing until someone
+  changes them there, with a hint above. The names of every attendee are
+  required in the form now.
+
 - Core: live, `var/cache` empties itself on the first request after new
   code, when the installed packages or the file `BUILD` change (every
   build of the workbench writes a new one). Compiled templates, the
