@@ -20,6 +20,15 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Events: a provider of courses can ask fields of every attendee
+  (`CourseDate::$attendeeFields`, answers in `Attendee::$fields`), and
+  fields know more kinds (multi-line text, number, date, email, phone),
+  a placeholder, a hint and a default. The booking form shows them for
+  each attendee. `CourseDates` lists up to 100 dates.
+
+- Events: the number of attendees on the booking form changes without
+  losing the entries; the button belongs to the form and books nothing.
+
 - Price lists: the new module `frootbox/price-lists` shows prices in the
   style of a menu. A list has sections with items, each with an optional
   number, a name, a description and one to four prices with a label such

@@ -2313,7 +2313,7 @@ Action · public · cannot be undone
 |---|---|---|
 | `date` | string | The id of the date |
 | `booker` | object | The person who books and gets the invoice: firstName, lastName, email, salutation (mr, ms, diverse), company, street, houseNumber, addition, postalCode, city, country, phone |
-| `attendees` | object | The attendees, each with firstName, lastName and dateOfBirth (YYYY-MM-DD); without names the first is the person who books |
+| `attendees` | object | The attendees, each with firstName, lastName, dateOfBirth (YYYY-MM-DD) and fields, the answers to the attendee fields of the date by key; without names the first is the person who books |
 | `expectedGross` | integer | The total gross in cents the person saw; if it changed meanwhile, nothing is booked |
 | `key` | string | A key of the form, so sending twice books once |
 | `fields` | object, optional | Answers to the fields of the date by key: true for a ticked box, else text |
