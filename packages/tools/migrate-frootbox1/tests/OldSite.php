@@ -137,6 +137,33 @@ final class OldSite
     }
 
     /**
+     * As at Edition Kaubeu: the heading of the text on the start page broken by hand into lines.
+     */
+    public static function brokenHeading(Connection $connection): void
+    {
+        $connection->update('content_texts', ['text' => "<span class=\"head\">Das Unter-\nnehmen der\nMühlen-\nFirmen</span>", 'config' => '{"headline":"Das Unter-\\r\\nnehmen der\\r\\nM\\u00fchlen-\\r\\nFirmen"}'], ['uid' => self::BLOCKS . ':1:title']);
+    }
+
+    /**
+     * As at Edition Kaubeu: a block Form1 of the contact forms on page 2 with form 50 and its field.
+     */
+    public static function formBlock(Connection $connection): void
+    {
+        $connection->insert('blocks', ['id' => 5, 'pageId' => 2, 'uid' => 'Frootbox-Persistence-Repositories-Pages:2:block-content', 'blockId' => 'Form1', 'className' => 'Frootbox\\Ext\\Core\\ContactForms\\Blocks\\Form1\\Block', 'orderId' => 5, 'config' => '{"formId":"50"}', 'visibility' => 2]);
+        $connection->insert('content_texts', ['uid' => self::BLOCKS . ':5:title', 'text' => '<span class="head">Kontakt</span>', 'config' => '{"headline":"Kontakt"}', 'language' => 'de-DE']);
+        $connection->insert('assets', ['id' => 50, 'pageId' => 0, 'pluginId' => 0, 'parentId' => 0, 'orderId' => 0, 'className' => 'Frootbox\\Ext\\Core\\ContactForms\\Persistence\\Form', 'title' => 'Anfrage', 'config' => '{"recipients":"info@example.test"}', 'visibility' => 2]);
+        $connection->insert('assets', ['id' => 51, 'pageId' => 0, 'pluginId' => 0, 'parentId' => 50, 'orderId' => 0, 'className' => 'Frootbox\\Ext\\Core\\ContactForms\\Persistence\\Field', 'title' => 'E-Mail', 'config' => '{"type":"Email","mandatory":true}', 'visibility' => 2]);
+    }
+
+    /**
+     * As at Edition Kaubeu: the start page only redirects to page 2.
+     */
+    public static function redirectingStart(Connection $connection): void
+    {
+        $connection->update('pages', ['type' => 'Redirect', 'config' => '{"pageType":"Redirect","redirect":{"target":"fbx:\\/\\/page:2"}}'], ['id' => 1]);
+    }
+
+    /**
      * Contact persons for the teaser plugin (id 1): two visible, one hidden,
      * the first with an older and a newer image.
      */

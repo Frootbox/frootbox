@@ -289,6 +289,40 @@ final class ImporterTest extends TestCase
         self::assertSame(['/about' => 'page:${p2.id}', '/-1' => 'page:${p1.id}', '/-2' => 'page:${p1.id}', '/ueber-uns-1' => 'page:${p2.id}'], $redirects, 'No redirect at the path of a page.');
     }
 
+    public function testTheTargetOfAStartPageThatRedirectsBecomesTheStartPage(): void
+    {
+        $steps = $this->plan(redirectingStart: true)->steps;
+        $creates = array_values(array_filter($steps, static fn(array $step): bool => isset($step['page.create'])));
+        $redirects = array_column(array_column(array_filter($steps, static fn(array $step): bool => isset($step['redirect.create'])), 'redirect.create'), 'target', 'path');
+
+        self::assertSame('p2', $creates[0]['as'] ?? null, 'The start page comes first, the others go below it.');
+        self::assertSame(['de' => ['title' => 'Über uns']], self::at($creates[0], 'page.create', 'translations'), 'At the root, without a slug.');
+        self::assertNull(self::at($creates[0], 'page.create', 'parentId'));
+        self::assertNotContains('p1', array_column($creates, 'as'));
+        self::assertSame('/ueber-uns', array_search('page:${p2.id}', $redirects, true), 'Its old address leads to the start page.');
+    }
+
+    public function testAHeadingBrokenByHandBecomesOneLine(): void
+    {
+        $plan = $this->plan(brokenHeading: true);
+        $start = self::main(array_values(array_filter($plan->steps, static fn(array $step): bool => '${p1.id}' === self::at($step, 'page.update', 'id')))[0]);
+        $titles = array_column(array_column($start, 'fields'), 'title');
+
+        self::assertContains("Das Unter\u{AD}nehmen der Mühlen-Firmen", $titles, 'A broken word keeps the place as a soft hyphen, a hyphen before a capital stays.');
+    }
+
+    public function testABlockOfTheContactFormsShowsItsForm(): void
+    {
+        $steps = $this->plan(formBlock: true)->steps;
+        $create = array_values(array_filter($steps, static fn(array $step): bool => isset($step['frootbox/forms/form.create'])));
+        $about = self::main(array_values(array_filter($steps, static fn(array $step): bool => '${p2.id}' === self::at($step, 'page.update', 'id')))[0]);
+        $contact = array_values(array_filter($about, static fn(mixed $block): bool => 'acme/site/Contact' === self::at($block, 'block')))[0] ?? null;
+
+        self::assertSame('form50', $create[0]['as'] ?? null, 'The form comes from the configuration of the block.');
+        self::assertSame(['info@example.test'], self::at($create[0], 'frootbox/forms/form.create', 'recipients'));
+        self::assertSame('${form50.id}', self::at($contact, 'options', 'form'));
+    }
+
     public function testTakesPlainValuesOfAnObject(): void
     {
         $plan = $this->plan(persons: true);
@@ -485,8 +519,11 @@ final class ImporterTest extends TestCase
      * @param bool                                $tree        With an inherited slider, a sub navigation and a gallery widget
      * @param bool                                $grid        With a grid of two columns on the start page
      * @param array<string, string>|null          $security    The security settings of page 2 in Frootbox 1
+     * @param bool                                $redirectingStart With a start page that only redirects to page 2
+     * @param bool                                $brokenHeading    With the heading of the text on the start page in lines
+     * @param bool                                $formBlock        With a block Form1 of the contact forms on page 2
      */
-    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null): Plan
+    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false): Plan
     {
         $text = self::block('acme/site/Text', [
             'title' => new Field('title', 'headline', 'Title', optional: true),
@@ -507,9 +544,10 @@ final class ImporterTest extends TestCase
         $banner = self::block('acme/site/Banner', ['image' => new Field('image', 'image', 'Image', optional: true)]);
         $view = new Component(ComponentKind::Block, 'acme/site/TopicView', '/tmp', 'Topics', '', ['title' => new Field('title', 'headline', 'Title', optional: true)], [], [], plugin: true);
         $columns = new Component(ComponentKind::Block, 'acme/site/Columns', '/tmp', 'Columns', '', [], ['first' => new Area('first', 'First'), 'second' => new Area('second', 'Second')], []);
+        $contact = self::block('acme/site/Contact', ['title' => new Field('title', 'headline', 'Title', optional: true)], [new Option('form', 'choice', 'Form', '')]);
         $images = self::block('acme/site/Gallery', ['items' => new Field('items', 'list', 'Images', fields: ['image' => new Field('image', 'image', 'Image')])]);
         $components = new Components(
-            blocks: ['acme/site/Text' => $text, 'acme/site/Topics' => $topics, 'acme/site/Banner' => $banner, 'acme/site/Gallery' => $images, 'acme/site/TopicView' => $view, 'acme/site/Columns' => $columns],
+            blocks: ['acme/site/Text' => $text, 'acme/site/Topics' => $topics, 'acme/site/Banner' => $banner, 'acme/site/Gallery' => $images, 'acme/site/Contact' => $contact, 'acme/site/TopicView' => $view, 'acme/site/Columns' => $columns],
             layouts: ['acme/site/Page' => new Component(ComponentKind::Layout, 'acme/site/Page', '/tmp', 'Page', '', [], [], [], plugin: $pluginPlace)],
         );
         $mapping = Mapping::fromArray([
@@ -517,7 +555,7 @@ final class ImporterTest extends TestCase
             'domains' => ['www.example.com'],
             'layouts' => ['Default' => 'acme/site/Page'],
             // + keeps the IDs as keys, spreading would number them anew.
-            'blocks' => $blocks + [
+            'blocks' => $blocks + ($formBlock ? ['Form1' => ['block' => 'acme/site/Contact', 'form' => true, 'fields' => ['title' => 'title']]] : []) + [
                 'Text' => ['block' => 'acme/site/Text', 'fields' => ['title' => 'title', 'text-#' => 'columns.#.body'], 'widgets' => $widgets, 'options' => $textOptions],
                 'Teaser1' => ['block' => 'acme/site/Topics', 'fields' => ['title' => 'title', 'teasers' => 'items']],
                 'Gallery' => $gallery ? ['block' => 'acme/site/Gallery', 'fields' => ['images' => 'items.#.image']] : false,
@@ -551,6 +589,18 @@ final class ImporterTest extends TestCase
 
         if ($suffixed) {
             OldSite::suffixed($old);
+        }
+
+        if ($redirectingStart) {
+            OldSite::redirectingStart($old);
+        }
+
+        if ($brokenHeading) {
+            OldSite::brokenHeading($old);
+        }
+
+        if ($formBlock) {
+            OldSite::formBlock($old);
         }
 
         if (null !== $security) {

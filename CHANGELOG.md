@@ -591,6 +591,12 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Fixed
 
+- Migration from Frootbox 1: a start page that only redirects to one of
+  its pages is replaced by that page (its old address redirects to `/`),
+  headings broken into lines by hand become one line with a soft hyphen
+  where a word was split, and `form: true` also takes the form of a block
+  such as `Form1`.
+
 - Events: a ticked course that the provider's channel no longer shows,
   e.g. after its category was taken out, no longer breaks the page.
   "Courses soon" leaves it out, the dates of the course show none.

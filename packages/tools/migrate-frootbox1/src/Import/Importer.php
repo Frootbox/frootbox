@@ -76,6 +76,12 @@ final class Importer
     /** @var array<int, true> Pages created in Frootbox 2 */
     private array $created = [];
 
+    /** The page that becomes the start page when the one of Frootbox 1 only redirects to it. */
+    private ?int $start = null;
+
+    /** The start page of Frootbox 1 that only redirects, its pages go below the new one. */
+    private ?int $root = null;
+
     /** @var array<int, string> Page of Frootbox 1 → the plugin of Frootbox 2 it shows */
     private array $plugins = [];
 
@@ -119,13 +125,19 @@ final class Importer
 
         $create = [];
         $content = [];
+        $this->startFrom($pages);
 
-        foreach ($pages as $page) {
+        // The new start page first, the pages of the old one go below it.
+        $ordered = null === $this->start ? $pages : [...array_filter($pages, fn(Page $page): bool => $page->id === $this->start), ...array_filter($pages, fn(Page $page): bool => $page->id !== $this->start)];
+
+        foreach ($ordered as $page) {
             if ($page->isRedirect()) {
                 continue;
             }
 
-            if (!$page->isRoot() && !isset($this->created[$page->parentId])) {
+            $root = $page->isRoot() || $page->id === $this->start;
+
+            if (!$root && !isset($this->created[$this->parent($page)])) {
                 $this->note(\sprintf('Page %d "%s" is left out, its parent is.', $page->id, $page->title));
 
                 continue;
@@ -141,14 +153,14 @@ final class Importer
 
             $translation = ['title' => $this->mapping->titles[$page->id] ?? $page->title];
 
-            if (!$page->isRoot()) {
+            if (!$root) {
                 $translation['slug'] = $page->slug();
             }
 
             $create[] = [
                 'page.create' => array_filter([
                     'layout' => $layout['layout'],
-                    'parentId' => $page->isRoot() ? null : $this->ref($page->parentId),
+                    'parentId' => $root ? null : $this->ref($this->parent($page)),
                     'translations' => [$this->code => $translation],
                 ], static fn(mixed $value): bool => null !== $value),
                 'as' => 'p' . $page->id,
@@ -341,6 +353,44 @@ final class Importer
     private function ref(int $page): string
     {
         return '${p' . $page . '.id}';
+    }
+
+    /**
+     * A start page of Frootbox 1 that only redirects to one of its pages:
+     * Frootbox 2 cannot redirect "/", so that page becomes the start page,
+     * the other pages go below it and its old address redirects to it.
+     *
+     * @param list<Page> $pages
+     */
+    private function startFrom(array $pages): void
+    {
+        foreach ($pages as $page) {
+            if (!$page->isRoot() || !$page->isRedirect()) {
+                continue;
+            }
+
+            $target = $page->redirectTarget();
+            $id = 1 === preg_match('#^fbx://page:(\d+)$#', $target, $match) ? (int) $match[1] : ($this->paths[trim((string) parse_url($target, \PHP_URL_PATH), '/')] ?? null);
+            $start = null === $id ? null : $this->site->page($id);
+
+            if (null === $start || $start->isRoot() || $start->isRedirect() || $start->language !== $page->language) {
+                return;
+            }
+
+            $this->root = $page->id;
+            $this->start = $start->id;
+            $this->note(\sprintf('The start page of Frootbox 1 only redirects to page %d "%s". It is the start page now, its old address /%s redirects there.', $start->id, $start->title, $start->path));
+
+            return;
+        }
+    }
+
+    /**
+     * The parent of a page in Frootbox 2: the new start page instead of an old one that only redirects.
+     */
+    private function parent(Page $page): int
+    {
+        return $page->parentId === $this->root && null !== $this->start ? $this->start : $page->parentId;
     }
 
     /**
@@ -639,8 +689,9 @@ final class Importer
             }
         }
 
-        if ($rule->form && null !== $element) {
-            $form = $this->form($element);
+        // The form of a plugin, or of a block such as Form1 of the contact forms.
+        if ($rule->form) {
+            $form = $this->form($element->config ?? $config, $element->content ?? $content);
 
             if (null !== $form) {
                 $options['form'] = $form;
@@ -981,23 +1032,28 @@ final class Importer
 
     /**
      * Text without markup: breaks and paragraphs become lines if wanted.
+     * Without lines, a word broken by hand at the end of a line keeps the
+     * place as a soft hyphen ("Unter-⏎nehmen"), a hyphen before a capital
+     * stays ("Mühlen-⏎Firmen"); a headline of Frootbox 2 has no breaks.
      */
     private static function plain(Text $text, bool $lines): string
     {
-        $headline = Row::pathString($text->config, 'headline');
+        $plain = Row::pathString($text->config, 'headline');
 
-        if ('' !== $headline) {
-            return $headline;
+        if ('' === $plain) {
+            $html = (string) $text->html;
+
+            if ($lines) {
+                $html = (string) preg_replace(['#<br\s*/?>#i', '#</(p|div|li|h\d)>#i'], ["\n", "\n"], $html);
+            }
+
+            $plain = html_entity_decode(strip_tags($html), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
         }
 
-        $html = (string) $text->html;
-
-        if ($lines) {
-            $html = (string) preg_replace(['#<br\s*/?>#i', '#</(p|div|li|h\d)>#i'], ["\n", "\n"], $html);
-        }
-
-        $plain = html_entity_decode(strip_tags($html), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
-        $plain = (string) preg_replace($lines ? '/[ \t]*\n[ \t\n]*/' : '/\s+/', $lines ? "\n" : ' ', $plain);
+        $plain = str_replace("\r\n", "\n", $plain);
+        $plain = $lines
+            ? (string) preg_replace('/[ \t]*\n[ \t\n]*/', "\n", $plain)
+            : (string) preg_replace(['/(?<=\p{Ll})-[ \t]*\R\s*(?=\p{Ll})/u', '/-[ \t]*\R\s*/u', '/\s+/u'], ["\u{AD}", '-', ' '], $plain);
 
         return trim((string) preg_replace('/[ \t]+/', ' ', $plain));
     }
@@ -1162,11 +1218,13 @@ final class Importer
     }
 
     /**
-     * The form a plugin shows, created once with its fields.
+     * The form a plugin or block shows, created once with its fields.
+     *
+     * @param array<string, mixed> $config
      */
-    private function form(Element $element): ?string
+    private function form(array $config, Content $content): ?string
     {
-        $id = (int) Row::pathString($element->config, 'formId');
+        $id = (int) Row::pathString($config, 'formId');
         $form = $this->site->items[$id] ?? null;
 
         if (null === $form || 'Form' !== $form->type()) {
@@ -1177,7 +1235,7 @@ final class Importer
 
         if (!isset($this->formNames[$id])) {
             $name = 'form' . $id;
-            $title = $element->content->text('title', $this->language);
+            $title = $content->text('title', $this->language);
             $groups = array_keys(array_filter($this->site->items, static fn(Item $item): bool => $item->parentId === $id && 'Group' === $item->type()));
             $fields = array_values(array_filter($this->site->items, static fn(Item $item): bool => \in_array($item->parentId, [$id, ...$groups], true) && 'Field' === $item->type()));
             $button = null;
@@ -1377,7 +1435,7 @@ final class Importer
         // Parents come first (by lft), so their new path is known.
         foreach ($pages as $page) {
             if (isset($this->created[$page->id])) {
-                $paths[$page->id] = $page->isRoot() ? '' : ltrim(($paths[$page->parentId] ?? '') . '/' . $page->slug(), '/');
+                $paths[$page->id] = $page->isRoot() || $page->id === $this->start ? '' : ltrim(($paths[$this->parent($page)] ?? '') . '/' . $page->slug(), '/');
                 $own[$paths[$page->id]] = true;
             }
         }
