@@ -79,3 +79,14 @@ reload the page.
 When the address of a published page changes, the old one answers with
 a 301 to the new one. Further redirects are kept in the backend under
 **Redirects**; addresses that were not found are listed there too.
+
+Those redirects match the path only. Old addresses that differ in their
+query alone, such as the product links of an old shop on one page, are
+the job of an extension: it adds a `QueryRedirect` with a class that
+implements `QueryRedirectSource` and returns the new path, or null.
+Every GET with a query asks it before the page cache, so it answers
+from the query and one lookup at most. Only paths of the website count.
+
+```php
+$registry->add(QueryRedirect::class, new QueryRedirect(OldShopLinks::class));
+```

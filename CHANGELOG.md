@@ -20,6 +20,11 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: an extension redirects old addresses that differ only in their
+  query (`QueryRedirect`, `QueryRedirectSource`), e.g. the product links
+  of an old shop on the page of the catalog; asked for every GET with a
+  query before the page cache, 301 only to paths of the website.
+
 - Shop: guests see prices when the shop shows them to everyone
   (`Channel::$pricesPublic`, `ShopProvider::prices()` with a `null`
   token), and prices show net or gross first as the channel says, with
