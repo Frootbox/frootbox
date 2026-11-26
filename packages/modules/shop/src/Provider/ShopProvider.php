@@ -80,13 +80,15 @@ interface ShopProvider
     public function resetPassword(string $email, string $token, string $password): void;
 
     /**
-     * The prices of products for a customer.
+     * The prices of products for a customer; without a token the prices
+     * for everyone, asked only when the channel has `pricesPublic`
+     * (decision 0371).
      *
      * @param list<string> $productIds
      *
      * @return array<string, Price> by product id
      */
-    public function prices(string $token, array $productIds): array;
+    public function prices(?string $token, array $productIds): array;
 
     public function quote(string $token, Lines $lines, ?string $deliveryAddressId = null, ?string $shippingMethod = null): Quote;
 

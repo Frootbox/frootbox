@@ -42,6 +42,7 @@ final readonly class ShopRendering
         private Shop $shop,
         private ShopSession $session,
         private Urls $urls,
+        private ShopChannel $channel,
     ) {}
 
     /**
@@ -68,8 +69,9 @@ final readonly class ShopRendering
     }
 
     /**
-     * The prices of products for the signed-in customer; none for a
-     * guest or while the shop does not answer.
+     * The prices of products for the signed-in customer, for a guest
+     * the ones for everyone when the shop shows them (decision 0371);
+     * none otherwise or while the shop does not answer.
      *
      * @param list<Product> $products
      *
@@ -77,25 +79,42 @@ final readonly class ShopRendering
      */
     public function prices(array $products): array
     {
-        if (null === $this->session->customer() || [] === $products) {
+        if ([] === $products) {
             return [];
         }
 
+        $ids = array_map(static fn(Product $product): string => $product->providerId, $products);
+
         try {
-            return $this->shop->forCustomer('frootbox/shop/cart.show', static fn(ShopProvider $provider, string $token): array => $provider->prices($token, array_map(static fn(Product $product): string => $product->providerId, $products)));
+            if (null !== $this->session->customer()) {
+                return $this->shop->forCustomer('frootbox/shop/cart.show', static fn(ShopProvider $provider, string $token): array => $provider->prices($token, $ids));
+            }
+
+            return $this->channel->pricesPublic()
+                ? $this->shop->call('frootbox/shop/cart.show', static fn(ShopProvider $provider): array => $provider->prices(null, $ids))
+                : [];
         } catch (ActionException) {
             return [];
         }
     }
 
     /**
-     * A price for the view: net first for B2B, with the other one and
-     * the tiers.
-     *
-     * @return array{main: string, other: string, regular: string|null, discount: string|null, tiers: list<array{from: int, price: string}>, base: string|null}
+     * Whether guests see prices in the catalog.
      */
-    public function price(Price $price, string $language, bool $grossFirst = false): array
+    public function pricesPublic(): bool
     {
+        return $this->channel->pricesPublic();
+    }
+
+    /**
+     * A price for the view: net or gross first as the shop says (B2B
+     * net), with the other one, the tiers and the note on VAT.
+     *
+     * @return array{main: string, other: string, regular: string|null, discount: string|null, tiers: list<array{from: int, price: string}>, base: string|null, note: string}
+     */
+    public function price(Price $price, string $language, ?bool $grossFirst = null): array
+    {
+        $grossFirst ??= $this->channel->grossFirst();
         $main = $grossFirst ? $price->unit->gross : $price->unit->net;
         $other = $grossFirst ? $price->unit->net : $price->unit->gross;
         $regular = null === $price->regularUnit ? null : ($grossFirst ? $price->regularUnit->gross : $price->regularUnit->net);
@@ -107,19 +126,24 @@ final readonly class ShopRendering
             'discount' => $price->discountPercentage,
             'tiers' => array_map(static fn(array $tier): array => ['from' => $tier['minQuantity'], 'price' => Money::decimal($grossFirst ? $tier['unit']->gross : $tier['unit']->net, $price->currency, $language)], $price->tiers),
             'base' => null === $price->basePrice ? null : Money::decimal($price->basePrice['gross'], $price->currency, $language) . ' / ' . $price->basePrice['quantity'] . ' ' . $price->basePrice['unit'],
+            'note' => $grossFirst ? 'incl. VAT' : 'plus VAT',
         ];
     }
 
-    public function unit(UnitPrice $unit, string $currency, string $language, bool $grossFirst = false): string
+    public function unit(UnitPrice $unit, string $currency, string $language, ?bool $grossFirst = null): string
     {
+        $grossFirst ??= $this->channel->grossFirst();
+
         return Money::decimal($grossFirst ? $unit->gross : $unit->net, $currency, $language);
     }
 
     /**
      * @return array{net: string, tax: string, gross: string, main: string}
      */
-    public function amount(Amount $amount, string $currency, string $language, bool $grossFirst = false): array
+    public function amount(Amount $amount, string $currency, string $language, ?bool $grossFirst = null): array
     {
+        $grossFirst ??= $this->channel->grossFirst();
+
         return [
             'net' => Money::cents($amount->net, $currency, $language),
             'tax' => Money::cents($amount->tax, $currency, $language),
@@ -185,7 +209,7 @@ final readonly class ShopRendering
     /**
      * The lines and totals of a cart for a view.
      *
-     * @return array{lines: list<array<string, mixed>>, pieces: int, signedIn: bool, totals: array<string, mixed>|null}
+     * @return array{lines: list<array<string, mixed>>, pieces: int, signedIn: bool, pricesPublic: bool, totals: array<string, mixed>|null}
      */
     public function cart(CartView $view, string $language): array
     {
@@ -208,6 +232,7 @@ final readonly class ShopRendering
             ], $view->lines),
             'pieces' => $view->pieces,
             'signedIn' => $view->signedIn,
+            'pricesPublic' => !$view->signedIn && $this->channel->pricesPublic(),
             'totals' => null === $quote ? null : [
                 'goods' => $this->amount($quote->goods, $currency, $language),
                 'shipping' => $this->amount($quote->shipping, $currency, $language),

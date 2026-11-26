@@ -53,6 +53,22 @@ final class VisitorTest extends ShopTestCase
         self::assertStringContainsString('href="/anmeldung?return=', (string) $response->getBody());
     }
 
+    public function testAGuestSeesPricesWhenTheShopShowsThem(): void
+    {
+        FakeShop::$pricesPublic = true;
+
+        $product = $this->html('/shop/echinocactus-grusonii');
+        self::assertStringContainsString('11,90', $product, 'Gross first, as the shop says.');
+        self::assertStringContainsString('inkl. MwSt.', $product);
+        self::assertStringNotContainsString('Anmelden, um Preise zu sehen', $product);
+
+        $this->html('/shop');
+        self::assertSame(1, FakeShop::$channels, 'The channel is kept for the pages of the catalog.');
+
+        $this->browse('/_shop/cart-add', ['product' => $this->product, 'quantity' => '6', '_return' => '/warenkorb']);
+        self::assertStringContainsString('Anmelden, um zu bestellen', $this->html('/warenkorb'));
+    }
+
     public function testAGuestFillsTheCartAndSignsInForPrices(): void
     {
         $added = $this->browse('/_shop/cart-add', ['product' => $this->product, 'quantity' => '6', '_return' => '/shop/echinocactus-grusonii']);

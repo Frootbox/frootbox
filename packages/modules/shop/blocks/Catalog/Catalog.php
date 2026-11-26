@@ -24,6 +24,7 @@ use Frootbox\Shop\Catalog\Product;
 use Frootbox\Shop\Catalog\Products;
 use Frootbox\Shop\Provider\Price;
 use Frootbox\Shop\ShopSession;
+use Frootbox\Shop\Website\ShopChannel;
 use Frootbox\Shop\Website\ShopPages;
 use Frootbox\Shop\Website\ShopRendering;
 use Twig\Markup;
@@ -33,7 +34,8 @@ use Twig\Markup;
  * plugin the categories at the top and all products (or only those with
  * the tag of the option "tag"), on the page of a category the ones below
  * it and its products, on the page of a product the product with images,
- * text, availability and for a signed-in customer the price. Every view
+ * text, availability and the price for a signed-in customer, or for
+ * everyone when the shop shows prices to guests (decision 0371). Every view
  * also gets the tree of categories for a sidebar and the search with
  * ?q= over the whole catalog (decision 0320).
  */
@@ -65,6 +67,7 @@ final readonly class Catalog implements BlockController
         $q = trim(preg_replace('/\s+/u', ' ', mb_substr($context->query('q') ?? '', 0, 100)) ?? '');
         $common = [
             'signedIn' => $signedIn,
+            'pricesPublic' => !$signedIn && $this->rendering->pricesPublic(),
             'signIn' => null === $signIn ? null : $signIn . '?' . http_build_query(['return' => $this->here($context, $base)]),
             'cart' => $this->shopPages->href(ShopPages::CART, $context->language),
             'hidden' => ShopRendering::hidden($this->here($context, $base), $context->language),
@@ -103,6 +106,7 @@ final readonly class Catalog implements BlockController
         $page = min($pages, max(1, (int) ($context->query('page') ?? 1)));
         $shown = \array_slice($all, ($page - 1) * $perPage, $perPage);
         $prices = $this->rendering->prices($shown);
+        $this->keepPrices($signedIn, $prices);
         $link = static fn(int $page): string => $here . (('' === $q && $page < 2) ? '' : '?' . http_build_query(array_filter(['q' => $q, 'page' => $page > 1 ? $page : null], static fn(mixed $value): bool => null !== $value && '' !== $value)));
 
         return [
@@ -256,7 +260,9 @@ final readonly class Catalog implements BlockController
      */
     private function detail(Product $product, BlockContext $context): array
     {
-        $price = $this->rendering->prices([$product])[$product->providerId] ?? null;
+        $prices = $this->rendering->prices([$product]);
+        $this->keepPrices(null !== $this->session->customer(), $prices);
+        $price = $prices[$product->providerId] ?? null;
         $media = $product->media();
         $categories = [];
 
@@ -278,6 +284,20 @@ final readonly class Catalog implements BlockController
             'deliveryTime' => $product->deliveryTime,
             'categories' => $categories,
         ];
+    }
+
+    /**
+     * Prices for guests change at the provider without an action here:
+     * the page stays in the page cache only as long as the provider's
+     * prices are kept (decision 0371).
+     *
+     * @param array<string, Price> $prices
+     */
+    private function keepPrices(bool $signedIn, array $prices): void
+    {
+        if (!$signedIn && [] !== $prices) {
+            $this->delivery->cacheFor(ShopChannel::SECONDS);
+        }
     }
 
     private function here(BlockContext $context, string $base): string

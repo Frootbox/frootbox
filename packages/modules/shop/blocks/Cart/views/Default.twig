@@ -40,7 +40,7 @@ fields:
       {% if totals.minimumMissing %}<p class="shop-flash">{{ t('{amount} are missing to the minimum order.', {amount: totals.minimumMissing}) }}</p>{% endif %}
       {% if checkout and totals.valid %}<p><a class="shop-button" href="{{ checkout }}">{{ t('To the checkout') }}</a></p>{% endif %}
     {% elseif not signedIn and signIn %}
-      <p class="shop-hint"><a href="{{ signIn }}">{{ t('Sign in to see prices and to order') }}</a></p>
+      <p class="shop-hint"><a href="{{ signIn }}">{{ pricesPublic ? t('Sign in to order') : t('Sign in to see prices and to order') }}</a></p>
     {% endif %}
   {% else %}
     <p class="shop-empty">{{ t('The cart is empty.') }}{% if catalog %} <a href="{{ catalog }}">{{ t('To the shop') }}</a>{% endif %}</p>

@@ -31,9 +31,9 @@ fields:
         <p class="shop-price">
           {% if product.price.regular %}<s class="shop-price__regular">{{ product.price.regular }}</s> {% endif %}
           <strong class="shop-price__main">{{ product.price.main }}</strong>
-          <span class="shop-price__note">{{ t('plus VAT') }}</span>
+          <span class="shop-price__note">{{ t(product.price.note) }}</span>
         </p>
-      {% elseif not signedIn and signIn %}
+      {% elseif not signedIn and not pricesPublic and signIn %}
         <p class="shop-price shop-price--hidden"><a href="{{ signIn }}">{{ t('Sign in to see prices') }}</a></p>
       {% endif %}
       {% if product.price and product.price.tiers %}
@@ -90,9 +90,9 @@ fields:
         <p class="shop-price">
           {% if item.price.regular %}<s class="shop-price__regular">{{ item.price.regular }}</s> {% endif %}
           <strong class="shop-price__main">{{ item.price.main }}</strong>
-          <span class="shop-price__note">{{ t('plus VAT') }}</span>
+          <span class="shop-price__note">{{ t(item.price.note) }}</span>
         </p>
-      {% elseif not signedIn and signIn %}
+      {% elseif not signedIn and not pricesPublic and signIn %}
         <p class="shop-price shop-price--hidden"><a href="{{ signIn }}">{{ t('Sign in to see prices') }}</a></p>
       {% endif %}
             </div>

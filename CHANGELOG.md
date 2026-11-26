@@ -20,6 +20,13 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Shop: guests see prices when the shop shows them to everyone
+  (`Channel::$pricesPublic`, `ShopProvider::prices()` with a `null`
+  token), and prices show net or gross first as the channel says, with
+  "incl. VAT" or "plus VAT". The catalog keeps the channel for five
+  minutes and pages with prices for guests stay at most as long in the
+  page cache. A provider's `prices()` now takes `?string $token`.
+
 - Events: a provider of courses can ask fields of every attendee
   (`CourseDate::$attendeeFields`, answers in `Attendee::$fields`), and
   fields know more kinds (multi-line text, number, date, email, phone),

@@ -20,6 +20,7 @@
 # Catalog
 "To the cart": "Zum Warenkorb"
 "plus VAT": "zzgl. MwSt."
+"incl. VAT": "inkl. MwSt."
 "Sign in to see prices": "Anmelden, um Preise zu sehen"
 "from {quantity} pieces": "ab {quantity} Stück"
 "Sold in packs of {quantity}": "Erhältlich in Einheiten zu {quantity} Stück"
@@ -57,6 +58,7 @@
 "{amount} are missing to the minimum order.": "Bis zum Mindestbestellwert fehlen noch {amount}."
 "To the checkout": "Zur Kasse"
 "Sign in to see prices and to order": "Anmelden, um Preise zu sehen und zu bestellen"
+"Sign in to order": "Anmelden, um zu bestellen"
 "The cart is empty.": "Der Warenkorb ist leer."
 "To the shop": "Zum Shop"
 "To your orders": "Zu Deinen Bestellungen"

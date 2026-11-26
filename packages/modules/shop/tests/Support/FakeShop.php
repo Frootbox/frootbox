@@ -95,9 +95,17 @@ final class FakeShop implements ShopProvider
     /** How the customer wants to be addressed */
     public static ?Formality $formality = null;
 
+    /** Whether guests see prices, gross first (decision 0371). */
+    public static bool $pricesPublic = false;
+
+    /** @var int how often the channel was asked */
+    public static int $channels = 0;
+
     public static function reset(): void
     {
         self::$formality = null;
+        self::$pricesPublic = false;
+        self::$channels = 0;
         self::$products = [];
         self::$categories = [];
         self::$changes = [];
@@ -126,7 +134,9 @@ final class FakeShop implements ShopProvider
 
     public function channel(): Channel
     {
-        return new Channel('Kakteen', 'EUR', false, true, [new Choice('invoice', 'Rechnung')], 5000, [new LegalText('terms', 'AGB', '3', 'https://example.org/agb', true), new LegalText('privacy', 'Datenschutzerklärung', '1', 'https://example.org/datenschutz', false)]);
+        ++self::$channels;
+
+        return new Channel('Kakteen', 'EUR', self::$pricesPublic, true, [new Choice('invoice', 'Rechnung')], 5000, [new LegalText('terms', 'AGB', '3', 'https://example.org/agb', true), new LegalText('privacy', 'Datenschutzerklärung', '1', 'https://example.org/datenschutz', false)], self::$pricesPublic);
     }
 
     public function source(): string
@@ -219,9 +229,12 @@ final class FakeShop implements ShopProvider
         }
     }
 
-    public function prices(string $token, array $productIds): array
+    public function prices(?string $token, array $productIds): array
     {
-        $this->check($token);
+        if (null !== $token || !self::$pricesPublic) {
+            $this->check((string) $token);
+        }
+
         $prices = [];
 
         foreach ($productIds as $id) {
