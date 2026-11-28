@@ -17,7 +17,7 @@ final readonly class ShopProduct
     /**
      * @param list<string>    $categories  ids of categories at the provider
      * @param list<ShopImage> $images
-     * @param string|null     $description HTML of the provider, sanitised by the module
+     * @param string|null     $description plain text with line breaks or HTML, sanitised by the module
      * @param list<string>    $tags        tags at the provider, e.g. "startseite"; tags of the core after the sync
      */
     public function __construct(

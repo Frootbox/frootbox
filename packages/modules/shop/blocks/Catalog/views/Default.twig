@@ -62,7 +62,7 @@ fields:
       <p class="shop-catalog__intro">{% if total == 1 %}{{ t('One product found') }}{% elseif total > 1 %}{{ t('{count} products found', {count: total}) }}{% else %}{{ t('No product matches your search.') }}{% endif %} · <a href="{{ start }}">{{ t('All products') }}</a></p>
     {% elseif category %}
       {{ heading_text(category.title, 0, {class: 'shop-catalog__title'}) }}
-      {% if category.description %}<p class="shop-catalog__intro">{{ category.description }}</p>{% endif %}
+      {% if category.description|length %}<div class="shop-catalog__text">{{ category.description }}</div>{% endif %}
     {% else %}
       {{ heading('title', 0, {class: 'shop-catalog__title'}) }}
       <div class="shop-catalog__text">{{ field('intro') }}</div>

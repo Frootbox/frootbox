@@ -363,6 +363,37 @@ final class CatalogTest extends ShopTestCase
         self::assertStringNotContainsString('class="shop-card"', $this->html('/shop?q=100%25'));
     }
 
+    public function testTheDescriptionOfACategoryComesAsTextOrHtml(): void
+    {
+        $start = $this->page(null, 'Start');
+        $this->catalogPage($start);
+        $long = str_repeat('Kakteen wachsen langsam. ', 60);
+        FakeShop::$categories[0] = new ShopCategory('c1', null, 'kakteen', 'Kakteen', "Stachelig und genügsam.\nAuch für Anfänger.\n\n" . $long);
+        $this->runner()->run(new SyncCatalog());
+
+        // Plain text: paragraphs and breaks, the whole text in the catalog.
+        $page = $this->html('/shop/kakteen');
+        self::assertStringContainsString('<p>Stachelig und genügsam.<br>Auch für Anfänger.</p>', $page);
+        self::assertStringContainsString(trim($long) . '</p>', $page);
+
+        // The core keeps plain text within its limit, e.g. for search engines.
+        $category = $this->get(Categories::class)->fetchById((string) $this->get(Links::class)->find(Link::CATEGORY, 'c1')?->localId);
+        self::assertNotNull($category);
+        self::assertStringStartsWith("Stachelig und genügsam.\nAuch für Anfänger.", (string) $category->description('de'));
+        self::assertLessThanOrEqual(1000, mb_strlen((string) $category->description('de')));
+        self::assertStringEndsWith('…', (string) $category->description('de'));
+
+        // The provider sends HTML later: sanitised, no script.
+        FakeShop::$categories[0] = new ShopCategory('c1', null, 'kakteen', 'Kakteen', '<p>Stachelig und <b>genügsam</b>.</p><ul><li>Sonne</li></ul><script>alert(1)</script>');
+        FakeShop::$changes = [new CatalogChange(ChangeKind::Category, 'c1')];
+        self::assertTrue($this->runner()->run(new SyncCatalog())->changed());
+
+        $page = $this->html('/shop/kakteen');
+        self::assertStringContainsString('<p>Stachelig und <strong>genügsam</strong>.</p><ul><li><p>Sonne</p></li></ul>', $page);
+        self::assertStringNotContainsString('alert(1)', $page);
+        self::assertSame('Stachelig und genügsam.', strtok((string) $this->get(Categories::class)->fetchById($category->id)?->description('de'), "\n"));
+    }
+
     public function testAWebhookOnlyQueuesASync(): void
     {
         $handler = $this->get(WebhookHandler::class);

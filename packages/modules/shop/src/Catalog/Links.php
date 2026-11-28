@@ -37,17 +37,36 @@ final class Links extends Repository
     }
 
     /**
-     * Keeps which local id stands for an external one.
+     * The link of an own category, e.g. for its description.
      */
-    public function put(string $kind, string $externalId, string $localId, ?string $version = null): void
+    public function ofCategory(string $localId): ?Link
+    {
+        return $this->fetchOne(['where' => ['kind' => Link::CATEGORY, 'localId' => $localId]]);
+    }
+
+    /**
+     * Keeps which local id stands for an external one; returns whether
+     * something changed.
+     *
+     * @param array<mixed>|null $description of a category as rich text
+     */
+    public function put(string $kind, string $externalId, string $localId, ?string $version = null, ?array $description = null): bool
     {
         $link = $this->find($kind, $externalId);
 
         if (null === $link) {
-            $this->insert(['kind' => $kind, 'externalId' => $externalId, 'localId' => $localId, 'version' => $version]);
-        } elseif ($link->localId !== $localId || $link->version !== $version) {
-            $this->update($link->id, ['localId' => $localId, 'version' => $version]);
+            $this->insert(['kind' => $kind, 'externalId' => $externalId, 'localId' => $localId, 'version' => $version, 'description' => $description]);
+
+            return true;
         }
+
+        if ($link->localId === $localId && $link->version === $version && $link->description === $description) {
+            return false;
+        }
+
+        $this->update($link->id, ['localId' => $localId, 'version' => $version, 'description' => $description]);
+
+        return true;
     }
 
     protected function table(): string

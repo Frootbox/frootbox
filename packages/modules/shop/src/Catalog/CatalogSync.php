@@ -28,7 +28,6 @@ use Frootbox\Core\Tag\TagEditor;
 use Frootbox\Core\Tag\TagLinks;
 use Frootbox\Core\Url\AddressSync;
 use Frootbox\Database\EntityNotFoundException;
-use Frootbox\RichText\HtmlReader;
 use Frootbox\Shop\Provider\CatalogChange;
 use Frootbox\Shop\Provider\ChangeKind;
 use Frootbox\Shop\Provider\ShopCategory;
@@ -256,13 +255,19 @@ final readonly class CatalogSync
             $place = $position[$parentId ?? ''] = ($position[$parentId ?? ''] ?? -1) + 1;
             $link = $links[$category->id] ?? null;
             $local = null === $link ? null : $this->categories->fetchById($link->localId);
-            $translations = $this->categoryTexts($category);
+            $description = ProviderText::read($category->description);
+            $translations = $this->categoryTexts($category, $description);
 
             if (null === $local) {
                 $local = $this->categoryEditor->create(self::ACTION, Products::CATEGORIES, $translations, $parentId, $place);
-                $this->links->put(Link::CATEGORY, $category->id, $local->id);
+                $this->links->put(Link::CATEGORY, $category->id, $local->id, description: $description);
                 ++$changed;
             } else {
+                // The description as rich text, from text or HTML (decision 0373).
+                if ($this->links->put(Link::CATEGORY, $category->id, $local->id, description: $description)) {
+                    ++$changed;
+                }
+
                 if (!self::equal($local->translations, $translations)) {
                     $this->categoryEditor->update(self::ACTION, $local->id, $translations);
                     ++$changed;
@@ -293,12 +298,16 @@ final readonly class CatalogSync
 
     /**
      * The texts of a category in every language; the provider has one.
+     * The core keeps the description as plain text, e.g. for search
+     * engines; the catalog shows the rich text of the link (decision 0373).
+     *
+     * @param array<mixed>|null $description
      *
      * @return array<string, array<string, string>>
      */
-    private function categoryTexts(ShopCategory $category): array
+    private function categoryTexts(ShopCategory $category, ?array $description): array
     {
-        $texts = array_filter(['title' => mb_substr($category->title, 0, CategoryEditor::TITLE_LENGTH), 'slug' => self::slug($category->slug, $category->title), 'description' => mb_substr(trim($category->description ?? ''), 0, CategoryEditor::DESCRIPTION_LENGTH)], static fn(string $value): bool => '' !== $value);
+        $texts = array_filter(['title' => mb_substr($category->title, 0, CategoryEditor::TITLE_LENGTH), 'slug' => self::slug($category->slug, $category->title), 'description' => ProviderText::plain($description, CategoryEditor::DESCRIPTION_LENGTH)], static fn(string $value): bool => '' !== $value);
 
         return array_fill_keys($this->languages->codes(), $texts);
     }
@@ -323,7 +332,6 @@ final readonly class CatalogSync
             }
         }
 
-        $description = trim($product->description ?? '');
         $values = [
             'providerId' => $product->id,
             'sku' => mb_substr($product->sku, 0, 100),
@@ -331,7 +339,7 @@ final readonly class CatalogSync
             'slug' => $this->freeSlug(self::slug($product->slug, $product->title), $product->id),
             'title' => mb_substr($product->title, 0, 300),
             'shortDescription' => null === $product->shortDescription || '' === trim($product->shortDescription) ? null : mb_substr(trim($product->shortDescription), 0, 2000),
-            'description' => '' === $description ? null : new HtmlReader(static fn(): null => null)->read($description),
+            'description' => ProviderText::read($product->description),
             'images' => $media,
             'stock' => $product->stock->value,
             'orderable' => $product->orderable,

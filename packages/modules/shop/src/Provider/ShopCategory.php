@@ -13,6 +13,9 @@ namespace Frootbox\Shop\Provider;
  */
 final readonly class ShopCategory
 {
+    /**
+     * @param string|null $description plain text with line breaks or HTML, sanitised by the module
+     */
     public function __construct(
         public string $id,
         public ?string $parentId,

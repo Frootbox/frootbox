@@ -20,8 +20,10 @@ use Frootbox\Core\Url\Target;
 use Frootbox\Core\Url\Urls;
 use Frootbox\Core\View\Delivery;
 use Frootbox\RichText\RichText;
+use Frootbox\Shop\Catalog\Links;
 use Frootbox\Shop\Catalog\Product;
 use Frootbox\Shop\Catalog\Products;
+use Frootbox\Shop\Catalog\ProviderText;
 use Frootbox\Shop\Provider\Price;
 use Frootbox\Shop\ShopSession;
 use Frootbox\Shop\Website\ShopChannel;
@@ -53,6 +55,7 @@ final readonly class Catalog implements BlockController
         private Tags $tags,
         private TagLinks $tagLinks,
         private Delivery $delivery,
+        private Links $shopLinks,
     ) {}
 
     public function data(BlockContext $context): array
@@ -110,7 +113,7 @@ final readonly class Catalog implements BlockController
         $link = static fn(int $page): string => $here . (('' === $q && $page < 2) ? '' : '?' . http_build_query(array_filter(['q' => $q, 'page' => $page > 1 ? $page : null], static fn(mixed $value): bool => null !== $value && '' !== $value)));
 
         return [
-            'category' => null === $category || '' !== $q ? null : ['title' => $category->titleIn([$language]), 'description' => $category->description($language)],
+            'category' => null === $category || '' !== $q ? null : ['title' => $category->titleIn([$language]), 'description' => $this->categoryDescription($category, $language)],
             'categories' => array_values(array_filter(array_map(fn(Category $child): ?array => $this->categoryLink($context, $child, $language), $children))),
             'searching' => '' !== $q,
             'featured' => null !== $tag,
@@ -124,6 +127,18 @@ final readonly class Catalog implements BlockController
             ],
             ...$common,
         ];
+    }
+
+    /**
+     * The description of a category as HTML: the rich text of the
+     * provider, from text or HTML, otherwise the plain text of the core
+     * with its line breaks (decision 0373).
+     */
+    private function categoryDescription(Category $category, string $language): Markup
+    {
+        $rich = $this->shopLinks->ofCategory($category->id)->description ?? ProviderText::read($category->description($language));
+
+        return new Markup(ProviderText::html($rich), 'UTF-8');
     }
 
     /**

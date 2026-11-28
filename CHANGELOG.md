@@ -25,6 +25,10 @@ backend's own templates, styles and scripts are not part of it.
   of an old shop on the page of the catalog; asked for every GET with a
   query before the page cache, 301 only to paths of the website.
 
+- Shop: descriptions of categories and products may come from the
+  provider as plain text with line breaks or as HTML (`ProviderText`); the
+  catalog shows the description of a category as rich text in full, the
+  core keeps a plain text of up to 1000 characters.
 - Shop: guests see prices when the shop shows them to everyone
   (`Channel::$pricesPublic`, `ShopProvider::prices()` with a `null`
   token), and prices show net or gross first as the channel says, with
