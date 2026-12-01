@@ -88,4 +88,7 @@
 .base-footer .base-nav__list { justify-content: center; }
 .base-footer .base-nav a { color: var(--color-bg); }
 .base-footer .base-nav a:hover { background: none; color: var(--color-accent); }
+/* The language switch like the links next to it: light, the accent on hover, no box. */
+.base-footer .base-languages [aria-current] { color: var(--color-bg); }
+.base-footer .base-languages a:hover { background: none; color: var(--color-accent); }
 .base-footer :focus-visible { outline-color: var(--color-accent); }
