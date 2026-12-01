@@ -19,6 +19,9 @@ content of the live website).
    it, API tokens and the connection to the hub do not work.
 2. Create `.env` on the server: `APP_ENV=prod`, `DATABASE_URL`,
    `APP_SECRET`. A new website runs `php bin/frootbox install` once.
+   Without `.env`, or with a configuration that cannot be read, every
+   page answers 503 with a short note on what is missing; the reason is
+   in the error log of PHP.
 3. Set `app.url` in `config/app.yaml`, it is required live.
 4. The web server may write to `storage/` and `var/`.
 5. A cron job runs `php bin/frootbox schedule:run` every five minutes:

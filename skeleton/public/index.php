@@ -13,4 +13,4 @@ if ('cli-server' === \PHP_SAPI && is_file(__DIR__ . (string) parse_url((string) 
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-Application::fromProjectRoot(dirname(__DIR__))->run();
+Application::serve(dirname(__DIR__));

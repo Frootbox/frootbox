@@ -607,6 +607,14 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Fixed
 
+- Core: a website that cannot load its configuration, e.g. uploaded
+  without `.env`, answers with a page that says what to do (rename
+  `.env.live`, upload `.env` or run `install`) instead of an empty 500,
+  with status 503 and the reason in the error log of PHP. New
+  `public/index.php` calls `Application::serve()`; the old call
+  `Application::fromProjectRoot(...)->run()` keeps working without the
+  page.
+
 - Migration from Frootbox 1: a start page that only redirects to one of
   its pages is replaced by that page (its old address redirects to `/`),
   headings broken into lines by hand become one line with a soft hyphen
