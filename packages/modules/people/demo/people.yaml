@@ -5,7 +5,9 @@
 #     php bin/frootbox seed frootbox/people:demo/people.yaml
 #
 # A page "Team" below the start page shows the people, each with a
-# profile, and both locations; the maps wait for consent.
+# profile, and both locations; the maps wait for consent. The second page
+# below the start page ("Über uns" in Bohnenglück) gets the people as
+# contacts after its second block.
 
 - page.tree: {}
   as: tree
@@ -79,6 +81,27 @@
       en: { role: Barista }
   as: lukas
 - frootbox/people/person.publish: { ids: ['${lukas.id}'] }
+
+# The contacts on "Über uns", the second page below the start page of
+# Bohnenglück, after its two sections. A website with fewer pages or
+# blocks stops here with a message, nothing is saved.
+- page.show: { id: '${tree.0.children.1.id}' }
+  as: about
+- page.add-block:
+    id: '${about.id}'
+    language: de
+    name: frootbox/people/People
+    area: main
+    after: '${about.published.translations.de.content.areas.main.1.id}'
+    fields: { title: Deine Ansprechpartner }
+- page.add-block:
+    id: '${about.id}'
+    language: en
+    name: frootbox/people/People
+    area: main
+    after: '${about.published.translations.en.content.areas.main.1.id}'
+    fields: { title: Your contacts }
+- page.publish: { ids: ['${about.id}'] }
 
 - page.create:
     layout: frootbox/theme-base/Page

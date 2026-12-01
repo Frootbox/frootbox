@@ -107,8 +107,8 @@
                     - block: frootbox/theme-base/Quote
                       fields:
                         quote: Guter Kaffee braucht Zeit. Wir nehmen sie uns.
-                        author: Jonas Brandt
-                        role: Röstmeister
+                        author: Maria Rossi
+                        role: Gründerin und Röstmeisterin
               - block: frootbox/theme-base/Section
                 variant: TwoOne
                 options: { background: surface }
@@ -150,8 +150,8 @@
                     - block: frootbox/theme-base/Quote
                       fields:
                         quote: Good coffee takes time. We take it.
-                        author: Jonas Brandt
-                        role: Head roaster
+                        author: Maria Rossi
+                        role: Founder and head roaster
               - block: frootbox/theme-base/Section
                 variant: TwoOne
                 options: { background: surface }
@@ -266,7 +266,7 @@
                       fields:
                         body: { type: doc, content: [
                           { type: paragraph, content: [{ type: text, text: 'Bohnenglück Kaffeerösterei GmbH' }, { type: hardBreak }, { type: text, text: 'Hafenstraße 12, 20457 Hamburg' }] },
-                          { type: paragraph, content: [{ type: text, text: 'Vertreten durch: Jonas Brandt' }, { type: hardBreak }, { type: text, text: 'Telefon: +49 40 1234567' }, { type: hardBreak }, { type: text, text: 'E-Mail: hallo@bohnenglueck.example' }] },
+                          { type: paragraph, content: [{ type: text, text: 'Vertreten durch: Maria Rossi' }, { type: hardBreak }, { type: text, text: 'Telefon: +49 40 1234567' }, { type: hardBreak }, { type: text, text: 'E-Mail: hallo@bohnenglueck.example' }] },
                           { type: paragraph, content: [{ type: text, text: 'Dies ist eine Demo-Website. Die Firma gibt es nicht.', marks: [{ type: italic }] }] } ] }
   as: imprint
 
