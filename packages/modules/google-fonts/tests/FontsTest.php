@@ -10,7 +10,6 @@ namespace Frootbox\GoogleFonts\Tests;
 
 use Frootbox\Core\Action\ConflictException;
 use Frootbox\Core\Action\InvalidInputException;
-use Frootbox\Core\Container\ContainerFactory;
 use Frootbox\Core\Design\UpdateDesign;
 use Frootbox\Core\Design\WebFonts;
 use Frootbox\Core\ProjectPaths;
@@ -78,7 +77,7 @@ final class FontsTest extends GoogleFontsTestCase
         self::assertSame('/media/fonts/frootbox/google-fonts/inter-latin-normal-100-900.woff2?v=' . filemtime($file), $fonts[0]->files[1]->url);
         self::assertFileExists($paths->public('media/fonts/frootbox/google-fonts/inter-latin-normal-100-900.woff2'), 'Copied for visitors.');
 
-        $chain = $this->themes();
+        $chain = $this->get(ThemeChain::class);
         self::assertSame('"Inter", Arial, Helvetica, sans-serif', $chain->fonts()['google-inter']->family, 'Among the fonts of the theme.');
         self::assertArrayHasKey('lora', $chain->fonts(), 'Next to those of the theme.');
     }
@@ -137,10 +136,27 @@ final class FontsTest extends GoogleFontsTestCase
         }
     }
 
+    public function testTheDesignCanChooseAFontImportedInTheSameRun(): void
+    {
+        // Built before the imports, as by a page or a seed that ran earlier.
+        $this->get(ThemeChain::class);
+        $this->runner()->run(new ImportFont('Inter'));
+        $this->runner()->run(new ImportFont('Nunito'));
+        $this->runner()->run(new UpdateDesign(['font-heading' => 'google-nunito']));
+
+        self::assertArrayHasKey('google-nunito', $this->get(ThemeChain::class)->fonts());
+        $fonts = $this->container->make(WebFonts::class);
+        self::assertInstanceOf(WebFonts::class, $fonts);
+        self::assertStringContainsString('Nunito', $fonts->css());
+
+        $this->runner()->run(new UpdateDesign(['font-heading' => null]));
+        $this->runner()->run(new DeleteFont('google-nunito'));
+        self::assertArrayNotHasKey('google-nunito', $this->get(ThemeChain::class)->fonts(), 'Gone in the same run too.');
+    }
+
     public function testAFontTheDesignUsesStays(): void
     {
         $this->runner()->run(new ImportFont('Inter'));
-        $this->themes();
         $this->runner()->run(new UpdateDesign(['font-heading' => 'google-inter']));
 
         try {
@@ -154,7 +170,6 @@ final class FontsTest extends GoogleFontsTestCase
         $this->runner()->run(new DeleteFont('google-inter'));
         self::assertSame([], $this->runner()->ask(new ListFonts()));
         self::assertFileDoesNotExist($this->get(ProjectPaths::class)->storage('fonts/frootbox/google-fonts/inter-latin-normal-100-900.woff2'));
-        $this->themes();
         $fonts = $this->container->make(WebFonts::class);
         self::assertInstanceOf(WebFonts::class, $fonts);
         self::assertStringNotContainsString('Inter', $fonts->css());
@@ -168,17 +183,5 @@ final class FontsTest extends GoogleFontsTestCase
     private static function families(array $fonts): array
     {
         return array_map(static fn(CatalogFont $font): string => $font->family, $fonts);
-    }
-
-    /**
-     * The chain of themes as the next request builds it.
-     */
-    private function themes(): ThemeChain
-    {
-        $chain = $this->container->call([ContainerFactory::class, 'createThemeChain']);
-        self::assertInstanceOf(ThemeChain::class, $chain);
-        $this->container->set(ThemeChain::class, $chain);
-
-        return $chain;
     }
 }

@@ -607,6 +607,12 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Fixed
 
+- Core: a font an extension adds, e.g. imported from Google Fonts, can be
+  chosen in the design in the same run that imported it, e.g. in a seed;
+  before, the design only knew the fonts there were when the chain of
+  themes was built. A removed font is gone in the same run too
+  (`ExtensionFonts`, read again after every action).
+
 - Core: a website that cannot load its configuration, e.g. uploaded
   without `.env`, answers with a page that says what to do (rename
   `.env.live`, upload `.env` or run `install`) instead of an empty 500,
