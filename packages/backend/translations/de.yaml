@@ -1797,6 +1797,8 @@ Cache: Cache
 "The provider could not sign you in: {reason}": "Der Anbieter konnte Dich nicht anmelden: {reason}"
 "You have no access to this website through {provider}.": "Du hast über {provider} keinen Zugang zu dieser Website."
 "Your account on this website is locked.": "Dein Konto auf dieser Website ist gesperrt."
+"{provider} only gives you the role Editor here, your account ranks higher. Give yourself a higher role for this website in {provider}, or sign in with your password.": "{provider} gibt Dir hier nur die Rolle Redakteur, Dein Konto steht höher. Gib Dir in {provider} für diese Website eine höhere Rolle oder melde Dich mit Passwort an."
+"{provider} only gives you the role Administrator here, your account ranks higher. Give yourself a higher role for this website in {provider}, or sign in with your password.": "{provider} gibt Dir hier nur die Rolle Administrator, Dein Konto steht höher. Gib Dir in {provider} für diese Website eine höhere Rolle oder melde Dich mit Passwort an."
 "Your account has more rights here than {provider} may give. Sign in with your password.": "Dein Konto hat hier mehr Rechte, als über {provider} erlaubt sind. Melde Dich mit Passwort an."
 "An account with your email exists on this website already. An admin links it in {provider}, or you link it yourself under My account after signing in with your password.": "Auf dieser Website gibt es schon ein Konto mit Deiner E-Mail. Ein Admin verknüpft es in {provider}, oder Du selbst unter Mein Konto, nachdem Du Dich mit Passwort angemeldet hast."
 "{provider} has not confirmed your email yet.": "{provider} hat Deine E-Mail noch nicht bestätigt."
