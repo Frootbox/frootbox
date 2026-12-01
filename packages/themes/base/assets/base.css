@@ -15,6 +15,12 @@ body, :where([lang]) { font-family: var(--font-body); line-height: var(--leading
 
 /* The level of a heading follows from where it stands; it looks like its rank or its class (decision 0129). */
 :is(h1, h2, h3, h4, h5, h6) { font-family: var(--font-heading); font-size: inherit; line-height: var(--leading-heading); text-wrap: balance; }
+/*
+ * Long words in headings (German compounds in narrow cards) are hyphenated
+ * by the dictionary of their lang instead of broken at the edge without a
+ * hyphen; only words of 10 letters or more, at least 4 on each side.
+ */
+:is(h1, h2, h3, h4, h5, h6) { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
 :where([data-rank="1"]) { font-size: var(--size-3xl); }
 :where([data-rank="2"]) { font-size: var(--size-xl); }
 :where([data-rank="3"]) { font-size: var(--size-l); }
