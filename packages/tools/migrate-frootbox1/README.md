@@ -101,6 +101,9 @@ site:
   fields: { brand: Example, contact: { target: '{page:5}', text: Contact } }
 media:                              # by the file name in Frootbox 1
   team.jpg: { alt: 'The team in front of the practice', copyright: 'Jane Doe' }
+replace:                            # texts that changed since, e.g. a new address
+  'Old Street 1': 'New Street 2'
+  'tel:0123456': 'tel:0654321'
 ```
 
 `{page:5}` is the new page of page 5 in Frootbox 1, `{config.x}` a value
@@ -167,6 +170,25 @@ Each page takes over its description for search engines (the one of its
 address wins, as in Frootbox 1, cut to 300 characters) and whether search
 engines or the site search leave it out. Frootbox 2 has no title of its
 own for search engines yet, so such a title goes into the report.
+
+## Texts that changed since
+
+`replace` changes parts of texts in every block, e.g. a new address or
+phone number, also in links and rich text. Only the named parts change,
+each place keeps the rest. A rule of a block can have its own `replace`,
+which comes first, e.g. to take a name out of one legal notice only:
+
+```yaml
+blocks:
+  12: { block: acme/theme/Text, fields: { title: title, text: body }, replace: { 'Represented by:': '', 'Jane Doe': '' } }
+replace:
+  'Example oHG': "Example\nJohn Doe"
+```
+
+In rich text `\n` in a new text becomes a line break; a line, paragraph
+or list item that a change leaves empty goes away. A new text is not
+changed again by another entry. The fields of the website under `site`
+are written as they should be and are not changed.
 
 ## Defaults for shared extensions
 

@@ -405,6 +405,14 @@ final class ImporterTest extends TestCase
         ], $links, 'Without a target no link.');
     }
 
+    public function testChangesTextsThatChangedSinceInTheBlocks(): void
+    {
+        $rule = [1 => ['block' => 'acme/site/Text', 'fields' => ['title' => 'title', 'text-#' => false], 'replace' => ['Willkommen' => 'Hallo']]];
+        $plan = $this->plan(blocks: $rule);
+
+        self::assertSame('Hallo', self::at(self::main($plan->steps[2])[1], 'fields', 'title'));
+    }
+
     public function testLeavesOutAHeadlineHiddenInFrootbox1(): void
     {
         $rule = [1 => ['block' => 'acme/site/Text', 'fields' => ['title' => 'title', 'text-#' => false]]];

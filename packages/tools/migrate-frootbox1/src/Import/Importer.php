@@ -674,7 +674,8 @@ final class Importer
         }
 
         $this->element = $element;
-        $fields = $this->fields($rule, $content, $component->fields);
+        // Texts that changed since: those of the block first, then those of the whole mapping.
+        $fields = new Replacements($rule->replace + $this->mapping->replace)->fields($this->fields($rule, $content, $component->fields));
         $this->element = null;
         $widget = array_values($this->widgets($rule, $content))[0] ?? null;
         $options = $this->placeholders($rule->options, $config, $widget->config ?? []);

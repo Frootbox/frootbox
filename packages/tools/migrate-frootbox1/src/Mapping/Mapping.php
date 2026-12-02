@@ -35,6 +35,7 @@ use Symfony\Component\Yaml\Yaml;
  *           image: false
  *         set: { signature: 'Dr. Example', items.2.name: 'Jane Doe' }   # also a field of one entry
  *         widgets: { Core/Images/Thumbnail: image, Core/Video/Video: true }   # true: only for "{widget.x}"
+ *         replace: { 'Jane Doe': '' }     # texts to change only in this block, before those of "replace"
  *     plugins:
  *       Core/Navigation/Teaser@Index06: { block: …, fields: { items.1.background: image } }
  *       Core/ContactForms/FormTeaser@Index01: { block: frootbox/forms/Form, form: true }
@@ -51,6 +52,9 @@ use Symfony\Component\Yaml\Yaml;
  *     content: [1, 5]                     # only these pages get their content, the others come empty
  *     site:
  *       fields: { brand: Example, contact: { target: '{page:5}', text: Contact } }
+ *     replace:                            # texts that changed since, in every block; "\n" is a new line
+ *       'Example oHG': 'Example'
+ *       'Old Street 1': 'New Street 2'
  *     media:                              # by the file name in Frootbox 1
  *       team.jpg: { alt: 'The team in front of the practice', copyright: 'Jane Doe' }
  *     page:                               # fields of the page itself, as a block at its top
@@ -85,6 +89,7 @@ final readonly class Mapping
      * @param list<int>|null             $content     The pages by their ID in Frootbox 1 that get their content, null for all; the others come with title and address only
      * @param array<string, list<array<string, mixed>>> $menus Items of navigations of Frootbox 2 by their name, for those Frootbox 1 built from the page tree
      * @param array<string, Rule|null>   $defaults    Rules for blocks of shared extensions (decision 0376), e.g. HerrUndFrauPixelExt/BlocksLibrary/Text
+     * @param array<string, string>      $replace     Texts that changed since Frootbox 1 → their new text, in every block, e.g. a new address
      */
     public function __construct(
         public array $languages,
@@ -102,6 +107,7 @@ final readonly class Mapping
         public ?array $content = null,
         public array $menus = [],
         public array $defaults = [],
+        public array $replace = [],
     ) {}
 
     /**
@@ -272,7 +278,27 @@ final readonly class Mapping
             $content = array_values($content);
         }
 
-        return new self($languages, $domains, $layouts, $blocks, $plugins, $items, $navigations, Row::map(Row::map($data['site'] ?? [])['fields'] ?? []), $media, $page, $pageArea, $titles, $content, $menus, $defaults);
+        return new self($languages, $domains, $layouts, $blocks, $plugins, $items, $navigations, Row::map(Row::map($data['site'] ?? [])['fields'] ?? []), $media, $page, $pageArea, $titles, $content, $menus, $defaults, self::replacements($data['replace'] ?? [], 'replace'));
+    }
+
+    /**
+     * @return array<string, string>
+     *
+     * @throws MappingException
+     */
+    private static function replacements(mixed $value, string $where): array
+    {
+        $replace = [];
+
+        foreach (Row::map($value) as $old => $new) {
+            if ('' === $old || !\is_string($new)) {
+                throw new MappingException(\sprintf('%s.%s: give the new text as a string, "" removes the old one.', $where, $old));
+            }
+
+            $replace[$old] = $new;
+        }
+
+        return $replace;
     }
 
     /**
@@ -352,6 +378,7 @@ final readonly class Mapping
             $needs,
             $then,
             $areas,
+            self::replacements($rule['replace'] ?? [], $where . '.replace'),
         );
     }
 
