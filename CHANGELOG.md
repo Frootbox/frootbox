@@ -22,7 +22,7 @@ backend's own templates, styles and scripts are not part of it.
 
 - Migrate Frootbox 1: `replace` in the mapping changes texts that changed
   since, e.g. an address, in all blocks or in one, also in links and rich
-  text.
+  text, where an old text may span the lines of a paragraph.
 
 - Theme base: text in columns may go without columns, e.g. only a
   heading above an image.
