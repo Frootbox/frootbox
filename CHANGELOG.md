@@ -95,6 +95,10 @@ backend's own templates, styles and scripts are not part of it.
   action `settings.test` runs it with the stored values and answers with
   `ok` and a sentence, the card of the settings shows "Test the
   connection". `settings.list` says which settings are `testable`.
+- Theme base: the block `TextColumns` ("Text in columns"): eyebrow,
+  heading and introduction above formatted text in one to three columns,
+  optionally an image and a link below; the columns stand side by side
+  where each has room. It also goes into the columns of a section.
 - Migrate Frootbox 1: a block is named by its template. The template of
   an extension many websites shared (vendor ending in `Ext` or `Lib`) gets
   the extension in front, e.g. `HerrUndFrauPixelExt/BlocksLibrary/Text`,

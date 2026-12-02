@@ -1,0 +1,43 @@
+{# frootbox
+title: Text in columns
+description: A heading with formatted text in one to three columns side by side, e.g. two profiles or what employers and staff gain. Optionally an image below and a link. On narrow room the columns stand one below the other. For one running text use text with heading; for teasers with images use cards.
+group: text
+keywords: [Columns, Paragraph, Running text, Two columns, Three columns]
+fields:
+  eyebrow: { type: headline, label: Eyebrow, optional: true, maxLength: 60, placeholder: "A few words above the heading" }
+  title: { type: headline, label: Heading, optional: true, maxLength: 120, placeholder: "What is this part about?" }
+  intro: { type: text, label: Introduction, optional: true, multiline: true, maxLength: 300, placeholder: "A sentence or two below the heading" }
+  columns:
+    type: list
+    label: Columns
+    min: 1
+    max: 3
+    start: 2
+    fields:
+      body: { type: richtext, label: Text }
+  image: { type: image, label: Image below, optional: true, caption: true, sizes: "(min-width: 72rem) 72rem, 100vw" }
+  link: { type: link, label: Link below, optional: true, description: "Leads on, e.g. to an offer" }
+# Content for the design page (decision 0206).
+examples:
+  - fields:
+      eyebrow: 'Roastery by the harbour'
+      title: 'What you get from it'
+      columns:
+        - { body: { type: doc, content: [{ type: heading, attrs: { level: 1 }, content: [{ type: text, text: 'For cafés' }] }, { type: bulletList, content: [{ type: listItem, content: [{ type: paragraph, content: [{ type: text, text: 'Delivery every week' }] }] }, { type: listItem, content: [{ type: paragraph, content: [{ type: text, text: 'Training for the team' }] }] }, { type: listItem, content: [{ type: paragraph, content: [{ type: text, text: 'Prices fixed for a year' }] }] }] }] } }
+        - { body: { type: doc, content: [{ type: heading, attrs: { level: 1 }, content: [{ type: text, text: 'For homes' }] }, { type: bulletList, content: [{ type: listItem, content: [{ type: paragraph, content: [{ type: text, text: 'Whole beans or ground' }] }] }, { type: listItem, content: [{ type: paragraph, content: [{ type: text, text: 'Pause the subscription at any time' }] }] }, { type: listItem, content: [{ type: paragraph, content: [{ type: text, text: 'Shipped on Tuesday' }] }] }] }] } }
+      link: { url: 'https://example.org/', text: 'More about us' }
+#}
+<div class="base-text-columns">
+  <div class="base-text-columns__head base-head">
+    <p class="base-head__eyebrow">{{ field('eyebrow') }}</p>
+    {{ heading('title', 0, {class: 'base-text-columns__title'}) }}
+    <p class="base-head__intro">{{ field('intro') }}</p>
+  </div>
+  <div class="base-text-columns__columns">
+    {% for column in field('columns') %}
+      <div class="base-text-columns__column">{{ column.field('body') }}</div>
+    {% endfor %}
+  </div>
+  <div class="base-text-columns__image">{{ field('image') }}</div>
+  <p class="base-more">{{ field('link') }}</p>
+</div>
