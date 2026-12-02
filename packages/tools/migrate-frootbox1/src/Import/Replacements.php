@@ -77,6 +77,19 @@ final readonly class Replacements
             return $node;
         }
 
+        $lines = self::lines($node['content']);
+
+        // Plain lines are changed together, so an old text may span them, e.g. "Old Street 1\n12345 Town".
+        if (null !== $lines) {
+            $text = strtr($lines, $this->texts);
+
+            if ($text === $lines) {
+                return $node;
+            }
+
+            return self::rebuilt($node, self::split($text, ['type' => 'text']));
+        }
+
         $content = [];
         $changed = false;
 
@@ -97,16 +110,7 @@ final readonly class Replacements
                 }
 
                 $changed = true;
-
-                foreach (explode("\n", $text) as $number => $line) {
-                    if ($number > 0) {
-                        $content[] = ['type' => 'hardBreak'];
-                    }
-
-                    if ('' !== $line) {
-                        $content[] = array_replace($child, ['text' => $line]);
-                    }
-                }
+                array_push($content, ...self::split($text, $child));
 
                 continue;
             }
@@ -119,10 +123,19 @@ final readonly class Replacements
             }
         }
 
-        if (!$changed) {
-            return $node;
-        }
+        return $changed ? self::rebuilt($node, $content) : $node;
+    }
 
+    /**
+     * The node with its changed content, null when nothing is left of a paragraph, heading or list item.
+     *
+     * @param array<mixed> $node
+     * @param list<mixed>  $content
+     *
+     * @return array<mixed>|null
+     */
+    private static function rebuilt(array $node, array $content): ?array
+    {
         $content = self::breaks($content);
 
         if ([] === $content && \in_array($node['type'] ?? null, self::BLOCKS, true)) {
@@ -132,6 +145,55 @@ final readonly class Replacements
         $node['content'] = $content;
 
         return $node;
+    }
+
+    /**
+     * Text nodes like the given one for the lines of a text, with line breaks between them.
+     *
+     * @param array<mixed> $like
+     *
+     * @return list<array<mixed>>
+     */
+    private static function split(string $text, array $like): array
+    {
+        $nodes = [];
+
+        foreach (explode("\n", $text) as $number => $line) {
+            if ($number > 0) {
+                $nodes[] = ['type' => 'hardBreak'];
+            }
+
+            if ('' !== $line) {
+                $nodes[] = array_replace($like, ['text' => $line]);
+            }
+        }
+
+        return $nodes;
+    }
+
+    /**
+     * The text of content that has only text without marks and line
+     * breaks, lines joined with "\n"; null for any other content.
+     *
+     * @param array<mixed> $content
+     */
+    private static function lines(array $content): ?string
+    {
+        $text = '';
+
+        foreach ($content as $child) {
+            $type = \is_array($child) ? ($child['type'] ?? null) : null;
+
+            if ('hardBreak' === $type && 1 === \count($child)) {
+                $text .= "\n";
+            } elseif ('text' === $type && \is_string($child['text'] ?? null) && !str_contains($child['text'], "\n") && 2 === \count($child)) {
+                $text .= $child['text'];
+            } else {
+                return null;
+            }
+        }
+
+        return '' === $text ? null : $text;
     }
 
     /**

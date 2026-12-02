@@ -185,7 +185,10 @@ replace:
   'Example oHG': "Example\nJohn Doe"
 ```
 
-In rich text `\n` in a new text becomes a line break; a line, paragraph
+In rich text the lines of a paragraph without formatting count as one
+text with `\n` between them, so an old text may span lines, e.g.
+`"Old Street 1\n12345 Town"` changes the town only below that street.
+`\n` in a new text becomes a line break; a line, paragraph
 or list item that a change leaves empty goes away. A new text is not
 changed again by another entry. The fields of the website under `site`
 are written as they should be and are not changed.

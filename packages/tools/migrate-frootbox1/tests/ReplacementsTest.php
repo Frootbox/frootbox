@@ -47,6 +47,22 @@ final class ReplacementsTest extends TestCase
         ]], $new, 'A new text is not changed again, a paragraph without change keeps its breaks.');
     }
 
+    public function testAnOldTextMaySpanTheLinesOfAParagraph(): void
+    {
+        $text = static fn(string $text): array => ['type' => 'text', 'text' => $text];
+        $break = ['type' => 'hardBreak'];
+        $paragraph = static fn(array ...$content): array => ['type' => 'paragraph', 'content' => $content];
+        $doc = ['type' => 'doc', 'content' => [
+            $paragraph($text('Example'), $break, $text('Old Street 1'), $break, $text('12345 Town')),
+            $paragraph($text('Agency'), $break, $text('Old Street 3'), $break, $text('12345 Town')),
+        ]];
+
+        self::assertSame(['type' => 'doc', 'content' => [
+            $paragraph($text('Example'), $break, $text('New Street 2'), $break, $text('67890 City')),
+            $doc['content'][1],
+        ]], new Replacements(["Old Street 1\n12345 Town" => "New Street 2\n67890 City"])->apply($doc), 'The town of the agency stays.');
+    }
+
     public function testTheMappingNamesThemForAllBlocksAndForOne(): void
     {
         $mapping = Mapping::fromArray([
