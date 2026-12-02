@@ -20,6 +20,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Theme base: text in columns may go without columns, e.g. only a
+  heading above an image.
+
 - Migrate Frootbox 1: buttons set in place (`data-editable-link`) become
   links to their page, address, e-mail or phone number with their label;
   headlines hidden in Frootbox 1 are left out with all their parts.
