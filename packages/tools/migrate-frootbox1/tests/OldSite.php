@@ -19,7 +19,7 @@ final class OldSite
 {
     private const array TABLES = [
         'pages' => 'id INTEGER PRIMARY KEY, parentId INT, lft INT, rgt INT, language TEXT, title TEXT, alias TEXT, config TEXT, visibility TEXT, type TEXT',
-        'blocks' => 'id INTEGER PRIMARY KEY, pageId INT, uid TEXT, blockId TEXT, className TEXT, orderId INT, config TEXT, title TEXT, visibility INT',
+        'blocks' => 'id INTEGER PRIMARY KEY, pageId INT, uid TEXT, blockId TEXT, vendorId TEXT, extensionId TEXT, className TEXT, orderId INT, config TEXT, title TEXT, visibility INT',
         'content_texts' => 'id INTEGER PRIMARY KEY, uid TEXT, text TEXT, config TEXT, language TEXT',
         'files' => 'id INTEGER PRIMARY KEY, folderId INT, orderId INT, title TEXT, name TEXT, type TEXT, size INT, path TEXT, uid TEXT, copyright TEXT, config TEXT',
         'assets' => 'id INTEGER PRIMARY KEY, pageId INT, pluginId INT, parentId INT, orderId INT, className TEXT, uid TEXT, title TEXT, config TEXT, visibility INT',
@@ -121,7 +121,7 @@ final class OldSite
     }
 
     /**
-     * As at Erste Hilfe Coach: Frootbox 1 saved the pages again and wrote
+     * As on one website: Frootbox 1 saved the pages again and wrote
      * addresses with a counter to pages.alias, while the older ones
      * without it still lead to the pages with status 200.
      */
@@ -137,7 +137,7 @@ final class OldSite
     }
 
     /**
-     * As at Edition Kaubeu: the heading of the text on the start page broken by hand into lines.
+     * As on one website: the heading of the text on the start page broken by hand into lines.
      */
     public static function brokenHeading(Connection $connection): void
     {
@@ -145,8 +145,18 @@ final class OldSite
     }
 
     /**
-     * As at Edition Kaubeu: a block Form1 of the contact forms on page 2 with form 50 and its field.
+     * As on one website: a block Form1 of the contact forms on page 2 with form 50 and its field.
      */
+    /**
+     * A block Text on page 2 with the template of a shared extension, beside
+     * the block Text of the website (decision 0376).
+     */
+    public static function sharedText(Connection $connection): void
+    {
+        $connection->insert('blocks', ['id' => 6, 'pageId' => 2, 'uid' => 'Frootbox-Persistence-Repositories-Pages:2:block-content', 'blockId' => 'Text', 'vendorId' => 'AcmeExt', 'extensionId' => 'Library', 'orderId' => 6, 'visibility' => 2]);
+        $connection->insert('content_texts', ['uid' => self::BLOCKS . ':6:title', 'text' => 'Gemeinsam', 'config' => '{"headline":"Gemeinsam"}', 'language' => 'de-DE']);
+    }
+
     public static function formBlock(Connection $connection): void
     {
         $connection->insert('blocks', ['id' => 5, 'pageId' => 2, 'uid' => 'Frootbox-Persistence-Repositories-Pages:2:block-content', 'blockId' => 'Form1', 'className' => 'Frootbox\\Ext\\Core\\ContactForms\\Blocks\\Form1\\Block', 'orderId' => 5, 'config' => '{"formId":"50"}', 'visibility' => 2]);
@@ -156,7 +166,7 @@ final class OldSite
     }
 
     /**
-     * As at Edition Kaubeu: the start page only redirects to page 2.
+     * As on one website: the start page only redirects to page 2.
      */
     public static function redirectingStart(Connection $connection): void
     {

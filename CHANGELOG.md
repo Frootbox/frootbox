@@ -95,6 +95,15 @@ backend's own templates, styles and scripts are not part of it.
   action `settings.test` runs it with the stored values and answers with
   `ok` and a sentence, the card of the settings shows "Test the
   connection". `settings.list` says which settings are `testable`.
+- Migrate Frootbox 1: a block is named by its template. The template of
+  an extension many websites shared (vendor ending in `Ext` or `Lib`) gets
+  the extension in front, e.g. `HerrUndFrauPixelExt/BlocksLibrary/Text`,
+  so it no longer mixes with a block of the same name of the website; the
+  report names logic that comes from elsewhere. The tool brings defaults
+  for such blocks in `resources/defaults/<Vendor>/<Extension>.yaml`,
+  pointing at blocks of the library in the base theme; a project's mapping
+  only names what it does differently. Older mappings keep working by the
+  name alone.
 - Migrate Frootbox 1: grids. A rule under `plugins:` names the area for
   each column with `areas:`, the block of the grid takes the content of
   the columns. Links behind the mail escape of the Pixel-Fabrik base

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Frootbox\MigrateFrootbox1\Analysis;
 
+use Frootbox\MigrateFrootbox1\Source\Block;
 use Frootbox\MigrateFrootbox1\Source\Content;
 use Frootbox\MigrateFrootbox1\Source\Row;
 use Frootbox\MigrateFrootbox1\Source\Site;
@@ -52,7 +53,7 @@ final class Analyzer
             }
 
             foreach ($page->blocks as $block) {
-                $usage = $blocks[$block->type] ??= new Usage($block->type, '' === $block->library() ? 'project' : $block->library());
+                $usage = $blocks[$block->key()] ??= new Usage($block->key(), self::origin($block));
                 ++$usage->count;
                 $usage->pages[$page->id] = true;
                 self::fields($usage, $block->content, $items);
@@ -100,6 +101,19 @@ final class Analyzer
         ksort($widgets);
 
         return new Analysis($site, $layouts, $blocks, $plugins, $items, $widgets, $problems, $own);
+    }
+
+    /**
+     * Where a block comes from (decision 0376): the extension of its
+     * template or the project, and the logic when it comes from elsewhere,
+     * e.g. "project, logic of HerrUndFrauPixelExt/BlocksLibrary".
+     */
+    private static function origin(Block $block): string
+    {
+        $origin = $block->shared() ? $block->template : 'project';
+        $logic = $block->library();
+
+        return '' === $logic || $logic === $block->template ? $origin : $origin . ', logic of ' . $logic;
     }
 
     /**

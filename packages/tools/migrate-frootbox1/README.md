@@ -24,6 +24,15 @@ With `--mapping` it writes a first mapping file, never over an existing
 one. Blocks and layouts of the same name in the Frootbox 2 project are
 filled in; everything else stays `~` to be chosen.
 
+A block is named by its template, since the template decides its
+fields. A template of the website keeps the name of the block (`Text`).
+A template of an extension that many websites shared, a vendor ending in
+`Ext` or `Lib` such as `HerrUndFrauPixelExt`, adds the extension
+(`HerrUndFrauPixelExt/BlocksLibrary/Text`). Where only the logic comes
+from such an extension, the report says so ("project, logic of …").
+Blocks for which the tool brings defaults (see below) appear in the
+proposal as a comment only.
+
 Frootbox 1 keeps texts and files by UID, e.g.
 `Frootbox-Persistence-Content-Blocks-Repositories-Blocks:4:title`, so the
 fields of a block are what is stored, not what the template declares.
@@ -49,6 +58,7 @@ blocks:
   Gallery: { block: acme/theme/Gallery, fields: { images: items.#.image } }  # each file an entry
     widgets: { Core/Images/Thumbnail: image }  # the first image widget in the text
   BreakerImage: false
+  HerrUndFrauPixelExt/BlocksLibrary/Text: { … }   # the template of a shared extension
 plugins:
   Core/Navigation/Teaser@Index06: { block: acme/theme/Stage, fields: { items.1.background: image } }
   Core/ContactForms/FormTeaser@Index01: { block: frootbox/forms/Form, form: true }
@@ -151,6 +161,21 @@ Each page takes over its description for search engines (the one of its
 address wins, as in Frootbox 1, cut to 300 characters) and whether search
 engines or the site search leave it out. Frootbox 2 has no title of its
 own for search engines yet, so such a title goes into the report.
+
+## Defaults for shared extensions
+
+Many websites of Frootbox 1 used the same blocks of a shared extension,
+first of all `HerrUndFrauPixelExt/BlocksLibrary`. The tool brings rules
+for them in `resources/defaults/<Vendor>/<Extension>.yaml`, in the format
+of `blocks` in a mapping, pointing at blocks of the library in
+`frootbox/theme-base`. A child theme gives them the look of the website
+by overriding their views, so the mapping of a project only names what it
+does differently.
+
+A block finds its rule in this order: its ID, its key in the mapping of
+the project, the defaults, and for the template of a shared extension
+last its name alone, as older mappings name it. The defaults grow with
+every website moved: a rule checked on a real website goes there.
 
 ## Source and issues
 

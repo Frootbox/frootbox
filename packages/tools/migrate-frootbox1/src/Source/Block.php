@@ -28,7 +28,30 @@ final readonly class Block
         public bool $visible,
         public array $config,
         public Content $content,
+        /** The extension the template comes from, e.g. HerrUndFrauPixelExt/BlocksLibrary or Acme/Website. */
+        public string $template = '',
     ) {}
+
+    /**
+     * The key of the block in the mapping (decision 0376): the template
+     * decides its fields, so a template of a shared extension is named with
+     * it, e.g. HerrUndFrauPixelExt/BlocksLibrary/Text; one of the website
+     * keeps its name alone, e.g. Text.
+     */
+    public function key(): string
+    {
+        return $this->shared() ? $this->template . '/' . $this->type : $this->type;
+    }
+
+    /**
+     * Whether the template comes from an extension shared by many websites.
+     * Frootbox 1 names their vendors with "Ext" or "Lib" at the end, e.g.
+     * HerrUndFrauPixelExt, PixelFabrikExt, PixelFabrikLib.
+     */
+    public function shared(): bool
+    {
+        return 1 === preg_match('#^[A-Za-z0-9]+(Ext|Lib)/[A-Za-z0-9]+$#', $this->template);
+    }
 
     /**
      * The extension a library block comes from, e.g. HerrUndFrauPixelExt/BlocksLibrary.

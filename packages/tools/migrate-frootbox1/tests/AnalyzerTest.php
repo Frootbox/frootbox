@@ -12,6 +12,7 @@ use Frootbox\MigrateFrootbox1\Analysis\Analyzer;
 use Frootbox\MigrateFrootbox1\Analysis\MappingProposal;
 use Frootbox\MigrateFrootbox1\Analysis\Usage;
 use Frootbox\MigrateFrootbox1\Source\Block;
+use Frootbox\MigrateFrootbox1\Source\Content;
 use Frootbox\MigrateFrootbox1\Source\SiteReader;
 use Frootbox\MigrateFrootbox1\Source\Uid;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,7 +61,7 @@ final class AnalyzerTest extends TestCase
 
         self::assertSame(2, $analysis->blocks['Text']->count);
         self::assertEquals(['text-#' => ['html' => 2], 'title' => ['headline' => 1]], $analysis->blocks['Text']->fields);
-        self::assertSame('Acme/Library', $analysis->blocks['Teaser1']->origin);
+        self::assertSame('project, logic of Acme/Library', $analysis->blocks['Teaser1']->origin, 'The template is that of the website, only the logic comes from the library.');
         self::assertSame(3, $analysis->items['Teaser']->count);
         self::assertSame(1, $analysis->widgets['Core/Images/Thumbnail']->count);
         self::assertSame(1, $analysis->plugins['Core/Navigation/Teaser@Index06']->count);
@@ -70,6 +71,34 @@ final class AnalyzerTest extends TestCase
         self::assertSame(1, $analysis->page?->count, 'Only the start page has own fields or variables.');
         self::assertEquals(['background' => ['image' => 1]], $analysis->page->fields);
         self::assertSame(['variables.bannerStyle' => ['big-header' => 1]], $analysis->page->options);
+    }
+
+    public function testTellsTheTemplateOfASharedExtensionFromThatOfTheWebsite(): void
+    {
+        $old = OldSite::create();
+        OldSite::sharedText($old);
+        $site = new SiteReader($old)->read();
+        $shared = array_values(array_filter($site->pages[2]->blocks, static fn(Block $block): bool => 6 === $block->id))[0];
+
+        self::assertSame('AcmeExt/Library', $shared->template);
+        self::assertTrue($shared->shared());
+        self::assertSame('AcmeExt/Library/Text', $shared->key());
+        self::assertSame('Text', $site->pages[1]->blocks[1]->key(), 'Without the columns the name alone.');
+        self::assertSame('Text', new Block(9, 'block-content', 'Text', '', null, true, [], new Content(), 'Acme/Website')->key(), 'A website of a vendor without Ext or Lib.');
+
+        $analysis = Analyzer::analyze($site);
+
+        self::assertSame(2, $analysis->blocks['Text']->count, 'The texts of the website alone.');
+        self::assertSame(1, $analysis->blocks['AcmeExt/Library/Text']->count);
+        self::assertSame('AcmeExt/Library', $analysis->blocks['AcmeExt/Library/Text']->origin);
+
+        $yaml = MappingProposal::yaml($analysis, defaults: ['AcmeExt/Library/Text' => null]);
+
+        self::assertStringContainsString('  # AcmeExt/Library/Text: 1 time(s), by the defaults of the migration', $yaml);
+        $mapping = Yaml::parse($yaml);
+        self::assertIsArray($mapping);
+        self::assertIsArray($mapping['blocks']);
+        self::assertArrayNotHasKey('AcmeExt/Library/Text', $mapping['blocks']);
     }
 
     public function testProposesAMappingToFillIn(): void

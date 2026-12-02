@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Frootbox\MigrateFrootbox1\Analysis;
 
 use Frootbox\Core\Component\Component;
+use Frootbox\MigrateFrootbox1\Mapping\Rule;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -23,8 +24,9 @@ final class MappingProposal
     /**
      * @param array<string, Component> $blocks  of the Frootbox 2 project
      * @param array<string, Component> $layouts of the Frootbox 2 project
+     * @param array<string, Rule|null> $defaults rules of the migration for blocks of shared extensions (decision 0376)
      */
-    public static function yaml(Analysis $analysis, array $blocks = [], array $layouts = []): string
+    public static function yaml(Analysis $analysis, array $blocks = [], array $layouts = [], array $defaults = []): string
     {
         $lines = [
             '# Mapping from Frootbox 1 to Frootbox 2 (decision 0063), proposed by fb1:analyze.',
@@ -48,7 +50,14 @@ final class MappingProposal
         $lines[] = 'blocks:';
 
         foreach ($analysis->blocks as $usage) {
-            $target = self::find($usage->key, $blocks);
+            if (\array_key_exists($usage->key, $defaults)) {
+                // Name it here only to do it differently.
+                $lines[] = \sprintf('  # %s: %d time(s), by the defaults of the migration', $usage->key, $usage->count);
+
+                continue;
+            }
+
+            $target = self::find(basename($usage->key), $blocks);
             $lines[] = \sprintf('  %s: # %d time(s), %s', $usage->key, $usage->count, $usage->origin);
             $lines[] = '    block: ' . (null === $target ? '~' : $target->name);
             $lines = [...$lines, ...self::fields($usage, $target)];

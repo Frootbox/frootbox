@@ -456,7 +456,7 @@ final class Importer
                 continue;
             }
 
-            $key = $isElement ? $part->plugin() . '@' . $part->layout() : $part->type;
+            $key = $isElement ? $part->plugin() . '@' . $part->layout() : $part->key();
             $this->where = \sprintf('%s %d (%s) on page %d "%s"', $isElement ? 'Plugin' : 'Block', $part->id, $key, $page->id, $page->title);
 
             if (!$part->visible) {
@@ -465,17 +465,22 @@ final class Importer
                 continue;
             }
 
-            $rules = $isElement ? $this->mapping->plugins : $this->mapping->blocks;
-            // The ID of one plugin or block goes before the rule of its type.
-            $key = \array_key_exists((string) $part->id, $rules) ? (string) $part->id : $key;
+            if ($isElement) {
+                $rules = $this->mapping->plugins;
+                // The ID of one plugin goes before the rule of its type.
+                $key = \array_key_exists((string) $part->id, $rules) ? (string) $part->id : $key;
+                $found = \array_key_exists($key, $rules) ? ['key' => $key, 'rule' => $rules[$key]] : null;
+            } else {
+                $found = $this->mapping->blockRule($part);
+            }
 
-            if (!\array_key_exists($key, $rules)) {
+            if (null === $found) {
                 $this->note($this->where . ' is left out: the mapping does not name it.');
 
                 continue;
             }
 
-            $rule = $rules[$key];
+            $rule = $found['rule'];
 
             if (null === $rule) {
                 continue;

@@ -15,6 +15,7 @@ use Frootbox\Core\Component\Components;
 use Frootbox\MigrateFrootbox1\Analysis\Analysis;
 use Frootbox\MigrateFrootbox1\Analysis\Analyzer;
 use Frootbox\MigrateFrootbox1\Analysis\MappingProposal;
+use Frootbox\MigrateFrootbox1\Mapping\Defaults;
 use Frootbox\MigrateFrootbox1\Source\Page;
 use Frootbox\MigrateFrootbox1\Source\SiteReader;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -71,7 +72,7 @@ final class AnalyzeCommand extends Command
                     mkdir(\dirname($mapping), 0o775, true);
                 }
 
-                file_put_contents($mapping, MappingProposal::yaml($analysis, $this->components->all(ComponentKind::Block), $this->components->all(ComponentKind::Layout)));
+                file_put_contents($mapping, MappingProposal::yaml($analysis, $this->components->all(ComponentKind::Block), $this->components->all(ComponentKind::Layout), Defaults::load()));
                 $io->success(\sprintf('Proposed mapping written to %s.', $mapping));
             }
         }

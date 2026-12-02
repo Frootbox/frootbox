@@ -156,6 +156,7 @@ final readonly class SiteReader
                 self::shown($row),
                 Row::json($row, 'config'),
                 $content('Blocks:' . $id),
+                self::template($row),
             );
         }
 
@@ -191,6 +192,20 @@ final readonly class SiteReader
         }
 
         return new Site($pages, $this->navigations(), $aliases, $items, $files, array_map(strval(...), array_keys($languages)), $widgets);
+    }
+
+    /**
+     * The extension the template of a block comes from, e.g.
+     * HerrUndFrauPixelExt/BlocksLibrary; empty in databases without the columns.
+     *
+     * @param array<string, mixed> $row
+     */
+    private static function template(array $row): string
+    {
+        $vendor = Row::string($row, 'vendorId');
+        $extension = Row::string($row, 'extensionId');
+
+        return '' === $vendor || '' === $extension ? '' : $vendor . '/' . $extension;
     }
 
     /**

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Frootbox\MigrateFrootbox1\Mapping;
 
+use Frootbox\MigrateFrootbox1\Source\Block;
 use Frootbox\MigrateFrootbox1\Source\Row;
 use Normalizer;
 use Symfony\Component\Yaml\Exception\ParseException;
@@ -22,7 +23,8 @@ use Symfony\Component\Yaml\Yaml;
  *     layouts:
  *       Default: acme/theme/Content       # or { layout: …, area: main }
  *     blocks:
- *       Text:                             # the type of the block in Frootbox 1
+ *       Text:                             # the type of the block in Frootbox 1, with the template of the website
+ *       HerrUndFrauPixelExt/BlocksLibrary/Text: …   # with the template of a shared extension (decision 0376)
  *         block: acme/theme/Text          # false leaves it out
  *         variant: Wide
  *         options: { coordinates: '{config.lng}, {config.lat}' }
@@ -82,6 +84,7 @@ final readonly class Mapping
      * @param array<int, string>         $titles      New titles of pages by their ID in Frootbox 1, the address stays
      * @param list<int>|null             $content     The pages by their ID in Frootbox 1 that get their content, null for all; the others come with title and address only
      * @param array<string, list<array<string, mixed>>> $menus Items of navigations of Frootbox 2 by their name, for those Frootbox 1 built from the page tree
+     * @param array<string, Rule|null>   $defaults    Rules for blocks of shared extensions (decision 0376), e.g. HerrUndFrauPixelExt/BlocksLibrary/Text
      */
     public function __construct(
         public array $languages,
@@ -98,7 +101,30 @@ final readonly class Mapping
         public array $titles = [],
         public ?array $content = null,
         public array $menus = [],
+        public array $defaults = [],
     ) {}
+
+    /**
+     * The rule for a block (decision 0376): by its ID, by its key in the
+     * mapping, by the defaults of its shared extension, and for a template
+     * of a shared extension last by its name alone, as older mappings name
+     * it. Null when nothing names the block; the rule in it is null when
+     * the block is left out.
+     *
+     * @return array{key: string, rule: Rule|null}|null
+     */
+    public function blockRule(Block $block): ?array
+    {
+        $id = (string) $block->id;
+
+        return match (true) {
+            \array_key_exists($id, $this->blocks) => ['key' => $id, 'rule' => $this->blocks[$id]],
+            \array_key_exists($block->key(), $this->blocks) => ['key' => $block->key(), 'rule' => $this->blocks[$block->key()]],
+            \array_key_exists($block->key(), $this->defaults) => ['key' => $block->key(), 'rule' => $this->defaults[$block->key()]],
+            \array_key_exists($block->type, $this->blocks) => ['key' => $block->type, 'rule' => $this->blocks[$block->type]],
+            default => null,
+        };
+    }
 
     /**
      * The texts the mapping gives a file of Frootbox 1, by its name in any
@@ -134,15 +160,16 @@ final readonly class Mapping
             throw new MappingException(\sprintf('The mapping %s is no valid YAML: %s', $file, $exception->getMessage()), 0, $exception);
         }
 
-        return self::fromArray(Row::map($data));
+        return self::fromArray(Row::map($data), Defaults::load());
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<string, mixed>     $data
+     * @param array<string, Rule|null> $defaults Rules for blocks of shared extensions, see Defaults
      *
      * @throws MappingException
      */
-    public static function fromArray(array $data): self
+    public static function fromArray(array $data, array $defaults = []): self
     {
         $languages = [];
 
@@ -245,7 +272,7 @@ final readonly class Mapping
             $content = array_values($content);
         }
 
-        return new self($languages, $domains, $layouts, $blocks, $plugins, $items, $navigations, Row::map(Row::map($data['site'] ?? [])['fields'] ?? []), $media, $page, $pageArea, $titles, $content, $menus);
+        return new self($languages, $domains, $layouts, $blocks, $plugins, $items, $navigations, Row::map(Row::map($data['site'] ?? [])['fields'] ?? []), $media, $page, $pageArea, $titles, $content, $menus, $defaults);
     }
 
     /**

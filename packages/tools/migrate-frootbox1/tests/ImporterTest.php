@@ -17,6 +17,7 @@ use Frootbox\Core\Component\Variant;
 use Frootbox\Core\Field\Field;
 use Frootbox\MigrateFrootbox1\Import\Importer;
 use Frootbox\MigrateFrootbox1\Import\Plan;
+use Frootbox\MigrateFrootbox1\Mapping\Defaults;
 use Frootbox\MigrateFrootbox1\Mapping\Mapping;
 use Frootbox\MigrateFrootbox1\Mapping\MappingException;
 use Frootbox\MigrateFrootbox1\Mapping\Rule;
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Importer::class)]
 #[CoversClass(Plan::class)]
 #[CoversClass(Mapping::class)]
+#[CoversClass(Defaults::class)]
 #[CoversClass(Rule::class)]
 #[CoversClass(Target::class)]
 final class ImporterTest extends TestCase
@@ -355,6 +357,33 @@ final class ImporterTest extends TestCase
         self::assertSame(['acme/site/Topics', 'acme/site/Banner'], array_column($start, 'block'), 'Block 1, a Text, becomes the banner.');
     }
 
+    public function testATemplateOfASharedExtensionHasARuleOfItsOwn(): void
+    {
+        $plan = $this->plan(sharedText: true, blocks: ['AcmeExt/Library/Text' => ['block' => 'acme/site/Banner', 'fields' => ['title' => false]]]);
+
+        self::assertSame(['acme/site/Banner', 'acme/site/Text'], array_column(self::main($plan->steps[5]), 'block'), 'The text of the website keeps the rule of its name.');
+    }
+
+    public function testTheDefaultsOfTheMigrationGoBeforeTheNameAlone(): void
+    {
+        $defaults = ['AcmeExt/Library/Text' => new Rule('acme/site/Topics', null, [], ['title' => new Target('title')], [], [], false)];
+
+        self::assertSame(['acme/site/Topics', 'acme/site/Text'], array_column(self::main($this->plan(sharedText: true, defaults: $defaults)->steps[5]), 'block'));
+        self::assertSame(['acme/site/Text', 'acme/site/Text'], array_column(self::main($this->plan(sharedText: true)->steps[5]), 'block'), 'Without defaults the rule of the name, as in older mappings.');
+    }
+
+    public function testReadsTheDefaultsOfTheMigration(): void
+    {
+        $defaults = Defaults::load();
+
+        foreach ($defaults as $key => $rule) {
+            self::assertMatchesRegularExpression('#^[A-Za-z0-9]+(Ext|Lib)/[A-Za-z0-9]+/[A-Za-z0-9]+$#', $key);
+            self::assertTrue(null === $rule || str_starts_with($rule->block, 'frootbox/'), $key . ' points at a block of the library or leaves it out.');
+        }
+
+        self::assertSame([], Defaults::load(sys_get_temp_dir() . '/no-such-folder'));
+    }
+
     public function testABlockCanBecomeSeveral(): void
     {
         $plan = $this->plan(blocks: [1 => ['block' => 'acme/site/Banner', 'fields' => ['title' => false, 'text-#' => false], 'then' => [
@@ -513,7 +542,7 @@ final class ImporterTest extends TestCase
      * @param list<int>|null                      $content     The pages that get their content
      * @param array<string, list<array<string, mixed>>> $menus Navigations of Frootbox 2 written by the mapping
      * @param array<string, string|bool>          $widgets     Widgets in the text of the block Text
-     * @param array<int, mixed>                   $blocks      Rules for single blocks by their ID
+     * @param array<int|string, mixed>            $blocks      Rules for single blocks by their ID or key
      * @param array<int|string, mixed>            $plugins     More rules for plugins
      * @param array<string, mixed>                $items       More rules for objects
      * @param bool                                $tree        With an inherited slider, a sub navigation and a gallery widget
@@ -522,8 +551,10 @@ final class ImporterTest extends TestCase
      * @param bool                                $redirectingStart With a start page that only redirects to page 2
      * @param bool                                $brokenHeading    With the heading of the text on the start page in lines
      * @param bool                                $formBlock        With a block Form1 of the contact forms on page 2
+     * @param bool                                $sharedText       With a block Text on page 2 with the template of a shared extension
+     * @param array<string, Rule|null>            $defaults         Defaults of the migration for shared extensions
      */
-    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false): Plan
+    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = []): Plan
     {
         $text = self::block('acme/site/Text', [
             'title' => new Field('title', 'headline', 'Title', optional: true),
@@ -571,7 +602,7 @@ final class ImporterTest extends TestCase
             ...(null === $page ? [] : ['page' => $page]),
             ...([] === $pages ? [] : ['pages' => $pages]),
             ...(null === $content ? [] : ['content' => $content]),
-        ]);
+        ], $defaults);
 
         $old = OldSite::create();
 
@@ -601,6 +632,10 @@ final class ImporterTest extends TestCase
 
         if ($formBlock) {
             OldSite::formBlock($old);
+        }
+
+        if ($sharedText) {
+            OldSite::sharedText($old);
         }
 
         if (null !== $security) {
