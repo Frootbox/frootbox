@@ -37,6 +37,7 @@ extensions/<vendor>-<package>/   packages of this website (child theme, modules)
 public/                  the document root of the web server, nothing else
 storage/                 database (SQLite), originals of media, private files
 var/                     cache and logs, may be deleted at any time
+design/                  files of the design (PDF, InDesign), optional, never uploaded
 bin/frootbox             the console
 ```
 

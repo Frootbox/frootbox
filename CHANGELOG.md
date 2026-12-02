@@ -20,6 +20,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Workbench: a build leaves out `design/`, the folder for the files of a
+  design a website is built from (PDF, InDesign, images).
+
 - Migrate Frootbox 1: `replace` in the mapping changes texts that changed
   since, e.g. an address, in all blocks or in one, also in links and rich
   text, where an old text may span the lines of a paragraph, and in the
