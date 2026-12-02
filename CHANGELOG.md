@@ -20,6 +20,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: the head of a view may give image fields of the block its own
+  `sizes` (`sizes: { image: 100vw, items.image: … }`), also in an
+  override of a child theme; the schema and the other settings stay.
+
 - Core: an extension redirects old addresses that differ only in their
   query (`QueryRedirect`, `QueryRedirectSource`), e.g. the product links
   of an old shop on the page of the catalog; asked for every GET with a
