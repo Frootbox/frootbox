@@ -384,6 +384,15 @@ final class ImporterTest extends TestCase
         self::assertSame([], Defaults::load(sys_get_temp_dir() . '/no-such-folder'));
     }
 
+    public function testSetsAFieldOfOneEntryOfAList(): void
+    {
+        $plan = $this->plan(blocks: ['Teaser1' => ['block' => 'acme/site/Topics', 'fields' => ['title' => 'title', 'teasers' => 'items'], 'set' => ['items.2.title' => 'Neu', 'title' => 'Themen']]]);
+        $topics = self::main(array_values(array_filter($plan->steps, static fn(array $step): bool => '${p1.id}' === self::at($step, 'page.update', 'id')))[0])[0];
+
+        self::assertSame('Themen', self::at($topics, 'fields', 'title'));
+        self::assertSame(['Eins', 'Neu'], array_column((array) self::at($topics, 'fields', 'items'), 'title'));
+    }
+
     public function testABlockCanBecomeSeveral(): void
     {
         $plan = $this->plan(blocks: [1 => ['block' => 'acme/site/Banner', 'fields' => ['title' => false, 'text-#' => false], 'then' => [

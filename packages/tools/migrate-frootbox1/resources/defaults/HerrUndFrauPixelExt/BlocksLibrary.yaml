@@ -1,0 +1,17 @@
+# Defaults for the blocks of HerrUndFrauPixelExt/BlocksLibrary in Frootbox 1
+# (decision 0376), in the format of "blocks" in a mapping. Each rule points
+# at a block of the library in frootbox/theme-base; a child theme gives it
+# the look of the website. Only rules checked on a real website go here.
+blocks:
+  # "Text 1": a heading with text in one to three columns (numberOfColumns),
+  # a button with withTeaserButton; an image widget in the text goes below.
+  Text:
+    block: frootbox/theme-base/TextColumns
+    fields:
+      title: title
+      title.supertitle: eyebrow
+      title.subtitle: intro
+      'text-#': 'columns.#.body'
+      link: link
+    widgets:
+      Core/Images/Thumbnail: image

@@ -782,8 +782,9 @@ final class Importer
             }
         }
 
+        // "items.2.name" sets a field of one entry of a list.
         foreach ($this->placeholders($rule->set, []) as $field => $value) {
-            $fields[$field] = $value;
+            self::put($fields, $field, 1, $value);
         }
 
         return self::lists($fields);

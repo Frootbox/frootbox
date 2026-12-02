@@ -33,7 +33,7 @@ use Symfony\Component\Yaml\Yaml;
  *           title.supertitle: eyebrow     # a value of the headline
  *           text-#: columns.#.body        # numbered fields into a list
  *           image: false
- *         set: { signature: 'Dr. Example' }
+ *         set: { signature: 'Dr. Example', items.2.name: 'Jane Doe' }   # also a field of one entry
  *         widgets: { Core/Images/Thumbnail: image, Core/Video/Video: true }   # true: only for "{widget.x}"
  *     plugins:
  *       Core/Navigation/Teaser@Index06: { block: …, fields: { items.1.background: image } }

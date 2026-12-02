@@ -58,6 +58,10 @@ blocks:
   Gallery: { block: acme/theme/Gallery, fields: { images: items.#.image } }  # each file an entry
     widgets: { Core/Images/Thumbnail: image }  # the first image widget in the text
   BreakerImage: false
+  Quotes:                           # fixed values, also of one entry of a list
+    block: frootbox/theme-base/Testimonials
+    fields: { image-#: items.#.image, text-#: false }
+    set: { items.1.quote: 'What she said', items.1.name: Jane Doe }
   HerrUndFrauPixelExt/BlocksLibrary/Text: { … }   # the template of a shared extension
 plugins:
   Core/Navigation/Teaser@Index06: { block: acme/theme/Stage, fields: { items.1.background: image } }
