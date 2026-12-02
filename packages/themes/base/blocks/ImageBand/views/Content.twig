@@ -1,0 +1,12 @@
+{# frootbox
+title: Width of the content
+description: The image as wide as the content, with the rounding of the corners.
+sizes:
+  image: "(min-width: 72rem) 72rem, 100vw"
+options:
+  height:
+    type: choice
+    label: Height
+    choices: { medium: Medium, low: Low, high: High }
+#}
+<figure class="base-image-band base-image-band--content base-image-band--{{ options.height }}">{{ field('image') }}</figure>

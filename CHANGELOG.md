@@ -20,6 +20,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Theme base: the block Image band (`ImageBand`), a wide, low image across
+  the screen or the width of the content in three heights, as websites
+  moved from Frootbox 1 had built it themselves as "Breaker".
+
 - Core: the head of a view may give image fields of the block its own
   `sizes` (`sizes: { image: 100vw, items.image: … }`), also in an
   override of a child theme; the schema and the other settings stay.

@@ -1,0 +1,15 @@
+title: Image band
+description: A wide, low image between two blocks or at the top of a page, across the whole screen or the width of the content. Shows a mood, not information; for an image with a caption use the image in a section.
+group: media
+keywords: [Breaker, Banner, Mood, Divider, Photo]
+fields:
+  image: { type: image, label: Image, sizes: "100vw" }
+# Content for the design page (decision 0206).
+examples:
+  - variant: Default
+    fields:
+      image: { sample: examples/harbour.jpg, alt: 'Orange circle of light on deep blue' }
+  - variant: Content
+    options: { height: low }
+    fields:
+      image: { sample: examples/beans.jpg, alt: 'Warm gradient from brown to cream' }

@@ -1,0 +1,10 @@
+{# frootbox
+title: Whole screen
+description: The image across the whole width of the screen.
+options:
+  height:
+    type: choice
+    label: Height
+    choices: { medium: Medium, low: Low, high: High }
+#}
+<figure class="base-image-band base-full base-image-band--{{ options.height }}">{{ field('image') }}</figure>

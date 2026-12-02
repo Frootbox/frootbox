@@ -54,7 +54,7 @@ final class LibraryTest extends NotesTestCase
     ];
 
     /** Blocks that only stand in the main area, all others also go into the columns of a section. */
-    private const array MAIN_AREA_ONLY = ['Hero', 'JumpBar', 'PageHeader', 'Section'];
+    private const array MAIN_AREA_ONLY = ['Hero', 'ImageBand', 'JumpBar', 'PageHeader', 'Section'];
 
     public function testPassesTheChecksOfTheBlocks(): void
     {
@@ -119,7 +119,7 @@ final class LibraryTest extends NotesTestCase
             self::assertStringNotContainsString('This block cannot be shown', $html, $view);
             preg_match_all('#<ul class="fb-design-missing">(.*?)</ul>#s', $html, $lists);
             preg_match_all('#<li>([^<]+)</li>#', implode('', $lists[1]), $elsewhere);
-            self::assertSame(['Hero', 'Seitenkopf', 'Sprungleiste', 'Abschnitt'], $elsewhere[1], $view . ': only these stand in the main area alone.');
+            self::assertSame(['Hero', 'Seitenkopf', 'Bildband', 'Sprungleiste', 'Abschnitt'], $elsewhere[1], $view . ': only these stand in the main area alone.');
 
             if (null !== $surface) {
                 $blocks = substr_count(substr($html, (int) strpos($html, 'fb-design-blocks-title')), 'fb-design-caption') - 1;
