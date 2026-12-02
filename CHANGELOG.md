@@ -22,6 +22,13 @@ backend's own templates, styles and scripts are not part of it.
 
 - Theme base: each card of the block Cards may have a symbol.
 
+- Workbench: each project has a folder of its builds,
+  `var/workbench/builds/<vendor>/<site>/`, with a folder per build named
+  by its time and the fixed folder `latest/` for the diff; the state of
+  the build from the backend lies there too. `BUILD` keeps the name with
+  the project, `--since` also takes the time, and builds from before stay
+  usable.
+
 - Workbench: a build leaves out `design/`, the folder for the files of a
   design a website is built from (PDF, InDesign, images).
 
