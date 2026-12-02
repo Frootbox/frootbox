@@ -24,6 +24,15 @@ final readonly class Text
     ) {}
 
     /**
+     * Whether an editor hid the headline in Frootbox 1: it stays stored,
+     * often as the placeholder "Überschrift", but is not shown.
+     */
+    public function hidden(): bool
+    {
+        return false === ($this->config['isVisible'] ?? true);
+    }
+
+    /**
      * What the field holds, judged from what is stored: a headline keeps
      * its parts in the config, an icon its name.
      */

@@ -405,6 +405,14 @@ final class ImporterTest extends TestCase
         ], $links, 'Without a target no link.');
     }
 
+    public function testLeavesOutAHeadlineHiddenInFrootbox1(): void
+    {
+        $rule = [1 => ['block' => 'acme/site/Text', 'fields' => ['title' => 'title', 'text-#' => false]]];
+
+        self::assertSame('Willkommen', self::at(self::main($this->plan(blocks: $rule)->steps[2])[1], 'fields', 'title'));
+        self::assertNull(self::at(self::main($this->plan(hiddenHeading: true, blocks: $rule)->steps[2])[1], 'fields', 'title'), 'Not the placeholder that stayed stored.');
+    }
+
     public function testABlockCanBecomeSeveral(): void
     {
         $plan = $this->plan(blocks: [1 => ['block' => 'acme/site/Banner', 'fields' => ['title' => false, 'text-#' => false], 'then' => [
@@ -574,9 +582,10 @@ final class ImporterTest extends TestCase
      * @param bool                                $formBlock        With a block Form1 of the contact forms on page 2
      * @param bool                                $sharedText       With a block Text on page 2 with the template of a shared extension
      * @param bool                                $editableLinks    With buttons set in place in the block Text on the start page
+     * @param bool                                $hiddenHeading    With the heading of the text on the start page hidden, as the placeholder
      * @param array<string, Rule|null>            $defaults         Defaults of the migration for shared extensions
      */
-    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false): Plan
+    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false, bool $hiddenHeading = false): Plan
     {
         $text = self::block('acme/site/Text', [
             'title' => new Field('title', 'headline', 'Title', optional: true),
@@ -658,6 +667,10 @@ final class ImporterTest extends TestCase
 
         if ($editableLinks) {
             OldSite::editableLinks($old);
+        }
+
+        if ($hiddenHeading) {
+            $old->update('content_texts', ['text' => '<span class="head">Überschrift</span>', 'config' => '{"headline":"\\u00dcberschrift","isVisible":false}'], ['uid' => 'Frootbox-Persistence-Content-Blocks-Repositories-Blocks:1:title']);
         }
 
         if ($sharedText) {

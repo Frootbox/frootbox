@@ -838,7 +838,7 @@ final class Importer
 
         if (isset($parts[1])) {
             $text = $content->text($parts[0], $this->language);
-            $value = null === $text ? null : Row::pathString($text->config, $parts[1]);
+            $value = null === $text || $text->hidden() ? null : Row::pathString($text->config, $parts[1]);
 
             return null === $value || '' === $value ? [] : [[0, $parts[0], $value]];
         }
@@ -876,7 +876,14 @@ final class Importer
             );
         }
 
-        return $content->text($field, $this->language) ?? $content->file($field);
+        $text = $content->text($field, $this->language);
+
+        // A hidden headline is left out with all its parts.
+        if (null !== $text) {
+            return $text->hidden() ? null : $text;
+        }
+
+        return $content->file($field);
     }
 
     private function filled(Content $content, string $field): bool
