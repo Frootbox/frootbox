@@ -99,6 +99,10 @@ backend's own templates, styles and scripts are not part of it.
   heading and introduction above formatted text in one to three columns,
   optionally an image and a link below; the columns stand side by side
   where each has room. It also goes into the columns of a section.
+- Theme base: `TextWithHeading` has an optional `link` below the text,
+  like the list blocks.
+- Migrate Frootbox 1: `set` in a rule also fills a field of one entry of
+  a list, e.g. `items.2.name`.
 - Migrate Frootbox 1: a block is named by its template. The template of
   an extension many websites shared (vendor ending in `Ext` or `Lib`) gets
   the extension in front, e.g. `HerrUndFrauPixelExt/BlocksLibrary/Text`,
