@@ -135,7 +135,9 @@ order; without them they follow one after another where the grid was. A widget i
 list with all its files with `widgets: { Core/Images/Gallery:
 images.#.image }`. Each value is converted by the type
 of the target field: HTML becomes rich text, links to old pages and
-aliases become links to the new pages, files become media.
+aliases become links to the new pages, files become media. A button
+set in place (`data-editable-link`) becomes a link to its page, address,
+e-mail or phone number with its label as the text.
 Under `media` the mapping fills in an alt text or a copyright that a file
 lacks in Frootbox 1. To move a website page by page, `content` lists the
 IDs of the pages that get their content; every other page comes with its

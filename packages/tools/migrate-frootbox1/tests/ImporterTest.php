@@ -393,6 +393,18 @@ final class ImporterTest extends TestCase
         self::assertSame(['Eins', 'Neu'], array_column((array) self::at($topics, 'fields', 'items'), 'title'));
     }
 
+    public function testTakesTheButtonsOfFrootbox1WithTheirLabel(): void
+    {
+        $plan = $this->plan(editableLinks: true, blocks: [1 => ['block' => 'acme/site/Topics', 'fields' => ['title' => 'title', 'text-#' => false, 'link-#' => 'items.#.link'], 'set' => ['items.1.title' => 'a', 'items.2.title' => 'b', 'items.3.title' => 'c', 'items.4.title' => 'd']]]);
+        $links = array_column((array) self::at(self::main($plan->steps[2])[1], 'fields', 'items'), 'link');
+
+        self::assertSame([
+            ['target' => 'page:${p2.id}', 'text' => 'Termin vereinbaren'],
+            ['url' => 'https://example.org/', 'text' => 'https://example.org/'],
+            ['url' => 'tel:059318811872', 'text' => 'Ruf an!'],
+        ], $links, 'Without a target no link.');
+    }
+
     public function testABlockCanBecomeSeveral(): void
     {
         $plan = $this->plan(blocks: [1 => ['block' => 'acme/site/Banner', 'fields' => ['title' => false, 'text-#' => false], 'then' => [
@@ -561,9 +573,10 @@ final class ImporterTest extends TestCase
      * @param bool                                $brokenHeading    With the heading of the text on the start page in lines
      * @param bool                                $formBlock        With a block Form1 of the contact forms on page 2
      * @param bool                                $sharedText       With a block Text on page 2 with the template of a shared extension
+     * @param bool                                $editableLinks    With buttons set in place in the block Text on the start page
      * @param array<string, Rule|null>            $defaults         Defaults of the migration for shared extensions
      */
-    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = []): Plan
+    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false): Plan
     {
         $text = self::block('acme/site/Text', [
             'title' => new Field('title', 'headline', 'Title', optional: true),
@@ -641,6 +654,10 @@ final class ImporterTest extends TestCase
 
         if ($formBlock) {
             OldSite::formBlock($old);
+        }
+
+        if ($editableLinks) {
+            OldSite::editableLinks($old);
         }
 
         if ($sharedText) {

@@ -976,6 +976,7 @@ final class Importer
                 'headline' => self::plain($value, false),
                 'text' => self::plain($value, true),
                 'richtext' => $this->richText($value, $rule),
+                'link' => $this->editableLink($value, $field, $target, $rule),
                 default => $this->skip($field, 'text'),
             };
         }
@@ -1001,6 +1002,42 @@ final class Importer
         }
 
         return null;
+    }
+
+    /**
+     * A link of Frootbox 1 that editors set in place ("data-editable-link",
+     * e.g. a button): the target in its config as page, address, e-mail or
+     * phone number, its label as the text. The label wins over the text of
+     * the mapping, which is only the fallback for links without one.
+     *
+     * @return array<mixed>|null
+     */
+    private function editableLink(Text $value, Field $field, Target $target, Rule $rule): ?array
+    {
+        $config = $value->config;
+        $page = Row::pathString($config, 'pageId');
+        $email = trim(Row::pathString($config, 'email'));
+        $phone = preg_replace('#[^\d+]#', '', Row::pathString($config, 'phone')) ?? '';
+        $href = match (true) {
+            '' !== $page && ctype_digit($page) => (int) $page,
+            '' !== trim(Row::pathString($config, 'link')) => trim(Row::pathString($config, 'link')),
+            '' !== $email => 'mailto:' . $email,
+            '' !== $phone => 'tel:' . $phone,
+            default => null,
+        };
+
+        if (null === $href) {
+            return '' === Row::pathString($config, 'filelink') ? null : $this->skip($field, 'a link to a file');
+        }
+
+        $link = $this->convert($href, $field, $target, $rule);
+        $label = trim(Row::pathString($config, 'label'));
+
+        if (!\is_array($link)) {
+            return null;
+        }
+
+        return '' === $label ? $link : array_replace($link, ['text' => $label]);
     }
 
     private function skip(Field $field, string $what): null

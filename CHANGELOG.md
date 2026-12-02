@@ -20,6 +20,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Migrate Frootbox 1: buttons set in place (`data-editable-link`) become
+  links to their page, address, e-mail or phone number with their label.
+
 - Theme base: the block Image band (`ImageBand`), a wide, low image across
   the screen or the width of the content in three heights, as websites
   moved from Frootbox 1 had built it themselves as "Breaker".

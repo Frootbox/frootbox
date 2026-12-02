@@ -157,6 +157,19 @@ final class OldSite
         $connection->insert('content_texts', ['uid' => self::BLOCKS . ':6:title', 'text' => 'Gemeinsam', 'config' => '{"headline":"Gemeinsam"}', 'language' => 'de-DE']);
     }
 
+    /**
+     * Buttons in the block Text on the start page, set in place as in
+     * Frootbox 1: to a page, an address, a phone number, and one without
+     * a target.
+     */
+    public static function editableLinks(Connection $connection): void
+    {
+        $connection->insert('content_texts', ['uid' => self::BLOCKS . ':1:link-1', 'config' => '{"link":null,"email":"","phone":"","label":"Termin vereinbaren","filelink":"","pageId":"2"}', 'language' => 'de-DE']);
+        $connection->insert('content_texts', ['uid' => self::BLOCKS . ':1:link-2', 'config' => '{"link":"https://example.org/","email":"","phone":"","label":"","filelink":"","pageId":""}', 'language' => 'de-DE']);
+        $connection->insert('content_texts', ['uid' => self::BLOCKS . ':1:link-3', 'config' => '{"link":null,"email":"","phone":"05931 8811872","label":"Ruf an!","filelink":"","pageId":""}', 'language' => 'de-DE']);
+        $connection->insert('content_texts', ['uid' => self::BLOCKS . ':1:link-4', 'config' => '{"link":null,"email":"","phone":"","label":"Nichts","filelink":"","pageId":""}', 'language' => 'de-DE']);
+    }
+
     public static function formBlock(Connection $connection): void
     {
         $connection->insert('blocks', ['id' => 5, 'pageId' => 2, 'uid' => 'Frootbox-Persistence-Repositories-Pages:2:block-content', 'blockId' => 'Form1', 'className' => 'Frootbox\\Ext\\Core\\ContactForms\\Blocks\\Form1\\Block', 'orderId' => 5, 'config' => '{"formId":"50"}', 'visibility' => 2]);
