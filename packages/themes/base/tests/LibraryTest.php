@@ -180,6 +180,19 @@ final class LibraryTest extends NotesTestCase
         self::assertGreaterThan(\count($blocks), $rendered);
     }
 
+    public function testACardShowsItsSymbolOnlyWhenItHasOne(): void
+    {
+        $start = $this->runner()->run(new CreatePage(self::THEME . '/Start', ['de' => ['title' => 'Start']]))->id;
+        $cards = ['block' => self::THEME . '/Cards', 'fields' => ['items' => [['icon' => 'leaf', 'title' => 'Bio'], ['title' => 'Fair']]]];
+        $page = $this->runner()->run(new CreatePage(self::THEME . '/Page', ['de' => ['title' => 'Karten', 'slug' => 'karten', 'content' => ['fields' => ['title' => 'Karten'], 'areas' => ['main' => [$cards]]]]], $start))->id;
+        $this->runner()->run(new PublishPages([$start, $page]));
+
+        $html = $this->page('/karten');
+
+        self::assertSame(1, substr_count($html, 'class="base-cards__icon"'), 'Only the card with a symbol has the element.');
+        self::assertMatchesRegularExpression('~class="base-cards__icon"><svg~', $html);
+    }
+
     protected function extensions(): Extensions
     {
         return new Extensions([ExtensionPackage::fromManifest(self::THEME, \dirname(__DIR__))], 'tests');

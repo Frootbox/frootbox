@@ -20,6 +20,7 @@ fields:
     start: 3
     fields:
       image: { type: image, label: Image, optional: true, ratio: "3:2", sizes: "(min-width: 72rem) 24rem, (min-width: 40rem) 50vw, 100vw" }
+      icon: { type: icon, label: Symbol, optional: true }
       title: { type: headline, label: Heading, maxLength: 80, placeholder: "What the card is about" }
       text: { type: text, label: Text, optional: true, multiline: true, maxLength: 300, placeholder: "A sentence or two about it" }
       link: { type: link, label: Link, optional: true }
@@ -47,6 +48,7 @@ examples:
       <li class="base-cards__item">
         <div class="base-cards__media">{{ item.field('image') }}</div>
         <div class="base-cards__body">
+          <span class="base-cards__icon">{{ item.field('icon') }}</span>
           {{ item.heading('title', 1, {class: 'base-cards__heading'}) }}
           <p class="base-cards__text">{{ item.field('text') }}</p>
           <p class="base-cards__link">{{ item.field('link') }}</p>

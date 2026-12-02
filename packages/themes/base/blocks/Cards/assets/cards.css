@@ -16,6 +16,8 @@
 .base-cards__item { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius); background: var(--color-surface); }
 .base-cards__media :is(picture, img) { display: block; inline-size: 100%; block-size: auto; }
 .base-cards__body { display: flex; flex: 1; flex-direction: column; gap: var(--space-2xs); padding: var(--space-s); }
+.base-cards__icon { display: block; color: var(--color-primary); }
+.base-cards__icon svg { display: block; inline-size: 2.5rem; block-size: 2.5rem; }
 .base-cards__heading { margin: 0; font-size: var(--size-l); }
 .base-cards__text { margin: 0; color: var(--color-muted); }
 .base-cards__link { margin: 0; margin-block-start: auto; padding-block-start: var(--space-2xs); font-weight: 600; }

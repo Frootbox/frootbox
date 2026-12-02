@@ -20,6 +20,8 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Theme base: each card of the block Cards may have a symbol.
+
 - Workbench: a build leaves out `design/`, the folder for the files of a
   design a website is built from (PDF, InDesign, images).
 
