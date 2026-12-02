@@ -1,3 +1,14 @@
+# The folder above may lock everything for a wrong document root; Apache
+# reads its .htaccess for this folder too, so this one opens it again
+# (decision 0381).
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+</IfModule>
+
 # Every request that is not an existing file goes to index.php.
 <IfModule mod_rewrite.c>
     RewriteEngine On

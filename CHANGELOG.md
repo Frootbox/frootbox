@@ -800,6 +800,13 @@ backend's own templates, styles and scripts are not part of it.
   of the computer. Before, PHP ran in UTC (MAMP sets it in `php.ini`),
   and a build at 05:47 in Berlin was named `…-044714`.
 
+### Fixed
+
+- Workbench, skeleton: `public/.htaccess` opens itself again. Apache
+  also reads the lock in the folder of the website above it, so with the
+  right document root every address gave 403. A build adds the opening
+  to older projects too.
+
 ## [0.1.0] - 2026-11-04
 
 The developer preview: the first version for developers outside the
