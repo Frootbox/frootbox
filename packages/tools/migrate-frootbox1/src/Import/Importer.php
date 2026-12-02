@@ -184,7 +184,8 @@ final class Importer
                     $translation['content']['plugin'] = $this->views[$page->id];
                 }
 
-                [$seoTitle, $description] = $this->seo($page);
+                // Texts that changed since, e.g. a new place, also for search engines.
+                [$seoTitle, $description] = array_map(new Replacements($this->mapping->replace)->apply(...), $this->seo($page));
 
                 if ('' !== $description) {
                     $translation['description'] = $description;

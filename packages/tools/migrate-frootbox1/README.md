@@ -174,7 +174,8 @@ own for search engines yet, so such a title goes into the report.
 ## Texts that changed since
 
 `replace` changes parts of texts in every block, e.g. a new address or
-phone number, also in links and rich text. Only the named parts change,
+phone number, also in links and rich text and in the titles and
+descriptions of the pages for search engines. Only the named parts change,
 each place keeps the rest. A rule of a block can have its own `replace`,
 which comes first, e.g. to take a name out of one legal notice only:
 
