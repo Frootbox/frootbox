@@ -26,7 +26,8 @@ const LABELS = {
 /**
  * <fb-image-input>: an image from the media library in a form of the
  * backend (decision 0220), stored like an image field: {media, alt} or
- * {media, decorative: true} for decoration only (decision 0384). The
+ * {media, decorative: true} for decoration only (decision 0384), which
+ * an SVG without alternative text starts with (decision 0385). The
  * hidden field inside holds it as JSON, {} for none:
  *
  *     <fb-image-input src="/cms/queries/media.list" preview="/media/…" file="beans.jpg" labels='{…}'>
@@ -251,7 +252,7 @@ export class ImageInput extends LitElement {
         this.preview = item.preview;
         this.file = item.fileName;
         const same = this.value?.media === item.id;
-        this.store(this.document ? { media: item.id, ...(same && this.value.text ? { text: this.value.text } : {}) } : { media: item.id, ...(same && this.value.decorative === true ? { decorative: true } : { alt: same ? this.value.alt ?? '' : '' }) });
+        this.store(this.document ? { media: item.id, ...(same && this.value.text ? { text: this.value.text } : {}) } : { media: item.id, ...((same ? this.value.decorative === true : item.decorative === true) ? { decorative: true } : { alt: same ? this.value.alt ?? '' : '' }) });
         this.close();
     }
 

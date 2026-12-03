@@ -63,8 +63,9 @@ export class MediaPicker {
             poster: value?.poster ?? null,
             seen: {},
             alt: value?.alt ?? '',
-            // Decoration only at this place, alt="" (decision 0384).
-            decorative: value?.decorative === true,
+            // Decoration only at this place, alt="" (decision 0384); null
+            // follows the medium, an SVG without alternative text is (decision 0385).
+            decorative: typeof value?.decorative === 'boolean' ? value.decorative : null,
             text: value?.text ?? '',
             withCaption: kind === 'image' && caption,
             caption: value?.caption ?? '',
@@ -341,9 +342,16 @@ export class MediaPicker {
                 value.text = state.text.trim();
             }
         } else {
-            if (state.decorative) {
-                value.decorative = true;
-            } else if (state.alt.trim() !== '') {
+            const medium = item(state.chosen);
+            const byDefault = medium?.decorative === true;
+            const decorative = state.decorative ?? byDefault;
+
+            // Only what differs from the medium, so a later text in the library counts.
+            if (decorative !== byDefault) {
+                value.decorative = decorative;
+            }
+
+            if (!decorative && state.alt.trim() !== '') {
                 value.alt = state.alt.trim();
             }
 
@@ -352,7 +360,6 @@ export class MediaPicker {
             }
 
             const copyright = state.copyright.trim();
-            const medium = item(state.chosen);
 
             if (copyright !== '' && copyright !== (medium?.copyright ?? '')) {
                 // The first copyright of a medium counts everywhere (decision 0203).
@@ -478,6 +485,7 @@ export class MediaPicker {
         const copyrightHint = own !== '' ? labels.copyrightHereHint : this.toMedium(item) ? labels.copyrightToMedium : labels.copyrightOnlyHere;
 
         const point = state.point ?? item?.focus;
+        const decorative = state.decorative ?? item?.decorative === true;
 
         return html`${this.focusable(item)
                 ? html`<figure class="media-chosen">
@@ -490,10 +498,10 @@ export class MediaPicker {
                     <p class="hint">${labels.focusPointHint}</p>`
                 : this.preview(item)}
             <label>${labels.altHere}
-                <input type="text" name="alt" .value=${state.decorative ? '' : state.alt} maxlength="500" placeholder=${state.decorative ? '' : item?.texts?.[this.bar.config.language]?.alt ?? ''} aria-describedby="fb-media-alt-hint"
-                    ?disabled=${state.decorative} @input=${(event) => this.update({ alt: event.target.value })}></label>
+                <input type="text" name="alt" .value=${decorative ? '' : state.alt} maxlength="500" placeholder=${decorative ? '' : item?.texts?.[this.bar.config.language]?.alt ?? ''} aria-describedby="fb-media-alt-hint"
+                    ?disabled=${decorative} @input=${(event) => this.update({ alt: event.target.value })}></label>
             <p class="hint" id="fb-media-alt-hint">${labels.altHereHint}</p>
-            <label class="check"><input type="checkbox" name="decorative" .checked=${state.decorative} aria-describedby="fb-media-decorative-hint"
+            <label class="check"><input type="checkbox" name="decorative" .checked=${decorative} aria-describedby="fb-media-decorative-hint"
                 @change=${(event) => this.update({ decorative: event.target.checked })}>${labels.decorative}</label>
             <p class="hint" id="fb-media-decorative-hint">${labels.decorativeHint}</p>
             ${state.withCaption ? html`<label>${labels.captionHere}

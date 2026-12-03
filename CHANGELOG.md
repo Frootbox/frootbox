@@ -24,6 +24,8 @@ backend's own templates, styles and scripts are not part of it.
   place (`"decorative": true`). It then always gets an empty alternative
   text, whatever the media library says. The image dialog of the editing
   mode and `ui.image` in the backend have "Decoration only".
+  An SVG without an alternative text in the media library counts as
+  decoration unless the place says `"decorative": false`.
 
 - Core, backend: a link field may lead to a file of the media library,
   e.g. a price list as PDF: `{"media": "<id>", "text": …}` next to

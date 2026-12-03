@@ -73,7 +73,7 @@ An image from the media library:
  "copyright": "Optional, else the one of the library"}
 ```
 
-"decorative" marks the image as decoration at this place: it gets alt="", whatever the library says.
+"decorative" marks the image as decoration at this place: it gets alt="", whatever the library says. Left out, an SVG without an alternative text in the library counts as decoration, "decorative": false says it is not.
 
 Settings: "ratio" cuts it around its focus point, e.g. "16:9"; "sizes" tells the browser how wide it is shown, e.g. "(min-width: 60rem) 50vw, 100vw"; "eager" loads it at once with high priority, for the first image on a page such as in a hero. Without "ratio" the `<img>` gets its focus point as object-position, so CSS with object-fit: cover keeps it. `{{ field('image') }}` gives a `<picture>` with modern formats and all widths, an SVG a single `<img>`; a deleted medium gives nothing. The editing mode shows the draft of the medium, visitors the published state.
 
