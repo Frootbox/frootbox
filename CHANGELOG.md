@@ -800,12 +800,15 @@ backend's own templates, styles and scripts are not part of it.
   of the computer. Before, PHP ran in UTC (MAMP sets it in `php.ini`),
   and a build at 05:47 in Berlin was named `…-044714`.
 
-### Fixed
-
 - Workbench, skeleton: `public/.htaccess` opens itself again. Apache
   also reads the lock in the folder of the website above it, so with the
   right document root every address gave 403. A build adds the opening
   to older projects too.
+
+- Core: pages with images no longer take PHP down on servers whose
+  ImageMagick 6 crashes while writing AVIF. Imagick with ImageMagick 6
+  writes no AVIF, and the test whether a format can be written keeps its
+  answer in `var/cache/images/`: a test that never finished counts as no.
 
 ## [0.1.0] - 2026-11-04
 
