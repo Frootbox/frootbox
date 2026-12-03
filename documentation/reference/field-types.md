@@ -17,7 +17,7 @@ gives it, its settings and what it prints.
 | `headline` | A single line for a heading |
 | `icon` | A symbol, e.g. a truck for delivery |
 | `image` | An image from the media library |
-| `link` | A link to a page or a URL, with text |
+| `link` | A link to a page, a URL or a file of the media library, with text |
 | `list` | Repeated entries with their own fields |
 | `number` | A number at an object, with a unit |
 | `richtext` | Formatted text with paragraphs, lists and links |
@@ -80,14 +80,15 @@ A medium an AI made or changed comes in a wrapper with a badge: `<span class="ai
 
 ## `link`
 
-A link to a target or a URL, with text and whether it opens in a new window:
+A link to a target, a URL or a medium, with text and whether it opens in a new window:
 
 ```
 {"target": "page:01J…", "text": "About us"}
 {"url": "https://example.com", "text": "Elsewhere", "newWindow": true}
+{"media": "01J…", "text": "Price list", "newWindow": true}
 ```
 
-A target always gives its current URL in the visitor's language. A target without URL, e.g. a deleted page, gives only the text.
+A target always gives its current URL in the visitor's language, a medium the current address of its file. A target without URL, e.g. a deleted page, gives only the text.
 
 `{{ field('button') }}` gives the `<a>` element. For own markup use url(value('button')) and value('button').text.
 

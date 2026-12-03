@@ -9,6 +9,7 @@
 
 import { follow, linkOf } from './field-tools.js';
 import { Unsaved } from './unsaved.js';
+import { linkHref, linkValue } from './links.js';
 
 const PLAIN = ['headline', 'text'];
 const DELAY = 1000;
@@ -437,10 +438,11 @@ export class Editing {
         this.bar.openLink({
             withText: true,
             text: value.text ?? '',
-            href: value.target ?? value.url ?? '',
+            href: linkHref(value),
+            withFile: true,
             newWindow: value.newWindow === true,
             apply: ({ text, href, newWindow }) => {
-                const link = href.startsWith('page:') ? { target: href } : { url: href };
+                const link = linkValue(href);
 
                 if (text) {
                     link.text = text;

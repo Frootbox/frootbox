@@ -102,8 +102,9 @@ page is published.
 
 In a seed file or an action a field takes its value as JSON: a string
 for `headline` and `text`, `{media: <id>, alt: …}` for `image`,
-`{target: 'page:<id>', text: …}` for `link`, a list of entries for
-`list`. The [field types](../reference/field-types.md) give the format
+`{target: 'page:<id>', text: …}` for `link` (or `{url: …}`, or
+`{media: <id>}` for a file of the media library such as a PDF), a list
+of entries for `list`. The [field types](../reference/field-types.md) give the format
 and the settings of each.
 
 ## Controllers

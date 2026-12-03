@@ -46,9 +46,10 @@ export class MediaPicker {
      * kind: "image", "video" or "file"; value: the stored value {media, alt?,
      * caption?, copyright?}, {media, poster?}, {media, text?} or null; caption:
      * whether the image field has one; focus: "alt", "caption",
-     * "copyright" or "focus" (the focus point, decision 0346) to start there; apply(value) and remove() save, done() gives the focus back.
+     * "copyright" or "focus" (the focus point, decision 0346) to start there; apply(value) and remove() save, done() gives the focus back;
+     * picked(medium) learns the chosen medium, e.g. its file name for a link (decision 0383).
      */
-    open({ kind = 'image', value, caption = false, focus = null, apply, remove, done }) {
+    open({ kind = 'image', value, caption = false, focus = null, apply, remove, done, picked = null }) {
         this.opened++;
         this.state = {
             kind,
@@ -57,6 +58,7 @@ export class MediaPicker {
             apply,
             remove,
             done,
+            picked,
             chosen: value?.media ?? null,
             poster: value?.poster ?? null,
             seen: {},
@@ -325,6 +327,7 @@ export class MediaPicker {
         const value = { media: state.chosen };
         const item = (id) => this.item(id, state);
         this.bar.mediaChosen(item(state.chosen));
+        state.picked?.(item(state.chosen));
 
         if (state.kind === 'video') {
             if (state.poster) {

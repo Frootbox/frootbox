@@ -501,7 +501,7 @@ Lock: Sperren
 "already has a redirect (#{id}).": "hat schon eine Weiterleitung (#{id})."
 "is the address of {target}. A page always wins over a redirect.": "ist die Adresse von {target}. Eine Seite geht einer Weiterleitung immer vor."
 "needs either \"target\" (e.g. \"page:01J…\") or \"location\" (a URL).": "braucht entweder eine Seite oder eine Adresse."
-"needs either \"target\" (e.g. \"page:01J…\") or \"url\".": "braucht entweder eine Seite oder eine Adresse."
+"needs one of \"target\" (e.g. \"page:01J…\"), \"url\" or \"media\".": "braucht entweder eine Seite, eine Adresse oder eine Datei."
 "must be a page, e.g. \"page:01J…\".": "muss eine Seite sein."
 "There is no page {id}.": "Die Seite {id} gibt es nicht."
 "must be a path like \"/new-page\" or a URL with http or https, at most {max} characters.": "muss ein Pfad wie „/neue-seite“ oder eine URL mit http oder https sein, höchstens {max} Zeichen."
@@ -1923,3 +1923,4 @@ You: Du
 "The connection works": "Die Verbindung steht"
 "The connection does not work": "Die Verbindung steht nicht"
 "These settings offer no test.": "Diese Einstellungen bieten keinen Test."
+Link to a file: Auf eine Datei verlinken

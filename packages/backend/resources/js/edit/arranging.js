@@ -3,6 +3,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { endFromEnd } from './edges.js';
 import { entryAt, fieldsOf, markEntries, ownerOf, sideBySide } from './entries.js';
 import { icon } from './icons.js';
+import { linkHref, linkValue } from './links.js';
 
 /**
  * Arranging blocks on the website (decision 0123): buttons at the block
@@ -1330,7 +1331,7 @@ export class Arranging {
 
     fieldInput(data, field, path, value) {
         if (field.type === 'link') {
-            const text = value ? value.text || value.target || value.url : this.labels.noLink;
+            const text = value ? value.text || value.target || (value.media ? this.labels.linkFile : null) || value.url : this.labels.noLink;
 
             return html`<div><span class="hint">${field.label}</span>
                 <button type="button" class="link-field" @click=${() => this.editLink(data, path, value)}>
@@ -1481,10 +1482,11 @@ export class Arranging {
         this.bar.openLink({
             withText: true,
             text: value?.text ?? '',
-            href: value?.target ?? value?.url ?? '',
+            href: linkHref(value),
+            withFile: true,
             newWindow: value?.newWindow === true,
             apply: ({ text, href, newWindow }) => {
-                const link = href.startsWith('page:') ? { target: href } : { url: href };
+                const link = linkValue(href);
 
                 if (text) {
                     link.text = text;

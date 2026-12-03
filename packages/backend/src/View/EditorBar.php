@@ -557,6 +557,9 @@ final readonly class EditorBar
             'linkHint' => $t('Search for a page or enter an address such as https://example.com.'),
             'linkPage' => $t('Page'),
             'noPages' => $t('No page found.'),
+            // A link to a file of the media library (decision 0383).
+            'linkFile' => $t('File'),
+            'linkChooseFile' => $t('Link to a file'),
             'newWindow' => $t('Open in a new window'),
             'apply' => $t('Apply'),
             'removeLink' => $t('Remove the link'),

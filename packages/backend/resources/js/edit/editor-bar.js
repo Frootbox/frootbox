@@ -645,6 +645,8 @@ export class EditorBar extends LitElement {
             background: var(--fb-accent-soft);
         }
 
+        dialog.link .file { justify-self: start; }
+
         .actions { display: flex; flex-wrap: wrap; gap: var(--fb-space-2); justify-content: flex-end; }
         .actions .open { margin-inline-end: auto; }
 
@@ -1953,11 +1955,60 @@ export class EditorBar extends LitElement {
      */
     openLink(options) {
         const page = options.href.startsWith('page:') ? { id: options.href.slice(5), title: '', path: '' } : null;
-        this.link = { existing: options.href !== '', ...options, query: page ? '' : options.href, page };
+        // withFile: whether the link may lead to a file of the media library (decision 0383).
+        const file = options.withFile && options.href.startsWith('media:') ? { id: options.href.slice(6), name: '' } : null;
+        this.link = { existing: options.href !== '', ...options, query: page || file ? '' : options.href, page, file };
         this.loadPages();
+
+        if (file) {
+            this.loadFileName(file.id);
+        }
+
+        this.showLink();
+    }
+
+    showLink() {
         this.updateComplete.then(() => {
             this.renderRoot.querySelector('dialog.link')?.showModal();
             this.renderRoot.querySelector('dialog.link input')?.focus();
+        });
+    }
+
+    async loadFileName(id) {
+        try {
+            const response = await fetch(this.config.queries + 'media.show?' + new URLSearchParams({ id }), { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            const body = response.ok ? await response.json() : null;
+
+            if (this.link?.file?.id === id && body?.data?.fileName) {
+                this.link = { ...this.link, file: { id, name: body.data.fileName } };
+            }
+        } catch {
+            // The id stands in for the name.
+        }
+    }
+
+    /** Chooses the file of a link in the media library; the link dialog waits behind it. */
+    chooseLinkFile() {
+        const link = this.link;
+        this.renderRoot.querySelector('dialog.link')?.close();
+        this.media.open({
+            kind: 'file',
+            value: link.file ? { media: link.file.id } : null,
+            picked: (medium) => {
+                if (this.link === link && medium) {
+                    link.file = { id: medium.id, name: medium.fileName ?? '' };
+                }
+            },
+            apply: () => {
+                if (this.link === link) {
+                    this.link = { ...link, query: '', page: null };
+                }
+            },
+            done: () => {
+                if (this.link) {
+                    this.showLink();
+                }
+            },
         });
     }
 
@@ -1987,22 +2038,23 @@ export class EditorBar extends LitElement {
         const labels = this.labels;
         const page = link.page ? this.pages?.find((item) => item.id === link.page.id) ?? link.page : null;
         const query = link.query.trim();
-        const search = !page && query !== '' && !isAddress(query);
+        const search = !page && !link.file && query !== '' && !isAddress(query);
         const needle = query.toLowerCase();
         const results = search && this.pages
             ? this.pages.filter((item) => item.title.toLowerCase().includes(needle) || item.path.includes(needle)).slice(0, 8)
             : [];
-        const valid = page !== null || (query !== '' && isAddress(query));
+        const file = link.file ?? null;
+        const valid = page !== null || file !== null || (query !== '' && isAddress(query));
         // Open what is saved or typed, in a new tab, so the dialog stays (decision 0150).
-        const openUrl = page
-            ? (link.openUrl && link.href === `page:${page.id}` ? link.openUrl : null)
+        const openUrl = page || link.file
+            ? (link.openUrl && link.href === (page ? `page:${page.id}` : `media:${link.file.id}`) ? link.openUrl : null)
             : (valid ? addressUrl(query) : null);
         const update = (changes) => {
             this.link = { ...this.link, ...changes };
         };
 
         return html`<dialog class="link" aria-labelledby="fb-link-title" @cancel=${(event) => { event.preventDefault(); this.closeLink(); }}>
-            <form @submit=${(event) => { event.preventDefault(); this.applyLink(page, query); }}>
+            <form @submit=${(event) => { event.preventDefault(); this.applyLink(page, query, file); }}>
                 <h2 id="fb-link-title">${labels.link}</h2>
                 ${link.withText ? html`<label>${labels.linkText}
                     <input type="text" .value=${link.text ?? ''} @input=${(event) => update({ text: event.target.value })}></label>` : nothing}
@@ -2011,10 +2063,16 @@ export class EditorBar extends LitElement {
                         <span>${labels.linkPage}: ${page.title || page.id} <small>${page.path}</small></span>
                         <button type="button" aria-label=${labels.removeLink} title=${labels.removeLink}
                             @click=${() => update({ page: null, query: '' })}>${icon('close')}</button></div></div>`
+                    : file
+                    ? html`<div><span class="hint">${labels.linkTarget}</span><div class="chosen">
+                        <span>${labels.linkFile}: ${file.name || file.id}</span>
+                        <button type="button" aria-label=${labels.removeLink} title=${labels.removeLink}
+                            @click=${() => update({ file: null, query: '' })}>${icon('close')}</button></div></div>`
                     : html`<label>${labels.linkTarget}
                         <input type="text" .value=${link.query} autocomplete="off" aria-describedby="fb-link-hint"
                             @input=${(event) => update({ query: event.target.value })}></label>
-                        <p class="hint" id="fb-link-hint">${labels.linkHint}</p>`}
+                        <p class="hint" id="fb-link-hint">${labels.linkHint}</p>
+                        ${link.withFile ? html`<button type="button" class="file" @click=${() => this.chooseLinkFile()}>${icon('file')}${labels.linkChooseFile}</button>` : nothing}`}
                 ${search ? html`<ul class="results" aria-label=${labels.linkPage}>
                     ${this.pages && results.length === 0 ? html`<li class="hint">${labels.noPages}</li>` : nothing}
                     ${results.map((item) => html`<li><button type="button" @click=${() => update({ page: item, query: '' })}>
@@ -2032,8 +2090,15 @@ export class EditorBar extends LitElement {
         </dialog>`;
     }
 
-    applyLink(page, query) {
+    applyLink(page, query, file = null) {
         const link = this.link;
+
+        if (file) {
+            this.closeLink(() => link.apply({ text: (link.text ?? '').trim(), href: 'media:' + file.id, newWindow: link.newWindow, label: file.name || file.id }));
+
+            return;
+        }
+
         const href = page ? 'page:' + page.id : isDomain(query) ? 'https://' + query : query;
 
         if (!page && !isAddress(query)) {

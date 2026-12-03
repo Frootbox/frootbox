@@ -20,6 +20,12 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core, backend: a link field may lead to a file of the media library,
+  e.g. a price list as PDF: `{"media": "<id>", "text": …}` next to
+  `target` and `url`. It always gives the current address of the file,
+  also after the file was replaced, and makes the file public with the
+  page. The link dialog of the editing mode has "Link to a file".
+
 - Theme base: each card of the block Cards may have a symbol.
 
 - Workbench: each project has a folder of its builds,
