@@ -61,7 +61,26 @@ theme:
 <p>{{ site_field('hours') }}</p>
 ```
 
-The fields of the parent stay, a child adds its own.
+`site_field()` prints the field so editors can change it right there,
+`site_value()` gives the stored value, e.g. to leave out what nobody
+filled in. Links that appear in several places, like the profiles in
+social networks, are best one field each, so the editor sees the name of
+the network and every place follows:
+
+```yaml
+theme:
+  fields:
+    instagram: { type: link, label: Instagram, optional: true }
+```
+
+```twig
+{% if site_value('instagram') %}
+  <a href="{{ url(site_value('instagram')) }}">Instagram</a>
+{% endif %}
+```
+
+The fields of the parent stay, a child adds its own, replaces one of the
+same name or drops one with `false` (`profiles: false`).
 
 ## Navigations
 

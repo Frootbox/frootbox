@@ -127,7 +127,10 @@ custom properties such as `var(--color-primary)`.
   queries its elements once at load misses the new ones (otherwise
   listen to `frootbox:refresh` on `document`).
 - Site fields are declared under `theme: fields:` and printed with
-  `site_field('name')`, read with `site_value('name')`.
+  `site_field('name')`, read with `site_value('name')`. A link that
+  appears in several places (a profile in a social network) is one
+  field of its own; a child theme drops a field of its parent with
+  `name: false`.
 - The favicon comes from `theme: icon: assets/icon.png`, one square PNG
   of 512 pixels; the core makes every size and the tags. No favicon
   files or `<link rel="icon">` in templates.

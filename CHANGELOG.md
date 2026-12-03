@@ -20,6 +20,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: a child theme drops a site field of its parent with `false`
+  under `theme: fields:`, e.g. to give each social network a field of
+  its own in place of the list of profiles.
 - Core, backend: an image can be marked as decoration only at its
   place (`"decorative": true`). It then always gets an empty alternative
   text, whatever the media library says. The image dialog of the editing
