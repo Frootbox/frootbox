@@ -675,6 +675,8 @@ final readonly class EditorBar
             'pickDocumentFirst' => $t('Choose a document from the media library first.'),
             'altHere' => $t('Alternative text'),
             'altHereHint' => $t('Leave it empty to use the text from the media library.'),
+            'decorative' => $t('Decoration only'),
+            'decorativeHint' => $t('The image says nothing the text does not, so screen readers skip it. Not for logos, linked images or pictures that carry information.'),
             'captionHere' => $t('Caption'),
             'copyrightHere' => $t('Copyright'),
             'copyrightExample' => $t('e.g. Anna Muster / image agency'),

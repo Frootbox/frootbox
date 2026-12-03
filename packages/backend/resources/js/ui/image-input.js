@@ -14,6 +14,8 @@ const LABELS = {
     close: 'Close',
     alt: 'Alternative text',
     altHint: 'What the image shows, for people who cannot see it.',
+    decorative: 'Decoration only',
+    decorativeHint: 'The image says nothing the text does not, so screen readers skip it. Not for logos, linked images or pictures that carry information.',
     none: 'No images found.',
     loading: 'Loading …',
     failed: 'The media could not be loaded. Try again.',
@@ -23,7 +25,8 @@ const LABELS = {
 
 /**
  * <fb-image-input>: an image from the media library in a form of the
- * backend (decision 0220), stored like an image field: {media, alt}. The
+ * backend (decision 0220), stored like an image field: {media, alt} or
+ * {media, decorative: true} for decoration only (decision 0384). The
  * hidden field inside holds it as JSON, {} for none:
  *
  *     <fb-image-input src="/cms/queries/media.list" preview="/media/…" file="beans.jpg" labels='{…}'>
@@ -71,6 +74,7 @@ export class ImageInput extends LitElement {
         .side { display: flex; flex: 1; flex-direction: column; gap: var(--fb-space-3); min-inline-size: min(100%, calc(var(--fb-size-dialog) * 0.4)); }
 
         label { font-weight: var(--fb-weight-medium); font-size: var(--fb-text-sm); }
+        label.check { display: flex; align-items: center; gap: var(--fb-space-2); font-weight: var(--fb-weight-regular); }
 
         .hint { margin: 0; color: var(--fb-text-muted); font-size: var(--fb-text-sm); }
 
@@ -247,7 +251,7 @@ export class ImageInput extends LitElement {
         this.preview = item.preview;
         this.file = item.fileName;
         const same = this.value?.media === item.id;
-        this.store(this.document ? { media: item.id, ...(same && this.value.text ? { text: this.value.text } : {}) } : { media: item.id, alt: same ? this.value.alt ?? '' : '' });
+        this.store(this.document ? { media: item.id, ...(same && this.value.text ? { text: this.value.text } : {}) } : { media: item.id, ...(same && this.value.decorative === true ? { decorative: true } : { alt: same ? this.value.alt ?? '' : '' }) });
         this.close();
     }
 
@@ -279,9 +283,12 @@ export class ImageInput extends LitElement {
                     <input id="text" type="text" maxlength="200" aria-describedby="text-hint" .value=${value.text ?? ''} ?disabled=${disabled}
                         @input=${(event) => this.store({ ...value, text: event.target.value })}>
                     <p class="hint" id="text-hint">${text.textHint}</p>` : html`<label for="alt">${text.alt}</label>
-                    <input id="alt" type="text" maxlength="500" aria-describedby="alt-hint" .value=${value.alt ?? ''} ?disabled=${disabled}
+                    <input id="alt" type="text" maxlength="500" aria-describedby="alt-hint" .value=${value.decorative === true ? '' : value.alt ?? ''} ?disabled=${disabled || value.decorative === true}
                         @input=${(event) => this.store({ ...value, alt: event.target.value })}>
-                    <p class="hint" id="alt-hint">${text.altHint}</p>`}
+                    <p class="hint" id="alt-hint">${text.altHint}</p>
+                    <label class="check"><input type="checkbox" .checked=${value.decorative === true} ?disabled=${disabled} aria-describedby="decorative-hint"
+                        @change=${(event) => this.store(event.target.checked ? { media: value.media, decorative: true } : { media: value.media, alt: '' })}>${text.decorative}</label>
+                    <p class="hint" id="decorative-hint">${text.decorativeHint}</p>`}
                     <div class="buttons">
                         <button class="open" type="button" ?disabled=${disabled} @click=${() => this.open()}>${text.change}</button>
                         <button type="button" ?disabled=${disabled} @click=${() => this.remove()}>${text.remove}</button>

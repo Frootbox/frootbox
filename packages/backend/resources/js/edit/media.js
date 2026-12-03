@@ -44,7 +44,7 @@ export class MediaPicker {
 
     /**
      * kind: "image", "video" or "file"; value: the stored value {media, alt?,
-     * caption?, copyright?}, {media, poster?}, {media, text?} or null; caption:
+     * decorative?, caption?, copyright?}, {media, poster?}, {media, text?} or null; caption:
      * whether the image field has one; focus: "alt", "caption",
      * "copyright" or "focus" (the focus point, decision 0346) to start there; apply(value) and remove() save, done() gives the focus back;
      * picked(medium) learns the chosen medium, e.g. its file name for a link (decision 0383).
@@ -63,6 +63,8 @@ export class MediaPicker {
             poster: value?.poster ?? null,
             seen: {},
             alt: value?.alt ?? '',
+            // Decoration only at this place, alt="" (decision 0384).
+            decorative: value?.decorative === true,
             text: value?.text ?? '',
             withCaption: kind === 'image' && caption,
             caption: value?.caption ?? '',
@@ -339,7 +341,9 @@ export class MediaPicker {
                 value.text = state.text.trim();
             }
         } else {
-            if (state.alt.trim() !== '') {
+            if (state.decorative) {
+                value.decorative = true;
+            } else if (state.alt.trim() !== '') {
                 value.alt = state.alt.trim();
             }
 
@@ -486,9 +490,12 @@ export class MediaPicker {
                     <p class="hint">${labels.focusPointHint}</p>`
                 : this.preview(item)}
             <label>${labels.altHere}
-                <input type="text" name="alt" .value=${state.alt} maxlength="500" placeholder=${item?.texts?.[this.bar.config.language]?.alt ?? ''} aria-describedby="fb-media-alt-hint"
-                    @input=${(event) => this.update({ alt: event.target.value })}></label>
+                <input type="text" name="alt" .value=${state.decorative ? '' : state.alt} maxlength="500" placeholder=${state.decorative ? '' : item?.texts?.[this.bar.config.language]?.alt ?? ''} aria-describedby="fb-media-alt-hint"
+                    ?disabled=${state.decorative} @input=${(event) => this.update({ alt: event.target.value })}></label>
             <p class="hint" id="fb-media-alt-hint">${labels.altHereHint}</p>
+            <label class="check"><input type="checkbox" name="decorative" .checked=${state.decorative} aria-describedby="fb-media-decorative-hint"
+                @change=${(event) => this.update({ decorative: event.target.checked })}>${labels.decorative}</label>
+            <p class="hint" id="fb-media-decorative-hint">${labels.decorativeHint}</p>
             ${state.withCaption ? html`<label>${labels.captionHere}
                 <input type="text" name="caption" .value=${state.caption} maxlength="300"
                     @input=${(event) => this.update({ caption: event.target.value })}></label>` : nothing}

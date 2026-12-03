@@ -152,6 +152,11 @@ final class Input
             return $before;
         }
 
+        // Decoration only gets alt="" wherever the person is shown (decision 0384).
+        if (true === ($value['decorative'] ?? null)) {
+            return ['media' => $value['media'], 'decorative' => true];
+        }
+
         return array_filter(['media' => $value['media'], 'alt' => \is_string($value['alt'] ?? null) ? mb_substr(trim($value['alt']), 0, 300) : null], static fn(mixed $part): bool => null !== $part);
     }
 

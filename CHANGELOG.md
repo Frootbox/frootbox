@@ -20,6 +20,11 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core, backend: an image can be marked as decoration only at its
+  place (`"decorative": true`). It then always gets an empty alternative
+  text, whatever the media library says. The image dialog of the editing
+  mode and `ui.image` in the backend have "Decoration only".
+
 - Core, backend: a link field may lead to a file of the media library,
   e.g. a price list as PDF: `{"media": "<id>", "text": …}` next to
   `target` and `url`. It always gives the current address of the file,

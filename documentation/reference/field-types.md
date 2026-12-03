@@ -69,8 +69,11 @@ An image from the media library:
 
 ```
 {"media": "01J…", "alt": "Optional, else the one of the library",
- "caption": "Only with caption: true", "copyright": "Optional, else the one of the library"}
+ "decorative": true, "caption": "Only with caption: true",
+ "copyright": "Optional, else the one of the library"}
 ```
+
+"decorative" marks the image as decoration at this place: it gets alt="", whatever the library says.
 
 Settings: "ratio" cuts it around its focus point, e.g. "16:9"; "sizes" tells the browser how wide it is shown, e.g. "(min-width: 60rem) 50vw, 100vw"; "eager" loads it at once with high priority, for the first image on a page such as in a hero. Without "ratio" the `<img>` gets its focus point as object-position, so CSS with object-fit: cover keeps it. `{{ field('image') }}` gives a `<picture>` with modern formats and all widths, an SVG a single `<img>`; a deleted medium gives nothing. The editing mode shows the draft of the medium, visitors the published state.
 

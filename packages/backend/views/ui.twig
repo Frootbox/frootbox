@@ -94,11 +94,11 @@
     </div>
 {%- endmacro %}
 
-{# An image from the media as {media, alt} (decision 0220): preview and file show the current one. #}
+{# An image from the media as {media, alt} or {media, decorative: true} (decisions 0220, 0384): preview and file show the current one. #}
 {% macro image(options) -%}
     {%- set o = {label: '', name: '', id: null, value: null, preview: null, file: null, hint: null, error: null, optional: false, disabled: false}|merge(options) -%}
     {%- set id = o.id ?? ('field-' ~ o.name) -%}
-    {%- set labels = {choose: t('Choose an image'), change: t('Change'), remove: t('Remove'), title: t('Choose an image'), search: t('Search the media'), more: t('Show more'), close: t('Close'), alt: t('Alternative text'), altHint: t('What the image shows, for people who cannot see it.'), none: t('No images found.'), loading: t('Loading …'), failed: t('The media could not be loaded. Try again.')} -%}
+    {%- set labels = {choose: t('Choose an image'), change: t('Change'), remove: t('Remove'), title: t('Choose an image'), search: t('Search the media'), more: t('Show more'), close: t('Close'), alt: t('Alternative text'), altHint: t('What the image shows, for people who cannot see it.'), decorative: t('Decoration only'), decorativeHint: t('The image says nothing the text does not, so screen readers skip it. Not for logos, linked images or pictures that carry information.'), none: t('No images found.'), loading: t('Loading …'), failed: t('The media could not be loaded. Try again.')} -%}
     <div class="fb-field">
         <span class="fb-label" id="{{ id }}-label">{{ o.label }}{% if o.optional %} <span class="fb-label__optional">({{ t('optional') }})</span>{% endif %}</span>
         <fb-image-input role="group" aria-labelledby="{{ id }}-label" src="{{ path('backend.query', {name: 'media.list'}) }}" labels="{{ labels|json_encode }}"{{ _self.attributes({preview: o.preview, file: o.file}) }}>
