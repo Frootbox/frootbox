@@ -20,6 +20,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Backend: the page Connection takes a code from the hub ("Connect
+  with a code"), e.g. to continue an entry at a new address on webspace
+  without a console.
 - Core: a child theme drops a site field of its parent with `false`
   under `theme: fields:`, e.g. to give each social network a field of
   its own in place of the list of profiles. Stored values of a field the

@@ -41,11 +41,17 @@ at the hub afterwards.
 
 For a new address, or to connect from the console, open the website in
 the hub and choose **Connect a new installation**. The code continues
-this entry:
+this entry. Enter it in the backend under **Connect with a code** on the
+page **Connection**, or on the console:
 
 ```bash
 php bin/frootbox hub:connect K7Q2-M9XD
 ```
+
+A website that moves to its final domain, e.g. from a preview, keeps
+its installation: change `app.url`, switch the domain, disconnect in the
+backend, then connect with a code to continue the entry at the new
+address.
 
 For a migration: build the new website, switch the domain, then connect
 from the new backend and continue the entry. In between, the hub cannot

@@ -70,6 +70,22 @@ final class HubScreenTest extends BackendTestCase
         self::assertStringContainsString('id="hub-disconnect"', $connected);
     }
 
+    public function testConnectsWithACodeFromTheHub(): void
+    {
+        // E.g. after a new address: the hub continues its entry with a code, no console needed.
+        $html = $this->html($this->request('GET', '/cms/hub', session: $this->session));
+        self::assertStringContainsString('Connect with a code', $html);
+        self::assertStringContainsString('<fb-form action="system.hub-complete" next="/cms/hub"', $html);
+        self::assertStringContainsString('name="code"', $html);
+
+        $this->action('system.hub-complete', ['code' => 'K7Q2-M9XD', 'status' => true], $this->session);
+        self::assertSame('https://www.bohnenglueck.de', $this->hub->last('POST', '/connect/v1/codes/K7Q2-M9XD')['url']);
+
+        $connected = $this->html($this->request('GET', '/cms/hub', session: $this->session));
+        self::assertStringContainsString('https://www.bohnenglueck.de/api/v1/status.show', $connected);
+        self::assertStringNotContainsString('Connect with a code', $connected, 'Only while not connected.');
+    }
+
     public function testWithTheStatusOffTheHubSeesOnlyTheConnection(): void
     {
         $this->runner()->run(new CompleteHub('K7Q2-M9XD', status: false), Context::system());

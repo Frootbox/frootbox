@@ -76,6 +76,22 @@
                     <div class="fb-form__actions">{{ ui.button({label: t('Connect with {hub}', {hub: name}), type: 'submit'}) }}</div>
                 </form>
             </fb-form>
+            {% if can('system.hub-complete') %}
+            {# A code from the hub, e.g. to continue an entry after a new address, without a console. #}
+            <details class="fb-disclosure">
+                <summary class="fb-disclosure__summary">{{ t('Connect with a code') }}</summary>
+                <div class="fb-disclosure__body fb-stack">
+                    <p class="fb-muted">{{ t('For a new address of a website {hub} already knows: open it on {hub}, make a code under "Connect a new installation" and enter it here. The entry keeps its customer, carers and log.', {hub: name}) }}</p>
+                    <fb-form action="system.hub-complete" next="{{ path('backend.hub') }}" done="{{ t('The website is connected.') }}">
+                        <form class="fb-stack" novalidate>
+                            {{ ui.field({label: t('Code'), name: 'code', id: 'hub-code', required: true, autocomplete: 'off', placeholder: 'K7Q2-M9XD'}) }}
+                            {{ ui.check({label: t('Let {hub} read the status', {hub: name}), name: 'status', id: 'hub-code-status', checked: true}) }}
+                            <div class="fb-form__actions">{{ ui.button({label: t('Connect'), type: 'submit', variant: 'tonal'}) }}</div>
+                        </form>
+                    </fb-form>
+                </div>
+            </details>
+            {% endif %}
         {% endif %}
         </div>
     </section>
