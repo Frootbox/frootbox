@@ -603,6 +603,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Changed
 
+- Collections: the block "Entries of a collection" shows as many entries
+  as its view allows, up to 100; the default view keeps 12. A view of a
+  theme may list e.g. all products of a category.
 - Events: in the booking form of a course the first attendee starts with
   the names of the person who books, copied while typing until someone
   changes them there, with a hint above. The names of every attendee are
@@ -677,6 +680,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Fixed
 
+- Collections, News, Events, Jobs, People: publishing an entry makes the
+  media of its further fields public too, e.g. a gallery or downloads;
+  before, only its image became public and visitors got a 404 for the
+  others.
 - Core: a font an extension adds, e.g. imported from Google Fonts, can be
   chosen in the design in the same run that imported it, e.g. in a seed;
   before, the design only knew the fonts there were when the chain of

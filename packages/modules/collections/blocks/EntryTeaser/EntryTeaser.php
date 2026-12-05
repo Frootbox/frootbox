@@ -28,6 +28,13 @@ use Frootbox\Core\Url\Urls;
  */
 final readonly class EntryTeaser implements BlockController
 {
+    /**
+     * The most entries a view may ask for. The schema of the view sets
+     * its own limit (12 in Default); a view of a theme may allow more,
+     * e.g. all products of a category on one page.
+     */
+    public const int MAX = 100;
+
     public function __construct(
         private EntryStore $store,
         private EntryRendering $rendering,
@@ -40,7 +47,7 @@ final readonly class EntryTeaser implements BlockController
     public function data(BlockContext $context): array
     {
         $language = $context->contentLanguage;
-        $count = max(1, min(12, is_numeric($context->options['count'] ?? null) ? (int) $context->options['count'] : 3));
+        $count = max(1, min(self::MAX, is_numeric($context->options['count'] ?? null) ? (int) $context->options['count'] : 3));
         $space = self::option($context, 'space');
         $base = null === $space ? $this->plugins->main(EntryStore::TYPE) : $this->plugins->of(EntryStore::TYPE, $space);
         $entries = array_values(array_filter($this->store->allPublished($space), static fn(PublishedEntry $entry): bool => isset($entry->data->translations[$language])));
