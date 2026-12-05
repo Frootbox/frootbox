@@ -21,10 +21,14 @@ use Frootbox\Collections\Field\ListFields;
 use Frootbox\Collections\Field\MoveField;
 use Frootbox\Collections\Field\UpdateField;
 use Frootbox\Core\Action\InvalidInputException;
+use Frootbox\Core\Media\CreateMedium;
+use Frootbox\Core\Media\ShowMedium;
+use Frootbox\Core\Media\Uploads;
 use Frootbox\Core\ObjectField\ShowObjectFields;
 use Frootbox\Core\Page\PublishPages;
 use Frootbox\Core\Plugin\CreateSpace;
 use Frootbox\Core\Plugin\Space;
+use Frootbox\Core\ProjectPaths;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(FieldEditor::class)]
@@ -155,6 +159,20 @@ final class FieldsTest extends CollectionsTestCase
         self::assertSame(['/space'], $this->errors(fn() => $this->runner()->run(new CreateField(FieldKind::Text, ['de' => 'X'], 'nowhere'))));
     }
 
+    public function testMediaOfTheFieldsBecomePublicWithTheEntry(): void
+    {
+        $this->field(FieldKind::Image, ['de' => 'Grundriss']);
+        $this->field(FieldKind::File, ['de' => 'Exposé']);
+        [$plan, $brochure] = [$this->medium(), $this->medium()];
+        $id = $this->entry(['de' => ['title' => 'Haus am See']], publish: false);
+        $this->runner()->run(new UpdateEntry($id, fields: ['grundriss' => ['media' => $plan], 'expose' => ['media' => $brochure]]));
+        self::assertFalse($this->runner()->ask(new ShowMedium($plan))->public);
+
+        $this->runner()->run(new PublishEntries([$id]));
+        self::assertTrue($this->runner()->ask(new ShowMedium($plan))->public, 'Not only the image of the entry.');
+        self::assertTrue($this->runner()->ask(new ShowMedium($brochure))->public);
+    }
+
     /**
      * @param array<string, string>       $labels
      * @param array<string, list<string>> $options
@@ -176,5 +194,19 @@ final class FieldsTest extends CollectionsTestCase
         } catch (InvalidInputException $exception) {
             return array_map(strval(...), array_keys($exception->errors));
         }
+    }
+
+    /**
+     * A new image, each one different.
+     */
+    private function medium(): string
+    {
+        $image = imagecreatetruecolor(32, 20);
+        imagefilledrectangle($image, 0, 0, 16, 20, (int) imagecolorallocate($image, random_int(0, 255), random_int(0, 255), random_int(0, 255)));
+        $file = $this->get(ProjectPaths::class)->var('collections-' . bin2hex(random_bytes(4)) . '.png');
+        @mkdir(\dirname($file), 0o775, true);
+        imagepng($image, $file);
+
+        return $this->runner()->run(new CreateMedium($this->get(Uploads::class)->store($file, 'bild.png')))->id;
     }
 }

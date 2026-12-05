@@ -13,6 +13,7 @@ use Frootbox\Core\Action\InvalidInputException;
 use Frootbox\Core\Category\ObjectCategories;
 use Frootbox\Core\Language\Languages;
 use Frootbox\Core\Media\MediaEditor;
+use Frootbox\Core\Media\MediaReferences;
 use Frootbox\Core\ObjectField\ObjectFields;
 use Frootbox\Core\Page\Slug;
 use Frootbox\Core\Plugin\PluginSpaces;
@@ -257,9 +258,8 @@ final readonly class EntryEditor
             $this->tags->sync(EntryStore::TYPE, $id, $draft->tags);
             $this->fields->sync(EntryStore::TYPE, $id, $draft->fields);
 
-            if (null !== $draft->media()) {
-                $media[] = $draft->media();
-            }
+            // The image and the media of further fields, e.g. a gallery or downloads.
+            array_push($media, ...MediaReferences::inValue($draft->toArray()));
         }
 
         // Media become public with the first published entry that uses them.
