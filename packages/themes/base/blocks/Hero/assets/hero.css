@@ -36,6 +36,7 @@
 .base-hero--centred .base-hero__actions { justify-content: center; }
 .base-hero--surface { background: var(--color-surface); }
 .base-hero--primary { background: var(--color-primary); color: var(--color-primary-contrast); }
+.base-hero--primary ::selection { background: color-mix(in srgb, var(--color-primary-contrast) 35%, transparent); }
 .base-hero--primary .base-hero__primary a { background: var(--color-primary-contrast); color: var(--color-primary); }
 
 /* With image: above the text when narrow, beside it where there is room. */

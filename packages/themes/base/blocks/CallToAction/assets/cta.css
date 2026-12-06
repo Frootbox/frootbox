@@ -1,5 +1,8 @@
 /* A band across the page in the main area (base-full), a box in a column. */
 .base-cta { container-type: inline-size; border-radius: var(--radius); background: var(--color-primary); color: var(--color-primary-contrast); }
+/* The tint of the main colour that marks a selection elsewhere is lost on it. */
+.base-cta ::selection { background: color-mix(in srgb, var(--color-primary-contrast) 35%, transparent); }
+.base-cta--surface ::selection { background: color-mix(in srgb, var(--color-primary) 20%, transparent); }
 .base-page > .base-cta { border-radius: 0; }
 .base-cta--surface { background: var(--color-surface); color: var(--color-text); }
 .base-cta__inner {

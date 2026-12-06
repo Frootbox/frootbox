@@ -16,6 +16,8 @@
   background: var(--color-primary);
   color: var(--color-text);
 }
+/* A selection in the main colour would vanish on these surfaces. */
+:is(.base-section--primary, .base-section--dark) ::selection { background: color-mix(in srgb, var(--color-text) 35%, transparent); }
 .base-section--dark {
   --color-text: var(--color-bg);
   --color-muted: color-mix(in srgb, var(--color-bg) 78%, var(--color-dark));
