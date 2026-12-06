@@ -252,6 +252,15 @@ final class ImporterTest extends TestCase
         self::assertSame(['title' => 'Wir', 'slug' => 'ueber-uns'], self::at($plan->steps[3], 'page.create', 'translations', 'de'));
     }
 
+    public function testLeavesOutAPageTheMappingSetsToFalse(): void
+    {
+        $plan = $this->plan(pages: [2 => false]);
+        $created = array_map(static fn(array $step): mixed => self::at($step, 'page.create', 'translations', 'de', 'title'), $plan->steps);
+
+        self::assertNotContains('Über uns', $created);
+        self::assertContains('Page 2 "Über uns" is left out by the mapping, with the pages below it.', $plan->report);
+    }
+
     public function testTakesTheContentOnlyOfTheListedPages(): void
     {
         $plan = $this->plan(content: [2]);
@@ -666,7 +675,7 @@ final class ImporterTest extends TestCase
     /**
      * @param array<string, array<string, string>> $media
      * @param array<string, mixed>|null           $page
-     * @param array<int, array<string, string>>   $pages
+     * @param array<int, array<string, string>|false> $pages
      * @param array<string, mixed>                $textOptions
      * @param array<string, mixed>|null           $teaser      The rule for the plugin Teaser instead of the usual one
      * @param list<int>|null                      $content     The pages that get their content

@@ -139,6 +139,12 @@ final class Importer
                 continue;
             }
 
+            if (\in_array($page->id, $this->mapping->leftOut, true)) {
+                $this->note(\sprintf('Page %d "%s" is left out by the mapping, with the pages below it.', $page->id, $page->title));
+
+                continue;
+            }
+
             $root = $page->isRoot() || $page->id === $this->start;
 
             if (!$root && !isset($this->created[$this->parent($page)])) {

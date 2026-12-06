@@ -86,6 +86,7 @@ final readonly class Mapping
      * @param Rule|null                  $page        A block at the top of every page from the fields of the page itself, e.g. its background image
      * @param string|null                $pageArea    The area of the layout for that block, null for the top of the main area
      * @param array<int, string>         $titles      New titles of pages by their ID in Frootbox 1, the address stays
+     * @param list<int>                  $leftOut     Pages by their ID in Frootbox 1 that are left out with the pages below them
      * @param list<int>|null             $content     The pages by their ID in Frootbox 1 that get their content, null for all; the others come with title and address only
      * @param array<string, list<array<string, mixed>>> $menus Items of navigations of Frootbox 2 by their name, for those Frootbox 1 built from the page tree
      * @param array<string, Rule|null>   $defaults    Rules for blocks of shared extensions (decision 0376), e.g. HerrUndFrauPixelExt/BlocksLibrary/Text
@@ -108,6 +109,7 @@ final readonly class Mapping
         public array $menus = [],
         public array $defaults = [],
         public array $replace = [],
+        public array $leftOut = [],
     ) {}
 
     /**
@@ -247,11 +249,19 @@ final readonly class Mapping
         }
 
         $titles = [];
+        $leftOut = [];
 
         $pages = $data['pages'] ?? [];
 
         // PHP keeps numeric keys as integers.
         foreach (\is_array($pages) ? $pages : [] as $id => $settings) {
+            // false leaves the page out, e.g. a draft that never went live.
+            if (false === $settings && \is_int($id) && $id > 0) {
+                $leftOut[] = $id;
+
+                continue;
+            }
+
             $title = Row::map($settings)['title'] ?? null;
 
             if (!\is_int($id) || $id < 1 || !\is_string($title) || '' === trim($title)) {
@@ -278,7 +288,7 @@ final readonly class Mapping
             $content = array_values($content);
         }
 
-        return new self($languages, $domains, $layouts, $blocks, $plugins, $items, $navigations, Row::map(Row::map($data['site'] ?? [])['fields'] ?? []), $media, $page, $pageArea, $titles, $content, $menus, $defaults, self::replacements($data['replace'] ?? [], 'replace'));
+        return new self($languages, $domains, $layouts, $blocks, $plugins, $items, $navigations, Row::map(Row::map($data['site'] ?? [])['fields'] ?? []), $media, $page, $pageArea, $titles, $content, $menus, $defaults, self::replacements($data['replace'] ?? [], 'replace'), $leftOut);
     }
 
     /**

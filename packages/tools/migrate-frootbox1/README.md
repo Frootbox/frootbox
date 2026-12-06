@@ -95,7 +95,7 @@ navigations:
   footer:                           # or the items of one of Frootbox 2, e.g. where
     - { type: target, target: '{page:2}' }   # Frootbox 1 showed the page tree
     - { type: pages, target: '{page:3}', depth: 1 }
-pages: { 12: { title: My account } }  # a new title by the ID in Frootbox 1, the address stays
+pages: { 12: { title: My account }, 23: false }  # a new title by the ID in Frootbox 1, the address stays; false leaves a page out with those below
 content: [1]                        # only these pages get their content so far
 site:
   fields: { brand: Example, contact: { target: '{page:5}', text: Contact } }
