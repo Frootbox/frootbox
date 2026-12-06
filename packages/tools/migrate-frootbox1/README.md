@@ -115,7 +115,8 @@ gives only these values with `widgets: { Core/Video/Video: true }`, e.g.
 translates such a value; an option without a value is left out. Objects
 give their title, their linked page and plain values such as the
 `position` of a contact person; the contact persons of a plugin are the
-list `persons`. A plugin with `plugin:` makes its page show that plugin
+list `persons`, those of one of its categories the list `category-<ID>`
+with the position they have there. A plugin with `plugin:` makes its page show that plugin
 of Frootbox 2 in its default space, after the content; with `block:` as
 well, its texts also become that block. When `block:` names the block
 of the plugin itself (one with `plugin: true`, e.g.

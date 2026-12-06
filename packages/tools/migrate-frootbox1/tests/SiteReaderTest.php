@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Frootbox\MigrateFrootbox1\Tests;
 
+use Frootbox\MigrateFrootbox1\Source\Element;
 use Frootbox\MigrateFrootbox1\Source\Item;
 use Frootbox\MigrateFrootbox1\Source\SiteReader;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -92,5 +93,21 @@ final class SiteReaderTest extends TestCase
         self::assertSame(['Neu', 'Alt'], array_map(static fn(Item $item): string => $item->title, $elements[50]), 'NewestFirst sorts by date.');
         self::assertSame(['2025', '2019'], array_map(static fn(Item $item): string => $item->title, $elements[51]), 'The gallery shows the newest video first.');
         self::assertSame([true, true], array_map(static fn(Item $item): bool => $item->visible, $elements[51]), 'The video gallery of Frootbox 1 asks for no visibility.');
+    }
+
+    public function testThePersonsOfACategoryComeAsAListWithTheirPositionThere(): void
+    {
+        $connection = OldSite::create();
+        OldSite::persons($connection);
+        $connection->executeStatement('CREATE TABLE categories_2_items (id INTEGER PRIMARY KEY, categoryId INT, itemId INT, itemClass TEXT, config TEXT, pluginId INT, orderId INT)');
+        $contact = 'Frootbox\\Ext\\Core\\HelpAndSupport\\Persistence\\Contact';
+        $connection->insert('categories_2_items', ['id' => 1, 'categoryId' => 5, 'itemId' => 1, 'itemClass' => $contact, 'pluginId' => 1, 'orderId' => 1]);
+        $connection->insert('categories_2_items', ['id' => 2, 'categoryId' => 5, 'itemId' => 2, 'itemClass' => $contact, 'config' => '{"position":"Vorstand"}', 'pluginId' => 1, 'orderId' => 2]);
+
+        $teaser = array_values(array_filter(new SiteReader($connection)->read()->page(1)->elements ?? [], static fn(Element $element): bool => 1 === $element->id))[0];
+        $group = $teaser->content->items['category-5'] ?? [];
+
+        self::assertSame(['Max Muster', 'Erika Muster'], array_map(static fn(Item $item): string => $item->title, $group), 'The highest orderId of the link first.');
+        self::assertSame(['Vorstand', 'Leitung'], array_map(static fn(Item $item): mixed => $item->config['position'] ?? null, $group), 'The position in the category wins.');
     }
 }

@@ -103,8 +103,10 @@ final readonly class SiteReader
             }
         }
 
+        $persons = [];
+
         foreach ($this->persons() as $pluginId => $row) {
-            $content('ContentElements:' . $pluginId)->items['persons'][] = new Item(
+            $persons[Row::int($row, 'id')] = $person = new Item(
                 Row::int($row, 'id'),
                 Row::string($row, 'className'),
                 trim(Row::string($row, 'firstName') . ' ' . Row::string($row, 'lastName')),
@@ -113,6 +115,29 @@ final readonly class SiteReader
                 self::shown($row),
                 array_filter(array_intersect_key($row, array_flip(self::PERSON)), static fn(mixed $value): bool => \is_string($value) && '' !== $value) + Row::json($row, 'config'),
                 $content('Contacts:' . Row::int($row, 'id')),
+            );
+            $content('ContentElements:' . $pluginId)->items['persons'][] = $person;
+        }
+
+        // The persons of a category as Frootbox 1 groups them, e.g. "category-19",
+        // highest orderId of the link first, each with the position it has there.
+        foreach ($this->categorized() as $row) {
+            $person = $persons[Row::int($row, 'itemId')] ?? null;
+
+            if (null === $person) {
+                continue;
+            }
+
+            $position = Row::pathString(Row::json($row, 'config'), 'position');
+            $content('ContentElements:' . Row::int($row, 'pluginId'))->items['category-' . Row::int($row, 'categoryId')][] = new Item(
+                $person->id,
+                $person->className,
+                $person->title,
+                0,
+                Row::int($row, 'orderId'),
+                $person->visible,
+                '' === $position ? $person->config : ['position' => $position] + $person->config,
+                $person->content,
             );
         }
 
@@ -287,6 +312,24 @@ final readonly class SiteReader
         }
 
         return $path;
+    }
+
+    /**
+     * The links of contact persons to the categories of their plugin.
+     *
+     * @return \Generator<int, array<string, mixed>>
+     */
+    private function categorized(): \Generator
+    {
+        if (!$this->connection->createSchemaManager()->tablesExist(['categories_2_items'])) {
+            return;
+        }
+
+        foreach ($this->rows('SELECT * FROM categories_2_items WHERE pluginId IS NOT NULL ORDER BY categoryId, orderId DESC, id') as $row) {
+            if (str_ends_with(Row::string($row, 'itemClass'), '\\HelpAndSupport\\Persistence\\Contact')) {
+                yield $row;
+            }
+        }
     }
 
     /**
