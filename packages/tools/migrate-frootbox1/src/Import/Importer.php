@@ -826,8 +826,10 @@ final class Importer
 
             // "images.#.image" takes every file of the widget, as in a gallery.
             foreach (str_contains($field, '.#.') ? $files : \array_slice($files, 0, 1) as $index => $file) {
-                if ($file->isImage()) {
-                    self::put($fields, $field, $index + 1, $this->image($file));
+                $image = $file->isImage() ? $this->image($file) : null;
+
+                if (null !== $image) {
+                    self::put($fields, $field, $index + 1, $image);
                 }
             }
         }
@@ -1280,11 +1282,12 @@ final class Importer
     }
 
     /**
-     * An image field with the file as a medium, uploaded once.
+     * An image field with the file as a medium, uploaded once; none for a
+     * file that is missing in Frootbox 1 too, so that the seed still runs.
      *
-     * @return array<string, string>
+     * @return array<string, string>|null
      */
-    private function image(File $file): array
+    private function image(File $file): ?array
     {
         if (!isset($this->mediaNames[$file->id])) {
             $name = 'm' . $file->id;
@@ -1292,7 +1295,9 @@ final class Importer
             $target = 'media/' . $file->id . '-' . basename($file->path);
 
             if (!is_file($source)) {
-                $this->note(\sprintf('%s: the file %s is missing in %s.', $this->where, $file->name, $source));
+                $this->note(\sprintf('%s: the file %s is missing in %s and left out.', $this->where, $file->name, $source));
+
+                return null;
             }
 
             // The mapping fills in what the file lacks in Frootbox 1.

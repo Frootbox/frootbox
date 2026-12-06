@@ -371,6 +371,23 @@ final class ImporterTest extends TestCase
         self::assertSame(['block' => 'acme/site/Gallery', 'fields' => ['items' => [['image' => ['media' => '${m5.id}']], ['image' => ['media' => '${m4.id}']]]]], $about[0], 'Highest orderId first, as Frootbox 1 shows them.');
     }
 
+    public function testLeavesOutAnImageWhoseFileIsMissingInFrootbox1Too(): void
+    {
+        unlink($this->files . '/uploads/team.jpg');
+
+        try {
+            $plan = $this->plan(gallery: true);
+        } finally {
+            file_put_contents($this->files . '/uploads/team.jpg', 'jpeg');
+        }
+
+        $about = self::main(array_values(array_filter($plan->steps, static fn(array $step): bool => '${p2.id}' === self::at($step, 'page.update', 'id')))[0]);
+
+        self::assertSame(['items' => [['image' => ['media' => '${m5.id}']]]], self::at($about, 0, 'fields'), 'The seed must not upload a file that is not there.');
+        self::assertArrayNotHasKey('media/4-team.jpg', $plan->files);
+        self::assertNotSame([], array_filter($plan->report, static fn(string $note): bool => str_contains($note, 'zwei.jpg is missing')));
+    }
+
     public function testAnOptionTakesAValueOfTheImageInTheText(): void
     {
         $plan = $this->plan(textOptions: ['image' => ['value' => '{widget.align}', 'map' => ['right' => 'aside', 'justify' => 'below']], 'imageWidth' => '{widget.width}', 'columns' => '{widget.width}']);
