@@ -346,6 +346,14 @@ final class ImporterTest extends TestCase
         self::assertSame(['block' => 'acme/site/Topics', 'fields' => ['items' => [['title' => 'Leitung'], ['title' => 'Lager']]]], $start[0], 'The position of each visible contact person.');
     }
 
+    public function testTakesTheDateOfAnObject(): void
+    {
+        $plan = $this->plan(items: ['Teaser' => ['fields' => ['date' => 'title', 'title' => false, 'link' => false, 'background' => false]]]);
+        $start = self::main(array_values(array_filter($plan->steps, static fn(array $step): bool => isset($step['page.update'])))[0]);
+
+        self::assertSame('2025-06-21', self::at($start, 0, 'fields', 'items', 0, 'title'));
+    }
+
     public function testTakesTheImagesOfAGalleryOneByOne(): void
     {
         $plan = $this->plan(gallery: true);

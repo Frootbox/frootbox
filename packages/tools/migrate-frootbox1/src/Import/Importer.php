@@ -891,6 +891,8 @@ final class Importer
             $value = match ($old) {
                 'title' => $item->title,
                 'link' => $item->link(),
+                // When it was created or starts, e.g. the date of a video, as 2025-06-21.
+                'date' => '' === $item->date ? null : substr($item->date, 0, 10),
                 // A plain value of the object, e.g. the position of a contact person.
                 default => \is_string($item->config[$old] ?? null) && '' !== $item->config[$old] ? $item->config[$old] : null,
             };

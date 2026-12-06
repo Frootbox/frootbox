@@ -64,7 +64,7 @@ final class OldSite
 
         $teasers = 'Frootbox-Ext-Core-Navigation-Plugins-Teaser-Persistence-Repositories-Teasers';
         $teaser = 'Frootbox\Ext\Core\Navigation\Plugins\Teaser\Persistence\Teaser';
-        $connection->insert('assets', ['id' => 1, 'pageId' => 1, 'pluginId' => 0, 'orderId' => 0, 'className' => $teaser, 'uid' => self::BLOCKS . ':2:teasers', 'title' => 'Eins', 'config' => '{"redirect":{"pageId":"2"}}', 'visibility' => 2]);
+        $connection->insert('assets', ['id' => 1, 'pageId' => 1, 'pluginId' => 0, 'orderId' => 0, 'className' => $teaser, 'uid' => self::BLOCKS . ':2:teasers', 'title' => 'Eins', 'config' => '{"redirect":{"pageId":"2"}}', 'visibility' => 2, 'date' => '2025-06-21 17:18:40']);
         $connection->insert('assets', ['id' => 2, 'pageId' => 1, 'pluginId' => 0, 'orderId' => 0, 'className' => $teaser, 'uid' => self::BLOCKS . ':2:teasers', 'title' => 'Zwei', 'visibility' => 2]);
         $connection->insert('assets', ['id' => 3, 'pageId' => 1, 'pluginId' => 1, 'orderId' => 0, 'className' => $teaser, 'title' => 'Slide', 'visibility' => 2]);
         $connection->insert('content_texts', ['uid' => $teasers . ':1:title', 'text' => 'Eins', 'config' => '{"headline":"Eins"}', 'language' => 'de-DE']);
