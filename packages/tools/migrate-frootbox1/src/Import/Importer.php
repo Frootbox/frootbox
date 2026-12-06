@@ -526,6 +526,19 @@ final class Importer
                 continue;
             }
 
+            // One block for each entry of a list, e.g. each album of an image gallery.
+            if (null !== $rule->each) {
+                foreach ($part->content->items[$rule->each] ?? [] as $entry) {
+                    $one = $entry->visible ? $this->block($rule, $entry->content, $part->config, $isElement ? $part : null, $entry) : null;
+
+                    if (null !== $one) {
+                        $blocks[] = $one;
+                    }
+                }
+
+                continue;
+            }
+
             $block = $this->block($rule, $part->content, $part->config, $isElement ? $part : null);
 
             // The block of the plugin itself is its view, with fields and options (decision 0320).
@@ -695,7 +708,7 @@ final class Importer
      *
      * @return array<string, mixed>|null
      */
-    private function block(Rule $rule, Content $content, array $config, ?Element $element): ?array
+    private function block(Rule $rule, Content $content, array $config, ?Element $element, ?Item $entry = null): ?array
     {
         if (\in_array($this->page, $rule->except, true)) {
             return null;
@@ -711,7 +724,7 @@ final class Importer
 
         $this->element = $element;
         // Texts that changed since: those of the block first, then those of the whole mapping.
-        $fields = new Replacements($rule->replace + $this->mapping->replace)->fields($this->fields($rule, $content, $component->fields));
+        $fields = new Replacements($rule->replace + $this->mapping->replace)->fields($this->fields($rule, $content, $component->fields, $entry));
         $this->element = null;
         $widget = array_values($this->widgets($rule, $content))[0] ?? null;
         $options = $this->placeholders($rule->options, $config, $widget->config ?? []);

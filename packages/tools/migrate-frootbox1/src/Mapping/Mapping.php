@@ -390,6 +390,7 @@ final readonly class Mapping
             $areas,
             self::replacements($rule['replace'] ?? [], $where . '.replace'),
             $except,
+            isset($rule['each']) ? self::name($rule['each'], $where . '.each') : null,
         );
     }
 

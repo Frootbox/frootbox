@@ -136,7 +136,9 @@ leaves the block out where none has it. A plugin
 without a heading of its own gets its title, as Frootbox 1 showed it.
 `children` gives the public pages below the page as objects of type
 `Page` with their title, link and fields such as `image` and
-`teaser-text`, e.g. for a sub navigation. `except` lists pages of Frootbox 1 where a rule makes no block, e.g.
+`teaser-text`, e.g. for a sub navigation. `each` names a list of the plugin whose every entry becomes a
+block of its own, with the fields of the entry, e.g. `each: albums`
+for one gallery per album. `except` lists pages of Frootbox 1 where a rule makes no block, e.g.
 the start page that did not show an inherited slider. `then` lists further rules for
 the same block or plugin, each a block right after the first, with the
 same texts and configuration, e.g. a calendar and the prices of a holiday

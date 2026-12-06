@@ -346,6 +346,15 @@ final class ImporterTest extends TestCase
         self::assertSame(['block' => 'acme/site/Topics', 'fields' => ['items' => [['title' => 'Leitung'], ['title' => 'Lager']]]], $start[0], 'The position of each visible contact person.');
     }
 
+    public function testEachEntryOfAListBecomesABlockOfItsOwn(): void
+    {
+        $plan = $this->plan(persons: true, plugins: ['Core/Navigation/Teaser@Index06' => ['block' => 'acme/site/Text', 'each' => 'persons', 'fields' => ['title' => 'title']]]);
+        $start = self::main(array_values(array_filter($plan->steps, static fn(array $step): bool => isset($step['page.update'])))[0]);
+        $texts = array_values(array_filter($start, static fn(mixed $block): bool => 'acme/site/Text' === self::at($block, 'block') && null !== self::at($block, 'fields', 'title')));
+
+        self::assertSame(['Erika Muster', 'Max Muster', 'Willkommen'], array_map(static fn(mixed $block): mixed => self::at($block, 'fields', 'title'), $texts), 'The hidden person is left out, the text of the page follows.');
+    }
+
     public function testTakesTheDateOfAnObject(): void
     {
         $plan = $this->plan(items: ['Teaser' => ['fields' => ['date' => 'title', 'title' => false, 'link' => false, 'background' => false]]]);

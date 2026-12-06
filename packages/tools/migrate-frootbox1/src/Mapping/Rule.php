@@ -27,6 +27,7 @@ final readonly class Rule
      * @param list<string>                $areas   For a grid of Frootbox 1: the area of the block for each of its columns, in order
      * @param array<string, string>       $replace Texts to change only in this block, before those of the whole mapping
      * @param list<int>                   $except  Pages of Frootbox 1 that leave it out, e.g. the start page that did not show an inherited slider
+     * @param string|null                 $each    A list of the plugin whose every entry becomes a block of its own, e.g. "albums"
      */
     public function __construct(
         public string $block,
@@ -42,6 +43,7 @@ final readonly class Rule
         public array $areas = [],
         public array $replace = [],
         public array $except = [],
+        public ?string $each = null,
     ) {}
 
     /**
