@@ -388,6 +388,15 @@ final class ImporterTest extends TestCase
         self::assertNotSame([], array_filter($plan->report, static fn(string $note): bool => str_contains($note, 'zwei.jpg is missing')));
     }
 
+    public function testLeavesOutAnImageOfATypeFrootbox2DoesNotTake(): void
+    {
+        $plan = $this->plan(gallery: true, heic: true);
+        $about = self::main(array_values(array_filter($plan->steps, static fn(array $step): bool => '${p2.id}' === self::at($step, 'page.update', 'id')))[0]);
+
+        self::assertSame(['items' => [['image' => ['media' => '${m5.id}']]]], self::at($about, 0, 'fields'), 'A photo from a phone as HEIC would stop the seed.');
+        self::assertNotSame([], array_filter($plan->report, static fn(string $note): bool => str_contains($note, 'zwei.jpg is of the type image/heic')));
+    }
+
     public function testAnOptionTakesAValueOfTheImageInTheText(): void
     {
         $plan = $this->plan(textOptions: ['image' => ['value' => '{widget.align}', 'map' => ['right' => 'aside', 'justify' => 'below']], 'imageWidth' => '{widget.width}', 'columns' => '{widget.width}']);
@@ -671,7 +680,7 @@ final class ImporterTest extends TestCase
      * @param array<string, Rule|null>            $defaults         Defaults of the migration for shared extensions
      * @param array<string, string>               $replace          Texts that changed since
      */
-    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false, bool $hiddenHeading = false, array $replace = [], bool $moderated = false, bool $startImages = false): Plan
+    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false, bool $hiddenHeading = false, array $replace = [], bool $moderated = false, bool $startImages = false, bool $heic = false): Plan
     {
         $text = self::block('acme/site/Text', [
             'title' => new Field('title', 'headline', 'Title', optional: true),
@@ -766,6 +775,10 @@ final class ImporterTest extends TestCase
 
         if ($startImages) {
             $old->update('files', ['uid' => 'Frootbox-Persistence-Repositories-ContentElements:2:files-1'], ['uid' => 'Frootbox-Persistence-Repositories-ContentElements:2:files-2']);
+        }
+
+        if ($heic) {
+            $old->update('files', ['type' => 'image/heic'], ['id' => 4]);
         }
 
         if ($moderated) {

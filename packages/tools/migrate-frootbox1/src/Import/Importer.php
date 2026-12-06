@@ -10,6 +10,7 @@ namespace Frootbox\MigrateFrootbox1\Import;
 
 use Frootbox\Core\Component\Components;
 use Frootbox\Core\Field\Field;
+use Frootbox\Core\Media\Images;
 use Frootbox\Core\Page\PageEditor;
 use Frootbox\Core\Page\Reach;
 use Frootbox\MigrateFrootbox1\Mapping\Mapping;
@@ -1283,7 +1284,8 @@ final class Importer
 
     /**
      * An image field with the file as a medium, uploaded once; none for a
-     * file that is missing in Frootbox 1 too, so that the seed still runs.
+     * file that is missing in Frootbox 1 too or of a type Frootbox 2 does
+     * not take (HEIC from a phone), so that the seed still runs.
      *
      * @return array<string, string>|null
      */
@@ -1296,6 +1298,12 @@ final class Importer
 
             if (!is_file($source)) {
                 $this->note(\sprintf('%s: the file %s is missing in %s and left out.', $this->where, $file->name, $source));
+
+                return null;
+            }
+
+            if (!isset(Images::TYPES[$file->mime]) && 'image/svg+xml' !== $file->mime) {
+                $this->note(\sprintf('%s: the image %s is of the type %s, which Frootbox 2 does not take and most browsers do not show; it is left out, convert it to JPEG and add it by hand.', $this->where, $file->name, $file->mime));
 
                 return null;
             }
