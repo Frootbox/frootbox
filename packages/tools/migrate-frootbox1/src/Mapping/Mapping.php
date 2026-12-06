@@ -360,6 +360,16 @@ final readonly class Mapping
             }
         }
 
+        $except = [];
+
+        foreach (Row::map($rule['except'] ?? []) as $number => $page) {
+            if (!\is_int($page) || $page < 1) {
+                throw new MappingException(\sprintf('%s.except.%s must be the ID of a page in Frootbox 1, e.g. "except: [1]".', $where, $number));
+            }
+
+            $except[] = $page;
+        }
+
         $areas = [];
 
         foreach (Row::map($rule['areas'] ?? []) as $number => $name) {
@@ -379,6 +389,7 @@ final readonly class Mapping
             $then,
             $areas,
             self::replacements($rule['replace'] ?? [], $where . '.replace'),
+            $except,
         );
     }
 

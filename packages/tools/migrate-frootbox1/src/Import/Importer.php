@@ -697,6 +697,10 @@ final class Importer
      */
     private function block(Rule $rule, Content $content, array $config, ?Element $element): ?array
     {
+        if (\in_array($this->page, $rule->except, true)) {
+            return null;
+        }
+
         $component = $this->components->block($rule->block);
 
         if (null === $component) {

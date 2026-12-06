@@ -513,6 +513,17 @@ final class ImporterTest extends TestCase
         self::assertSame(['block' => 'acme/site/Gallery', 'fields' => ['items' => [['image' => ['media' => '${m21.id}']], ['image' => ['media' => '${m20.id}']]]]], $about[0], 'As in Frootbox 1, the images of the start page.');
     }
 
+    public function testARuleLeavesOutThePagesItExcepts(): void
+    {
+        $plan = $this->plan(tree: true, plugins: [
+            'Core/Images/Slider@Index01' => ['block' => 'acme/site/Gallery', 'except' => [2], 'fields' => ['files-{page}' => 'items.#.image']],
+            'Core/Navigation/SubNavigation@Index01' => false,
+        ]);
+        $about = self::main(array_values(array_filter($plan->steps, static fn(array $step): bool => '${p2.id}' === self::at($step, 'page.update', 'id')))[0]);
+
+        self::assertNotContains('acme/site/Gallery', array_column($about, 'block'));
+    }
+
     public function testAGalleryInTheTextGivesAllItsImages(): void
     {
         $plan = $this->plan(tree: true, widgets: ['Core/Images/Gallery' => 'gallery.#.image'], plugins: ['Core/Images/Slider@Index01' => false, 'Core/Navigation/SubNavigation@Index01' => false]);

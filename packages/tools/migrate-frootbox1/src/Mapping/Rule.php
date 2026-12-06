@@ -26,6 +26,7 @@ final readonly class Rule
      * @param list<Rule>                  $then    Further blocks from the same block or plugin, right after it, e.g. the prices beside the calendar of a holiday apartment
      * @param list<string>                $areas   For a grid of Frootbox 1: the area of the block for each of its columns, in order
      * @param array<string, string>       $replace Texts to change only in this block, before those of the whole mapping
+     * @param list<int>                   $except  Pages of Frootbox 1 that leave it out, e.g. the start page that did not show an inherited slider
      */
     public function __construct(
         public string $block,
@@ -40,6 +41,7 @@ final readonly class Rule
         public array $then = [],
         public array $areas = [],
         public array $replace = [],
+        public array $except = [],
     ) {}
 
     /**
