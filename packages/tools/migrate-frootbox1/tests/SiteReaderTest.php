@@ -27,7 +27,7 @@ final class SiteReaderTest extends TestCase
 
         self::assertSame(['Erika Muster', 'Max Muster', 'Versteckt'], array_map(static fn(Item $item): string => $item->title, $persons), 'Highest orderId first, as Frootbox 1 shows them.');
         self::assertSame('Contact', $persons[0]->type());
-        self::assertSame(['firstName' => 'Erika', 'lastName' => 'Muster', 'phone' => '0123 45', 'email' => 'erika@example.test', 'position' => 'Leitung'], $persons[0]->config);
+        self::assertSame(['firstName' => 'Erika', 'lastName' => 'Muster', 'phone' => '0123 45', 'email' => 'erika@example.test', 'position' => 'Leitung', 'street' => 'Hafenstraße', 'streetNumber' => '1', 'zipcode' => '12345', 'city' => 'Musterstadt', 'address' => "Hafenstraße 1\n12345 Musterstadt"], $persons[0]->config);
         self::assertFalse($persons[2]->visible);
         self::assertSame('neu.jpg', $persons[0]->content->file('image')?->name, 'Of two images Frootbox 1 shows the one with the higher orderId.');
         self::assertArrayNotHasKey('image', $site->items[1]->content->files, 'Files of a contact do not land on the object with the same id.');
@@ -109,5 +109,6 @@ final class SiteReaderTest extends TestCase
 
         self::assertSame(['Max Muster', 'Erika Muster'], array_map(static fn(Item $item): string => $item->title, $group), 'The highest orderId of the link first.');
         self::assertSame(['Vorstand', 'Leitung'], array_map(static fn(Item $item): mixed => $item->config['position'] ?? null, $group), 'The position in the category wins.');
+        self::assertSame("Hafenstraße 1\n12345 Musterstadt", $group[1]->config['address'] ?? null);
     }
 }

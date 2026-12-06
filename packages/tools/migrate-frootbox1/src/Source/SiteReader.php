@@ -113,7 +113,7 @@ final readonly class SiteReader
                 0,
                 Row::int($row, 'orderId'),
                 self::shown($row),
-                array_filter(array_intersect_key($row, array_flip(self::PERSON)), static fn(mixed $value): bool => \is_string($value) && '' !== $value) + Row::json($row, 'config'),
+                array_filter(array_intersect_key($row, array_flip(self::PERSON)) + ['address' => self::address($row)], static fn(mixed $value): bool => \is_string($value) && '' !== $value) + Row::json($row, 'config'),
                 $content('Contacts:' . Row::int($row, 'id')),
             );
             $content('ContentElements:' . $pluginId)->items['persons'][] = $person;
@@ -312,6 +312,21 @@ final readonly class SiteReader
         }
 
         return $path;
+    }
+
+    /**
+     * The address of a contact person in two lines, e.g. "Hauptstraße 1\n12345 Musterstadt".
+     *
+     * @param array<string, mixed> $row
+     */
+    private static function address(array $row): string
+    {
+        $lines = [
+            trim(Row::string($row, 'street') . ' ' . Row::string($row, 'streetNumber')),
+            trim(Row::string($row, 'zipcode') . ' ' . Row::string($row, 'city')),
+        ];
+
+        return implode("\n", array_filter($lines, static fn(string $line): bool => '' !== $line));
     }
 
     /**
