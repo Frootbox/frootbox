@@ -116,7 +116,9 @@ translates such a value; an option without a value is left out. Objects
 give their title, their linked page, their `date` (e.g. `2025-06-21`) and plain values such as the
 `position` of a contact person; the contact persons of a plugin are the
 list `persons`, with `address` as street and town in two lines, those of one of its categories the list `category-<ID>`
-with the position they have there. A plugin with `plugin:` makes its page show that plugin
+with the position they have there. The categories of an image gallery with images are
+its list `albums`, each with the title of the categories above it and
+its own (e.g. `2025 – Rehkitze`) and its images in `images`. A plugin with `plugin:` makes its page show that plugin
 of Frootbox 2 in its default space, after the content; with `block:` as
 well, its texts also become that block. When `block:` names the block
 of the plugin itself (one with `plugin: true`, e.g.

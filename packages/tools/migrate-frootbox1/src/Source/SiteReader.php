@@ -21,7 +21,7 @@ use Doctrine\DBAL\Connection;
  */
 final readonly class SiteReader
 {
-    private const array OWNERS = ['Pages', 'Blocks', 'ContentElements', 'Widgets', 'Contacts'];
+    private const array OWNERS = ['Pages', 'Blocks', 'ContentElements', 'Widgets', 'Contacts', 'Categories'];
 
     /** Columns of a contact person that the mapping can name like texts. */
     private const array PERSON = ['gender', 'title', 'firstName', 'lastName', 'position', 'company', 'phone', 'phone2', 'fax', 'email', 'street', 'streetNumber', 'zipcode', 'city', 'facebook', 'instagram', 'xing', 'linkedin', 'twitter', 'youtube', 'twitch'];
@@ -138,6 +138,34 @@ final readonly class SiteReader
                 $person->visible,
                 '' === $position ? $person->config : ['position' => $position] + $person->config,
                 $person->content,
+            );
+        }
+
+        // The albums of an image gallery: each category with images, in the
+        // order of the tree, named by the categories above it, e.g. "2025 – Rehkitze".
+        $trail = [];
+
+        foreach ($this->categories() as $row) {
+            $uid = Uid::parse(Row::string($row, 'uid'));
+            $id = Row::int($row, 'id');
+            [$root, $left, $right] = [Row::int($row, 'rootId'), Row::int($row, 'lft'), Row::int($row, 'rgt')];
+            $trail = array_filter($trail, static fn(array $above): bool => $above[0] === $root && $above[1] < $left && $above[2] > $right);
+            $titles = array_column($trail, 3);
+            $trail[] = [$root, $left, $right, Row::string($row, 'title')];
+
+            if (null === $uid || 'categories' !== $uid->field || 0 === Row::int($row, 'parentId') || [] === ($content('Categories:' . $id)->files['images'] ?? [])) {
+                continue;
+            }
+
+            $content('ContentElements:' . $uid->id)->items['albums'][] = new Item(
+                $id,
+                Row::string($row, 'className'),
+                implode(' – ', [...\array_slice($titles, 1), Row::string($row, 'title')]),
+                Row::int($row, 'parentId'),
+                Row::int($row, 'lft'),
+                self::shown($row),
+                [],
+                $content('Categories:' . $id),
             );
         }
 
@@ -327,6 +355,23 @@ final readonly class SiteReader
         ];
 
         return implode("\n", array_filter($lines, static fn(string $line): bool => '' !== $line));
+    }
+
+    /**
+     * The categories of image galleries, as a tree by lft.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function categories(): array
+    {
+        if (!$this->connection->createSchemaManager()->tablesExist(['categories'])) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $this->rows('SELECT * FROM categories ORDER BY rootId, lft'),
+            static fn(array $row): bool => str_ends_with(Row::string($row, 'className'), '\\Images\\Persistence\\Category'),
+        ));
     }
 
     /**

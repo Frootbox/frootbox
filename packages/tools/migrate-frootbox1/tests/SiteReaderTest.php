@@ -111,4 +111,23 @@ final class SiteReaderTest extends TestCase
         self::assertSame(['Vorstand', 'Leitung'], array_map(static fn(Item $item): mixed => $item->config['position'] ?? null, $group), 'The position in the category wins.');
         self::assertSame("Hafenstraße 1\n12345 Musterstadt", $group[1]->config['address'] ?? null);
     }
+
+    public function testTheCategoriesOfAnImageGalleryWithImagesAreItsAlbums(): void
+    {
+        $connection = OldSite::create();
+        $connection->executeStatement('CREATE TABLE categories (id INTEGER PRIMARY KEY, rootId INT, parentId INT, lft INT, rgt INT, className TEXT, title TEXT, uid TEXT, visibility INT)');
+        $category = 'Frootbox\\Ext\\Core\\Images\\Persistence\\Category';
+        $uid = 'Frootbox-Persistence-Repositories-ContentElements:1:categories';
+        $connection->insert('categories', ['id' => 9, 'rootId' => 9, 'parentId' => 0, 'lft' => 1, 'rgt' => 8, 'className' => $category, 'title' => 'Index', 'uid' => $uid, 'visibility' => 2]);
+        $connection->insert('categories', ['id' => 10, 'rootId' => 9, 'parentId' => 9, 'lft' => 2, 'rgt' => 5, 'className' => $category, 'title' => '2025', 'uid' => $uid, 'visibility' => 2]);
+        $connection->insert('categories', ['id' => 11, 'rootId' => 9, 'parentId' => 10, 'lft' => 3, 'rgt' => 4, 'className' => $category, 'title' => 'Rehkitze', 'uid' => $uid, 'visibility' => 2]);
+        $connection->insert('categories', ['id' => 12, 'rootId' => 9, 'parentId' => 9, 'lft' => 6, 'rgt' => 7, 'className' => $category, 'title' => 'Leer', 'uid' => $uid, 'visibility' => 2]);
+        $connection->insert('files', ['id' => 30, 'name' => 'kitz.jpg', 'type' => 'image/jpeg', 'size' => 10, 'path' => 'uploads/kitz.jpg', 'uid' => 'Frootbox-Ext-Core-Images-Persistence-Repositories-Categories:11:images']);
+
+        $teaser = array_values(array_filter(new SiteReader($connection)->read()->page(1)->elements ?? [], static fn(Element $element): bool => 1 === $element->id))[0];
+        $albums = $teaser->content->items['albums'] ?? [];
+
+        self::assertSame(['2025 – Rehkitze'], array_map(static fn(Item $item): string => $item->title, $albums), 'Only categories with images, named by those above.');
+        self::assertSame('kitz.jpg', $albums[0]->content->file('images')?->name);
+    }
 }
