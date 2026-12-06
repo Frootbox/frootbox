@@ -1,3 +1,5 @@
 /vendor/
 /.env
 /public/assets/
+# Sizes of images written on the first request, and copies of published files.
+/public/media/
