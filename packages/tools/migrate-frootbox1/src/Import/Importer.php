@@ -76,6 +76,9 @@ final class Importer
     /** @var array<int, true> Pages created in Frootbox 2 */
     private array $created = [];
 
+    /** @var array<int, true> Pages only editors saw in Frootbox 1, they stay drafts */
+    private array $drafts = [];
+
     /** The page that becomes the start page when the one of Frootbox 1 only redirects to it. */
     private ?int $start = null;
 
@@ -166,6 +169,12 @@ final class Importer
                 'as' => 'p' . $page->id,
             ];
             $this->created[$page->id] = true;
+
+            // Frootbox 1 showed a moderated page only to editors who are signed in.
+            if ('Moderated' === $page->visibility) {
+                $this->drafts[$page->id] = true;
+                $this->note(\sprintf('Page %d "%s" was only for editors in Frootbox 1 and stays a draft.', $page->id, $page->title));
+            }
         }
 
         foreach ($pages as $page) {
@@ -1565,7 +1574,7 @@ final class Importer
             $steps[] = ['frootbox/forms/form.publish' => ['id' => '${' . $name . '.id}']];
         }
 
-        $steps[] = ['page.publish' => ['ids' => array_map($this->ref(...), array_keys($this->created))]];
+        $steps[] = ['page.publish' => ['ids' => array_map($this->ref(...), array_keys(array_diff_key($this->created, $this->drafts)))]];
         $names = array_values(array_unique([...array_filter($this->mapping->navigations, is_string(...)), ...array_keys($this->mapping->menus)]));
 
         if ([] !== $names) {

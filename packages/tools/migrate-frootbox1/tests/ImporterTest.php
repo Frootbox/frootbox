@@ -154,6 +154,19 @@ final class ImporterTest extends TestCase
         self::assertArrayNotHasKey('page.publish', $byName, 'Without --publish everything stays a draft.');
     }
 
+    public function testKeepsAPageOnlyEditorsSawAsADraft(): void
+    {
+        $plan = $this->plan(true, moderated: true);
+        $publish = null;
+
+        foreach ($plan->steps as $step) {
+            $publish = $step['page.publish'] ?? $publish;
+        }
+
+        self::assertSame(['ids' => ['${p1.id}']], $publish, 'Frootbox 1 showed a moderated page only to signed-in editors.');
+        self::assertContains('Page 2 "Über uns" was only for editors in Frootbox 1 and stays a draft.', $plan->report);
+    }
+
     public function testTakesOverTheSettingsForSearchEngines(): void
     {
         $body = ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Wir']]]]];
@@ -602,7 +615,7 @@ final class ImporterTest extends TestCase
      * @param array<string, Rule|null>            $defaults         Defaults of the migration for shared extensions
      * @param array<string, string>               $replace          Texts that changed since
      */
-    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false, bool $hiddenHeading = false, array $replace = []): Plan
+    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false, bool $hiddenHeading = false, array $replace = [], bool $moderated = false): Plan
     {
         $text = self::block('acme/site/Text', [
             'title' => new Field('title', 'headline', 'Title', optional: true),
@@ -693,6 +706,10 @@ final class ImporterTest extends TestCase
 
         if ($sharedText) {
             OldSite::sharedText($old);
+        }
+
+        if ($moderated) {
+            $old->update('pages', ['visibility' => 'Moderated'], ['id' => 2]);
         }
 
         if (null !== $security) {

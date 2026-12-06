@@ -164,7 +164,9 @@ a script that backs up, installs and seeds. Without `--publish` all of it
 stays a draft.
 
 Hidden blocks, plugins and entries of navigations stay behind, as do
-redirect pages: their address becomes a redirect to the target.
+redirect pages: their address becomes a redirect to the target. A page
+that Frootbox 1 showed only to editors (moderated) comes over but stays
+a draft, also with `--publish`.
 
 Each page takes over its description for search engines (the one of its
 address wins, as in Frootbox 1, cut to 300 characters) and whether search
