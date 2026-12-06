@@ -427,8 +427,8 @@ final class Importer
     }
 
     /**
-     * The blocks of a page by area: plugins above the content, the blocks,
-     * the plugins of the content, then the blocks below. The block from the
+     * The blocks of a page by area: plugins above the content, the blocks
+     * at the top, the blocks, the plugins of the content, then the blocks below. The block from the
      * page itself comes first, or into its own area when the mapping says so.
      *
      * @return array<string, list<array<string, mixed>>>
@@ -442,8 +442,10 @@ final class Importer
 
         $first = array_filter($loose, static fn(Element $element): bool => 'MainContent' !== $element->socket);
         $main = array_filter($loose, static fn(Element $element): bool => 'MainContent' === $element->socket);
+        // Areas such as "block-content-top" stand above all content in the layouts of Frootbox 1.
+        $top = array_filter($page->blocks, static fn($block): bool => str_ends_with($block->area, '-top'));
         $above = $page->blocksIn('block-content');
-        $below = array_filter($page->blocks, static fn($block): bool => 'block-content' !== $block->area);
+        $below = array_filter($page->blocks, static fn($block): bool => 'block-content' !== $block->area && !str_ends_with($block->area, '-top'));
         $blocks = [];
         $this->page = $page->id;
         $this->where = \sprintf('Page %d "%s"', $page->id, $page->title);
@@ -465,7 +467,7 @@ final class Importer
             }
         }
 
-        return $areas + [$area => [...$blocks, ...$this->parts($page, [...$first, ...$above, ...$main, ...$below], $cells)]];
+        return $areas + [$area => [...$blocks, ...$this->parts($page, [...$first, ...$top, ...$above, ...$main, ...$below], $cells)]];
     }
 
     /**

@@ -72,6 +72,13 @@ final class ImporterTest extends TestCase
         self::assertSame(['layout' => 'acme/site/Page', 'parentId' => '${p1.id}', 'translations' => ['de' => ['title' => 'Über uns', 'slug' => 'ueber-uns']]], $plan->steps[3]['page.create']);
     }
 
+    public function testABlockAtTheTopOfThePageComesFirst(): void
+    {
+        $main = self::main($this->plan(topBlock: true)->steps[4]);
+
+        self::assertSame(['acme/site/Text', 'acme/site/Topics'], array_column($main, 'block'), 'The area block-content-top stands above the content.');
+    }
+
     public function testFillsTheBlocksByTheMapping(): void
     {
         $main = [
@@ -680,7 +687,7 @@ final class ImporterTest extends TestCase
      * @param array<string, Rule|null>            $defaults         Defaults of the migration for shared extensions
      * @param array<string, string>               $replace          Texts that changed since
      */
-    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false, bool $hiddenHeading = false, array $replace = [], bool $moderated = false, bool $startImages = false, bool $tiff = false): Plan
+    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false, bool $hiddenHeading = false, array $replace = [], bool $moderated = false, bool $startImages = false, bool $tiff = false, bool $topBlock = false): Plan
     {
         $text = self::block('acme/site/Text', [
             'title' => new Field('title', 'headline', 'Title', optional: true),
@@ -775,6 +782,10 @@ final class ImporterTest extends TestCase
 
         if ($startImages) {
             $old->update('files', ['uid' => 'Frootbox-Persistence-Repositories-ContentElements:2:files-1'], ['uid' => 'Frootbox-Persistence-Repositories-ContentElements:2:files-2']);
+        }
+
+        if ($topBlock) {
+            $old->update('blocks', ['uid' => 'Frootbox-Persistence-Repositories-Pages:1:block-content-top', 'orderId' => null], ['id' => 1]);
         }
 
         if ($tiff) {
