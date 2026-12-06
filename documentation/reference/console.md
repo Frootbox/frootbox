@@ -333,12 +333,12 @@ php bin/frootbox search:rebuild [options] [--] [<source>]
 Runs the actions of a YAML file, e.g. to create demo content
 
 ```
-php bin/frootbox seed <file>
+php bin/frootbox seed <file>...
 ```
 
 | Argument or option | Description |
 |---|---|
-| `file` | Path of the file, or vendor/package:path in an extension |
+| `file` | Path of the file, or vendor/package:path in an extension; several run as one, so a later one may use what an earlier one remembered with "as" |
 
 ## `sessions:end`
 
