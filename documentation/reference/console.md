@@ -254,8 +254,12 @@ php bin/frootbox make:extension [options] [--] <name>
 Removes old uploads and originals no longer used
 
 ```
-php bin/frootbox media:prune
+php bin/frootbox media:prune [options]
 ```
+
+| Argument or option | Description |
+|---|---|
+| `--unknown` | Also remove at once the originals of media the website never had, e.g. from an earlier install |
 
 ## `media:usages`
 

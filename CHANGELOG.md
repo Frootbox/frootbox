@@ -20,6 +20,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: `media:prune --unknown` removes at once the originals of media the
+  website never had, e.g. from an earlier install in the same folder.
+- Workbench: a build with the content leaves out the media the database of
+  the website does not know.
 - Core: the media library takes photos as HEIC, e.g. from an iPhone. With
   Imagick and libheif they become a JPEG on upload; without, the file
   stays as it is and every size shows an error image until the server can
