@@ -214,8 +214,9 @@ final readonly class SiteReader
             );
         }
 
-        // Frootbox 1 shows the plugins of a socket by orderId, highest first (index.php).
-        foreach ($this->rows('SELECT * FROM content_elements ORDER BY orderId DESC, id') as $row) {
+        // Frootbox 1 shows the plugins of a socket by orderId, highest first (index.php);
+        // MySQL gives plugins with the same orderId the newest first.
+        foreach ($this->rows('SELECT * FROM content_elements ORDER BY orderId DESC, id DESC') as $row) {
             $page = $pages[Row::int($row, 'pageId')] ?? null;
 
             if (null === $page) {
@@ -457,7 +458,7 @@ final readonly class SiteReader
 
             if ([] !== $added) {
                 $elements = [...$page->elements, ...$added];
-                usort($elements, static fn(Element $a, Element $b): int => [$b->orderId, $a->id] <=> [$a->orderId, $b->id]);
+                usort($elements, static fn(Element $a, Element $b): int => [$b->orderId, $b->id] <=> [$a->orderId, $a->id]);
                 $page->elements = $elements;
             }
         }

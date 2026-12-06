@@ -72,6 +72,19 @@ final class SiteReaderTest extends TestCase
         self::assertFalse($items[11]->visible, 'Frootbox 1 shows visibility 1 only to editors who are signed in.');
     }
 
+    public function testPluginsWithTheSameOrderComeNewestFirstAsMysqlGivesThem(): void
+    {
+        $connection = OldSite::create();
+
+        foreach ([60 => 2, 61 => 1, 62 => 1] as $id => $order) {
+            $connection->insert('content_elements', ['id' => $id, 'pageId' => 1, 'socket' => 'MainContent', 'orderId' => $order, 'className' => 'Frootbox\\Ext\\Core\\Editing\\Plugins\\Text\\Plugin', 'title' => 'Text', 'visibility' => 2]);
+        }
+
+        $ids = array_map(static fn(Element $element): int => $element->id, new SiteReader($connection)->read()->page(1)->elements ?? []);
+
+        self::assertSame([60, 62, 61], array_values(array_intersect($ids, [60, 61, 62])));
+    }
+
     public function testObjectsComeInTheOrderOfThePluginAndTheVideoGalleryShowsAll(): void
     {
         $connection = OldSite::create();
