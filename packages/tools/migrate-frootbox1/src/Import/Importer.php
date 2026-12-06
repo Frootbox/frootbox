@@ -1285,7 +1285,7 @@ final class Importer
     /**
      * An image field with the file as a medium, uploaded once; none for a
      * file that is missing in Frootbox 1 too or of a type Frootbox 2 does
-     * not take (HEIC from a phone), so that the seed still runs.
+     * not take (TIFF), so that the seed still runs.
      *
      * @return array<string, string>|null
      */
@@ -1303,7 +1303,7 @@ final class Importer
             }
 
             if (!isset(Images::TYPES[$file->mime]) && 'image/svg+xml' !== $file->mime) {
-                $this->note(\sprintf('%s: the image %s is of the type %s, which Frootbox 2 does not take and most browsers do not show; it is left out, convert it to JPEG and add it by hand.', $this->where, $file->name, $file->mime));
+                $this->note(\sprintf('%s: the image %s is of the type %s, which Frootbox 2 does not take; it is left out, convert it to JPEG and add it by hand.', $this->where, $file->name, $file->mime));
 
                 return null;
             }

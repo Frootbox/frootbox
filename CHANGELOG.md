@@ -20,6 +20,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: the media library takes photos as HEIC, e.g. from an iPhone. With
+  Imagick and libheif they become a JPEG on upload; without, the file
+  stays as it is and every size shows an error image until the server can
+  read it.
 - Backend: the page Connection takes a code from the hub ("Connect
   with a code"), e.g. to continue an entry at a new address on webspace
   without a console.
@@ -680,6 +684,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Fixed
 
+- Core: a large photo (24 million pixels) no longer runs out of memory
+  on upload; the limit is raised for the image when PHP allows it.
+- Migrate Frootbox 1: a file missing in Frootbox 1 or of a type Frootbox 2
+  does not take is left out with a note instead of stopping the seed.
 - Collections, News, Events, Jobs, People: publishing an entry makes the
   media of its further fields public too, e.g. a gallery or downloads;
   before, only its image became public and visitors got a 404 for the

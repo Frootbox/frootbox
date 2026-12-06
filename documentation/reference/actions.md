@@ -675,7 +675,7 @@ Action · right `mail.test` · cannot be undone
 
 ### `media.create`
 
-Adds an image (JPEG, PNG, WebP, GIF, SVG), a video or a document from an upload to the media library; it becomes public with the first published page that uses it. Is the same file already there, it gives that medium with "existing": true and keeps its folder, texts and tags
+Adds an image (JPEG, PNG, WebP, GIF, HEIC, SVG), a video or a document from an upload to the media library; it becomes public with the first published page that uses it. Is the same file already there, it gives that medium with "existing": true and keeps its folder, texts and tags
 
 Action · right `media.create`
 
