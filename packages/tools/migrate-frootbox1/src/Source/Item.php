@@ -26,6 +26,8 @@ final readonly class Item
         public bool $visible,
         public array $config,
         public Content $content,
+        /** When it was created or, e.g. for an article, when it starts, for the order of some plugins */
+        public string $date = '',
     ) {}
 
     /**

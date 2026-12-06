@@ -122,10 +122,14 @@ of the plugin itself (one with `plugin: true`, e.g.
 `frootbox/shop/Catalog`), it becomes the view of the plugin with its
 fields and options instead of a block in the area. The layout of the page needs a
 place for a plugin. Of several files in one field the import takes the one
-Frootbox 1 shows. A plugin marked "Inherited" in Frootbox 1 shows on its
+Frootbox 1 shows. The objects of a plugin come in the order Frootbox 1 showed
+them: links by the sorting of their plugin, articles and videos newest
+first. A plugin marked "Inherited" in Frootbox 1 shows on its
 page and every page below; `{page}` in the name of a field is the page
 it shows on, e.g. `files-{page}` for a slider with images by page, and
-`needs` leaves the block out where such a field stays empty. A plugin
+a page without such a field of its own takes
+the one of the nearest page above it, as Frootbox 1 did, and `needs`
+leaves the block out where none has it. A plugin
 without a heading of its own gets its title, as Frootbox 1 showed it.
 `children` gives the public pages below the page as objects of type
 `Page` with their title, link and fields such as `image` and

@@ -22,7 +22,7 @@ final class OldSite
         'blocks' => 'id INTEGER PRIMARY KEY, pageId INT, uid TEXT, blockId TEXT, vendorId TEXT, extensionId TEXT, className TEXT, orderId INT, config TEXT, title TEXT, visibility INT',
         'content_texts' => 'id INTEGER PRIMARY KEY, uid TEXT, text TEXT, config TEXT, language TEXT',
         'files' => 'id INTEGER PRIMARY KEY, folderId INT, orderId INT, title TEXT, name TEXT, type TEXT, size INT, path TEXT, uid TEXT, copyright TEXT, config TEXT',
-        'assets' => 'id INTEGER PRIMARY KEY, pageId INT, pluginId INT, parentId INT, orderId INT, className TEXT, uid TEXT, title TEXT, config TEXT, visibility INT',
+        'assets' => 'id INTEGER PRIMARY KEY, pageId INT, pluginId INT, parentId INT, orderId INT, className TEXT, uid TEXT, title TEXT, config TEXT, visibility INT, date TEXT, dateStart TEXT',
         'content_elements' => 'id INTEGER PRIMARY KEY, pageId INT, socket TEXT, orderId INT, className TEXT, title TEXT, config TEXT, visibility INT, inheritance TEXT',
         'content_widgets' => 'id INTEGER PRIMARY KEY, className TEXT, config TEXT, textUid TEXT',
         'aliases' => 'id INTEGER PRIMARY KEY, alias TEXT, pageId INT, itemId INT, itemModel TEXT, language TEXT, status INT, config TEXT',

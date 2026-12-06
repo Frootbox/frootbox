@@ -91,6 +91,7 @@ final readonly class SiteReader
                 self::shown($row),
                 Row::json($row, 'config'),
                 $content('asset:' . $id),
+                '' !== Row::string($row, 'dateStart') ? Row::string($row, 'dateStart') : Row::string($row, 'date'),
             );
             $items[$id] = $item;
             $uid = Uid::parse(Row::string($row, 'uid'));
@@ -182,6 +183,7 @@ final readonly class SiteReader
             );
         }
 
+        $this->sort($pages);
         $this->inherit($pages);
 
         $widgets = [];
@@ -354,6 +356,48 @@ final readonly class SiteReader
                 $elements = [...$page->elements, ...$added];
                 usort($elements, static fn(Element $a, Element $b): int => [$b->orderId, $a->id] <=> [$a->orderId, $b->id]);
                 $page->elements = $elements;
+            }
+        }
+    }
+
+    /**
+     * The objects of a plugin in the order its view shows them, where it
+     * is not that of orderId: links by their setting, articles and videos
+     * newest first. The video gallery shows every video, whatever its
+     * visibility.
+     *
+     * @param array<int, Page> $pages
+     */
+    private function sort(array $pages): void
+    {
+        foreach ($pages as $page) {
+            foreach ($page->elements as $element) {
+                $items = $element->content->items['items'] ?? [];
+
+                if ([] === $items) {
+                    continue;
+                }
+
+                $by = match ($element->plugin()) {
+                    'Core/HelpAndSupport/Links' => match (Row::pathString($element->config, 'sorting')) {
+                        'NewestFirst' => static fn(Item $a, Item $b): int => [$b->date, $b->id] <=> [$a->date, $a->id],
+                        'OldestFirst' => static fn(Item $a, Item $b): int => [$a->date, $a->id] <=> [$b->date, $b->id],
+                        'Manual' => null,
+                        default => static fn(Item $a, Item $b): int => [$a->title, $a->id] <=> [$b->title, $b->id],
+                    },
+                    'Core/News/News', 'Core/Video/Gallery' => static fn(Item $a, Item $b): int => [$b->date, $b->id] <=> [$a->date, $a->id],
+                    default => null,
+                };
+
+                if ('Core/Video/Gallery' === $element->plugin()) {
+                    $items = array_map(static fn(Item $item): Item => new Item($item->id, $item->className, $item->title, $item->parentId, $item->orderId, true, $item->config, $item->content, $item->date), $items);
+                }
+
+                if (null !== $by) {
+                    usort($items, $by);
+                }
+
+                $element->content->items['items'] = $items;
             }
         }
     }

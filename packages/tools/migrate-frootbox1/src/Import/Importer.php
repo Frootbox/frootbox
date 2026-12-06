@@ -398,6 +398,28 @@ final class Importer
     /**
      * The parent of a page in Frootbox 2: the new start page instead of an old one that only redirects.
      */
+    /**
+     * "files-{page}" of the page whose content this is, or as in Frootbox 1
+     * of the nearest page above it that has the field, e.g. the image of
+     * an inherited slider that a page below shows too.
+     */
+    private function pageField(string $old, Content $content): string
+    {
+        $page = $this->site->page($this->page);
+
+        while (null !== $page) {
+            $field = str_replace('{page}', (string) $page->id, $old);
+
+            if (\in_array($field, $content->fields(), true)) {
+                return $field;
+            }
+
+            $page = 0 === $page->parentId ? null : $this->site->page($page->parentId);
+        }
+
+        return str_replace('{page}', (string) $this->page, $old);
+    }
+
     private function parent(Page $page): int
     {
         return $page->parentId === $this->root && null !== $this->start ? $this->start : $page->parentId;
@@ -745,7 +767,7 @@ final class Importer
                     }
                 }
 
-                $old = str_replace('{page}', (string) $this->page, $old);
+                $old = $this->pageField($old, $content);
             }
 
             foreach ($this->sources($old, $content, $item, null !== $target && str_contains($target->path, '.#.')) as [$number, $field, $value]) {

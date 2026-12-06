@@ -70,4 +70,27 @@ final class SiteReaderTest extends TestCase
         self::assertTrue($items[10]->visible);
         self::assertFalse($items[11]->visible, 'Frootbox 1 shows visibility 1 only to editors who are signed in.');
     }
+
+    public function testObjectsComeInTheOrderOfThePluginAndTheVideoGalleryShowsAll(): void
+    {
+        $connection = OldSite::create();
+        $connection->insert('content_elements', ['id' => 50, 'pageId' => 1, 'socket' => 'MainContent', 'orderId' => 2, 'className' => 'Frootbox\\Ext\\Core\\HelpAndSupport\\Plugins\\Links\\Plugin', 'title' => 'Links', 'config' => '{"sorting":"NewestFirst"}', 'visibility' => 2]);
+        $connection->insert('content_elements', ['id' => 51, 'pageId' => 1, 'socket' => 'MainContent', 'orderId' => 1, 'className' => 'Frootbox\\Ext\\Core\\Video\\Plugins\\Gallery\\Plugin', 'title' => 'Videos', 'visibility' => 2]);
+        $link = 'Frootbox\\Ext\\Core\\HelpAndSupport\\Plugins\\Links\\Persistence\\Link';
+        $video = 'Frootbox\\Ext\\Core\\Video\\Persistence\\Video';
+        $connection->insert('assets', ['id' => 20, 'pageId' => 1, 'pluginId' => 50, 'orderId' => 0, 'className' => $link, 'title' => 'Alt', 'visibility' => 2, 'date' => '2021-10-06 15:06:30']);
+        $connection->insert('assets', ['id' => 21, 'pageId' => 1, 'pluginId' => 50, 'orderId' => 0, 'className' => $link, 'title' => 'Neu', 'visibility' => 2, 'date' => '2024-10-21 16:06:00']);
+        $connection->insert('assets', ['id' => 22, 'pageId' => 1, 'pluginId' => 51, 'orderId' => 0, 'className' => $video, 'title' => '2019', 'visibility' => 1, 'date' => '2019-07-13 00:00:00']);
+        $connection->insert('assets', ['id' => 23, 'pageId' => 1, 'pluginId' => 51, 'orderId' => 0, 'className' => $video, 'title' => '2025', 'visibility' => 1, 'date' => '2025-06-21 17:18:40']);
+
+        $elements = [];
+
+        foreach (new SiteReader($connection)->read()->page(1)->elements ?? [] as $element) {
+            $elements[$element->id] = $element->content->items['items'] ?? [];
+        }
+
+        self::assertSame(['Neu', 'Alt'], array_map(static fn(Item $item): string => $item->title, $elements[50]), 'NewestFirst sorts by date.');
+        self::assertSame(['2025', '2019'], array_map(static fn(Item $item): string => $item->title, $elements[51]), 'The gallery shows the newest video first.');
+        self::assertSame([true, true], array_map(static fn(Item $item): bool => $item->visible, $elements[51]), 'The video gallery of Frootbox 1 asks for no visibility.');
+    }
 }

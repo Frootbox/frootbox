@@ -502,6 +502,17 @@ final class ImporterTest extends TestCase
         self::assertSame([], array_filter($plan->report, static fn(string $note): bool => str_contains($note, 'files-')), 'The images of other pages are no loss.');
     }
 
+    public function testAPageWithoutFilesOfItsOwnShowsThoseOfThePageAbove(): void
+    {
+        $plan = $this->plan(tree: true, startImages: true, plugins: [
+            'Core/Images/Slider@Index01' => ['block' => 'acme/site/Gallery', 'needs' => 'items', 'fields' => ['files-{page}' => 'items.#.image']],
+            'Core/Navigation/SubNavigation@Index01' => false,
+        ]);
+        $about = self::main(array_values(array_filter($plan->steps, static fn(array $step): bool => '${p2.id}' === self::at($step, 'page.update', 'id')))[0]);
+
+        self::assertSame(['block' => 'acme/site/Gallery', 'fields' => ['items' => [['image' => ['media' => '${m21.id}']], ['image' => ['media' => '${m20.id}']]]]], $about[0], 'As in Frootbox 1, the images of the start page.');
+    }
+
     public function testAGalleryInTheTextGivesAllItsImages(): void
     {
         $plan = $this->plan(tree: true, widgets: ['Core/Images/Gallery' => 'gallery.#.image'], plugins: ['Core/Images/Slider@Index01' => false, 'Core/Navigation/SubNavigation@Index01' => false]);
@@ -615,7 +626,7 @@ final class ImporterTest extends TestCase
      * @param array<string, Rule|null>            $defaults         Defaults of the migration for shared extensions
      * @param array<string, string>               $replace          Texts that changed since
      */
-    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false, bool $hiddenHeading = false, array $replace = [], bool $moderated = false): Plan
+    private function plan(bool $publish = false, array $media = [], ?array $page = null, array $pages = [], bool $persons = false, bool $gallery = false, array $textOptions = [], ?array $teaser = null, bool $pluginPlace = true, ?array $content = null, array $menus = [], array $widgets = ['Core/Images/Thumbnail' => 'image'], array $blocks = [], array $plugins = [], array $items = [], bool $tree = false, bool $grid = false, bool $suffixed = false, ?array $security = null, bool $redirectingStart = false, bool $brokenHeading = false, bool $formBlock = false, bool $sharedText = false, array $defaults = [], bool $editableLinks = false, bool $hiddenHeading = false, array $replace = [], bool $moderated = false, bool $startImages = false): Plan
     {
         $text = self::block('acme/site/Text', [
             'title' => new Field('title', 'headline', 'Title', optional: true),
@@ -706,6 +717,10 @@ final class ImporterTest extends TestCase
 
         if ($sharedText) {
             OldSite::sharedText($old);
+        }
+
+        if ($startImages) {
+            $old->update('files', ['uid' => 'Frootbox-Persistence-Repositories-ContentElements:2:files-1'], ['uid' => 'Frootbox-Persistence-Repositories-ContentElements:2:files-2']);
         }
 
         if ($moderated) {
