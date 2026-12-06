@@ -57,6 +57,13 @@ backend's own templates, styles and scripts are not part of it.
 - Workbench: a build leaves out `design/`, the folder for the files of a
   design a website is built from (PDF, InDesign, images).
 
+- Core: a mail sent right away with the `Mailer` can carry files
+  (`Mail\Attachment` in `Message::$attachments`), over SMTP, `mail()`
+  and in the log; not through the queue.
+- Core: `seed` takes several files and runs them as one seed, so a later
+  file uses what an earlier one remembered with `as`, e.g. pages added to
+  a takeover from Frootbox 1.
+
 - Migrate Frootbox 1: `pages: { 23: false }` in the mapping leaves a page
   out with the pages below it, e.g. a draft that never went live.
 
