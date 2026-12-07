@@ -1930,3 +1930,6 @@ You: Du
 "The connection does not work": "Die Verbindung steht nicht"
 "These settings offer no test.": "Diese Einstellungen bieten keinen Test."
 Link to a file: Auf eine Datei verlinken
+"The page has a new layout.": "Die Seite hat ein neues Layout."
+"Blocks in areas of the same name stay. A layout that starts with a page header takes over heading and introduction.": "Blöcke in gleichnamigen Bereichen bleiben. Ein Layout, das mit einem Seitenkopf beginnt, übernimmt Überschrift und Einleitung."
+"Change layout": "Layout ändern"

@@ -16,6 +16,7 @@ use Frootbox\Core\Page\CreatePage;
 use Frootbox\Core\Page\PageHandler;
 use Frootbox\Core\Page\PageReader;
 use Frootbox\Core\Page\PublishPages;
+use Frootbox\Core\Page\UpdatePage;
 use Frootbox\Core\Page\UpdatePageField;
 use Frootbox\Core\Site\PublishSite;
 use Frootbox\Core\Site\UpdateSite;
@@ -107,6 +108,30 @@ final class LayoutsTest extends NotesTestCase
         self::assertMatchesRegularExpression('#<h1 class="base-page-header__title"[^>]*>Impressum</h1>#', $html, 'The heading of the page header is the h1 of the page.');
         self::assertStringNotContainsString('base-page-head__title', $html, 'The layout has no head of its own.');
         self::assertMatchesRegularExpression('#<div class="base-page-header__inner">\s*<nav class="base-breadcrumb"#', $html, 'The page header shows the breadcrumbs the layout Page has.');
+    }
+
+    /**
+     * A page that changes from Page to Content gets the page header with
+     * the heading and introduction it had (decision 0395); blocks of the
+     * main area stay below it, and changing again adds no second header.
+     */
+    public function testChangingToContentTakesOverTheHead(): void
+    {
+        $start = $this->page(self::THEME . '/Start', null, ['de' => ['title' => 'Start']]);
+        $text = ['block' => self::THEME . '/TextWithHeading', 'fields' => ['title' => 'Anschrift', 'body' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Musterstraße 1']]]]]]];
+        $legal = $this->page(self::THEME . '/Page', $start, ['de' => ['title' => 'Impressum', 'slug' => 'impressum', 'content' => ['fields' => ['title' => 'Impressum', 'intro' => 'Angaben nach § 5 DDG.'], 'areas' => ['main' => [$text]]]]]);
+
+        $this->runner()->run(new UpdatePage($legal, layout: self::THEME . '/Content'));
+        $this->runner()->run(new UpdatePage($legal, layout: self::THEME . '/Page'));
+        $this->runner()->run(new UpdatePage($legal, layout: self::THEME . '/Content'));
+
+        $main = $this->main($legal);
+        self::assertSame([self::THEME . '/PageHeader', self::THEME . '/TextWithHeading'], array_column($main, 'block'), 'The header goes in front of the blocks, once.');
+        self::assertSame(['title' => 'Impressum', 'intro' => 'Angaben nach § 5 DDG.'], $main[0]['fields'] ?? null);
+        self::assertArrayNotHasKey('fields', $this->get(PageReader::class)->draft($legal)?->translations['de']->content ?? [], 'The fields moved into the block.');
+
+        $this->runner()->run(new PublishPages([$start, $legal]));
+        self::assertMatchesRegularExpression('#<h1 class="base-page-header__title"[^>]*>Impressum</h1>\s*<p class="base-page-header__intro">Angaben nach § 5 DDG.</p>#', $this->html('/impressum'));
     }
 
     protected function extensions(): Extensions

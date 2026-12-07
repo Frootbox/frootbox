@@ -13,6 +13,13 @@ Choose **New page**, give it a title and pick where it goes. The address
 follows from the title, you can change it later. A new page is a draft:
 visitors do not see it yet.
 
+## Change the layout
+
+Under **Layout** a page gets another layout. Blocks in areas of the same
+name stay. If the new layout starts with a page header, such as
+Content, it is added at the top with the heading and introduction. The
+change goes into the draft.
+
 ## Move a page
 
 Drag a page in the Sitemap, or use the keyboard: with **Alt** and the

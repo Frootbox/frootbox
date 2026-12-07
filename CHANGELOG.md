@@ -25,6 +25,9 @@ backend's own templates, styles and scripts are not part of it.
   header can show the breadcrumbs (on by default).
 - Core: an area of a layout may name `start` blocks, which `page.create`
   adds to a new page that brings no areas of its own.
+- Backend: the details of a page in the Sitemap change its layout. A
+  change to a layout with start blocks adds them, and `page.update` moves
+  heading and introduction of the old layout into the page header.
 
 - SEO: `/llms.txt` for language models, made from the published pages
   or written by hand under SEO → llms.txt (action

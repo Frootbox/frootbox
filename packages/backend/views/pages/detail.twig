@@ -121,6 +121,20 @@
     </section>
     {% endif %}
 
+    {#- Another layout for the page; one with start blocks takes over heading and introduction (decision 0395). -#}
+    {% if page.layouts|length > 1 and can('page.update', {id: page.id}) %}
+    <section class="fb-section" aria-labelledby="page-layout-title">
+        <h3 class="fb-heading-4" id="page-layout-title">{{ t('Layout') }}</h3>
+        <fb-form action="page.update" refresh="{{ refresh }}" done="{{ t('The page has a new layout.') }}">
+            <form class="fb-stack" novalidate>
+                <input type="hidden" name="id" value="{{ page.id }}">
+                {{ ui.select({label: t('Layout'), name: 'layout', id: 'page-layout', value: (details.draft ?? details.published).layout, options: page.layouts, hint: t('Blocks in areas of the same name stay. A layout that starts with a page header takes over heading and introduction.')}) }}
+                <div class="fb-form__actions">{{ ui.button({label: t('Change layout'), type: 'submit', saves: true}) }}<p class="fb-form__note">{{ t('Changes go into the draft. Visitors see them after publishing.') }}</p></div>
+            </form>
+        </fb-form>
+    </section>
+    {% endif %}
+
     {% set shows = page.plugin %}
     {% if shows is not null %}
     {% set current = shows.current %}

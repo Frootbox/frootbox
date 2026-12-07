@@ -10,6 +10,13 @@ Wähl **Neue Seite**, gib ihr einen Titel und such aus, wo sie hingehört.
 Die Adresse ergibt sich aus dem Titel, Du kannst sie später ändern. Eine
 neue Seite ist ein Entwurf: Besucher sehen sie noch nicht.
 
+## Layout ändern
+
+Unter **Layout** bekommt eine Seite ein anderes Layout. Blöcke in
+Bereichen mit gleichem Namen bleiben stehen. Beginnt das neue Layout mit
+einem Seitenkopf, etwa „Inhalt“, kommt er oben dazu und übernimmt
+Überschrift und Einleitung. Die Änderung landet im Entwurf.
+
 ## Seite verschieben
 
 Zieh eine Seite in der Sitemap oder nimm die Tastatur: Mit **Alt** und

@@ -112,6 +112,7 @@ final readonly class PagesHandler implements RequestHandlerInterface
             'row' => $row,
             'details' => $details,
             'layout' => $layout->title ?? $data->layout,
+            'layouts' => $this->layouts($data->layout),
             'language' => $language,
             'languages' => $this->languages->all(),
             'default' => $this->languages->default(),
@@ -172,6 +173,31 @@ final readonly class PagesHandler implements RequestHandlerInterface
         }
 
         return ['slot' => $slot, 'current' => $data->plugin?->toArray(), 'plugins' => $plugins];
+    }
+
+    /**
+     * The layouts the page can change to (decision 0395): those offered
+     * for pages and its own, also if no longer offered.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function layouts(string $current): array
+    {
+        try {
+            $layouts = $this->runner->ask(new ListLayouts());
+        } catch (AccessDeniedException) {
+            return [];
+        }
+
+        $options = [];
+
+        foreach ($layouts as $layout) {
+            if ($layout->offered || $layout->name === $current) {
+                $options[] = ['value' => $layout->name, 'label' => $layout->title];
+            }
+        }
+
+        return $options;
     }
 
     private function layout(string $name): ?LayoutSummary
