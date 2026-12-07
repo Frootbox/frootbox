@@ -757,6 +757,13 @@ export class EditorBar extends LitElement {
             }
         };
         this.onFocus = (event) => this.point(event.target);
+        // A popover of the theme that opens later, e.g. its menu, lies above
+        // the bar in the top layer and would cover its frames and tabs.
+        this.onToggle = (event) => {
+            if (event.newState === 'open' && event.target !== this && event.target.matches?.(':popover-open')) {
+                this.raise(true);
+            }
+        };
     }
 
     createRenderRoot() {
@@ -772,6 +779,7 @@ export class EditorBar extends LitElement {
         super.connectedCallback();
         this.raise();
         document.addEventListener('pointerdown', this.onOutside, true);
+        document.addEventListener('toggle', this.onToggle, true);
         const theme = read(THEME);
 
         if (theme === 'light' || theme === 'dark') {
@@ -817,13 +825,18 @@ export class EditorBar extends LitElement {
      * Puts the bar into the top layer, where the window is its frame even
      * if the theme sets a transform or filter on html or body (decision 0151).
      * A manual popover closes neither with Escape nor with other popovers.
+     * Again on top raises it above a popover of the theme opened after it.
      */
-    raise() {
+    raise(again = false) {
         if (typeof this.showPopover !== 'function') {
             return;
         }
 
         this.popover = 'manual';
+
+        if (again && this.matches(':popover-open')) {
+            this.hidePopover();
+        }
 
         if (!this.matches(':popover-open')) {
             this.showPopover();
@@ -833,6 +846,7 @@ export class EditorBar extends LitElement {
     disconnectedCallback() {
         super.disconnectedCallback();
         document.removeEventListener('pointerdown', this.onOutside, true);
+        document.removeEventListener('toggle', this.onToggle, true);
         this.editing?.stop();
         this.arranging?.stop();
         this.comments.stopPicking();
