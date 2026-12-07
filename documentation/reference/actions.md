@@ -989,6 +989,17 @@ Action · right `page.add-list-entry`
 | `index` | integer or null, optional | Position of the new entry; left out for the end |
 | `fields` | object, optional | Values of the fields of the entry to begin with |
 
+### `page.changes`
+
+Returns what publishing a page would change: the differences between the published page and its draft, by language, block and field with the published value and the draft value. Empty when the page was never published or has no draft
+
+Query · right `page.show`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `language` | string or null, optional | Only changes of this language and of the whole page |
+
 ### `page.copy-block`
 
 Copies a block of a page with everything inside it right after it, in its draft; answers with the id of the copy

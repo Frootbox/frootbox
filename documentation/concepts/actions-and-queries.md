@@ -132,8 +132,15 @@ The log answers "who changed this?" for a year, without SQL.
   plain text, so an app or the AI can show it as it is. `action.log`
   lists the whole log with filters by user, action (`page.*`), channel,
   status and time, for roles with the permission `action.log`.
+- `page.changes` shows what publishing a page would change: the page as
+  visitors see it compared with its draft, as the same changes with
+  `blockTitle`, `field`, `oldText` and `newText`, filtered by language.
+  It shows the difference, not the steps, and is empty for a page that
+  was never published or has no draft (`published` and `draft` say
+  which).
 - The backend shows the latest changes on the page, the whole history
-  under **History** and the log under **Log**; in the edit mode the clock
+  under **History** and the log under **Log**; the changes waiting to be
+  published under **View changes**; in the edit mode the clock
   at a block opens its history.
 - A module offers the same for its objects with `Action\History`: it
   collects the entries that changed a set of rows, also rows that are
