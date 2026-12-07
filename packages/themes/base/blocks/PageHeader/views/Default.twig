@@ -23,7 +23,8 @@ examples:
       title: 'About the roastery'
       intro: 'Since 2014 we roast coffee by the harbour, in small batches and from farms we know.'
 #}
-<header class="base-page-header base-full base-page-header--{{ options.background }}">
+{#- Edge to edge only with a background, else in the width of the content like other blocks. -#}
+<header class="base-page-header{% if options.background != 'none' %} base-full{% endif %} base-page-header--{{ options.background }}">
   <div class="base-page-header__inner">
     {% if options.breadcrumb %}{% include '@theme/breadcrumb.twig' %}{% endif %}
     {{ heading('title', 0, {class: 'base-page-header__title'}) }}

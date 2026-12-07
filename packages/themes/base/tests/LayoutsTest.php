@@ -16,6 +16,7 @@ use Frootbox\Core\Page\CreatePage;
 use Frootbox\Core\Page\PageHandler;
 use Frootbox\Core\Page\PageReader;
 use Frootbox\Core\Page\PublishPages;
+use Frootbox\Core\Page\UpdateBlock;
 use Frootbox\Core\Page\UpdatePage;
 use Frootbox\Core\Page\UpdatePageField;
 use Frootbox\Core\Site\PublishSite;
@@ -108,6 +109,11 @@ final class LayoutsTest extends NotesTestCase
         self::assertMatchesRegularExpression('#<h1 class="base-page-header__title"[^>]*>Impressum</h1>#', $html, 'The heading of the page header is the h1 of the page.');
         self::assertStringNotContainsString('base-page-head__title', $html, 'The layout has no head of its own.');
         self::assertMatchesRegularExpression('#<div class="base-page-header__inner">\s*<nav class="base-breadcrumb"#', $html, 'The page header shows the breadcrumbs the layout Page has.');
+        self::assertStringContainsString('<header class="base-page-header base-page-header--none"', $html, 'Without a background in the width of the content, like other blocks.');
+
+        $this->runner()->run(new UpdateBlock($legal, 'de', $header, options: ['background' => 'surface']));
+        $this->runner()->run(new PublishPages([$legal]));
+        self::assertStringContainsString('<header class="base-page-header base-full base-page-header--surface"', $this->html('/impressum'), 'With one edge to edge.');
     }
 
     /**
