@@ -14,7 +14,9 @@ use Frootbox\Core\Navigation\PublishNavigations;
 use Frootbox\Core\Navigation\UpdateNavigation;
 use Frootbox\Core\Page\CreatePage;
 use Frootbox\Core\Page\PageHandler;
+use Frootbox\Core\Page\PageReader;
 use Frootbox\Core\Page\PublishPages;
+use Frootbox\Core\Page\UpdatePageField;
 use Frootbox\Core\Site\PublishSite;
 use Frootbox\Core\Site\UpdateSite;
 use Frootbox\Core\Tests\Support\NotesTestCase;
@@ -81,6 +83,32 @@ final class LayoutsTest extends NotesTestCase
         self::assertStringContainsString('<span lang="de" dir="ltr">Bohnenglück</span>', $arabic);
     }
 
+    /**
+     * A page with the layout Content is built of blocks only and starts
+     * with a page header, whose heading becomes the h1 (decision 0394).
+     */
+    public function testANewContentPageStartsWithAPageHeader(): void
+    {
+        $start = $this->page(self::THEME . '/Start', null, ['de' => ['title' => 'Start']]);
+        $legal = $this->page(self::THEME . '/Content', $start, ['de' => ['title' => 'Impressum', 'slug' => 'impressum']]);
+        $given = $this->page(self::THEME . '/Content', $start, ['de' => ['title' => 'Team', 'slug' => 'team', 'content' => ['areas' => ['main' => []]]]]);
+
+        $main = $this->main($legal);
+        self::assertSame([self::THEME . '/PageHeader'], array_column($main, 'block'), 'A new page gets the start blocks of the layout.');
+        self::assertSame([], $this->main($given), 'Areas given on creation stay as they are.');
+
+        $header = $main[0]['id'] ?? null;
+        self::assertIsString($header);
+        $this->runner()->run(new UpdatePageField($legal, 'de', 'title', 'Impressum', block: $header));
+        $this->runner()->run(new PublishPages([$start, $legal]));
+
+        $html = $this->html('/impressum');
+        self::assertStringContainsString('class="base-page-header__title"', $html);
+        self::assertMatchesRegularExpression('#<h1 class="base-page-header__title"[^>]*>Impressum</h1>#', $html, 'The heading of the page header is the h1 of the page.');
+        self::assertStringNotContainsString('base-page-head__title', $html, 'The layout has no head of its own.');
+        self::assertMatchesRegularExpression('#<div class="base-page-header__inner">\s*<nav class="base-breadcrumb"#', $html, 'The page header shows the breadcrumbs the layout Page has.');
+    }
+
     protected function extensions(): Extensions
     {
         return new Extensions([ExtensionPackage::fromManifest(self::THEME, \dirname(__DIR__))], 'tests');
@@ -101,6 +129,19 @@ final class LayoutsTest extends NotesTestCase
     private function page(string $layout, ?string $parentId, array $translations): string
     {
         return $this->runner()->run(new CreatePage($layout, $translations, $parentId))->id;
+    }
+
+    /**
+     * The blocks of the main area in the German draft of a page.
+     *
+     * @return list<array<mixed>>
+     */
+    private function main(string $id): array
+    {
+        $areas = $this->get(PageReader::class)->draft($id)?->translations['de']->content['areas'] ?? [];
+        $main = \is_array($areas) ? $areas['main'] ?? [] : [];
+
+        return \is_array($main) ? array_values(array_filter($main, \is_array(...))) : [];
     }
 
     private function html(string $path): string

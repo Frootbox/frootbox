@@ -20,6 +20,12 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Theme Base: the layout Content for subpages built only of blocks, with
+  a place for a module; a new page starts with a page header. The page
+  header can show the breadcrumbs (on by default).
+- Core: an area of a layout may name `start` blocks, which `page.create`
+  adds to a new page that brings no areas of its own.
+
 - SEO: `/llms.txt` for language models, made from the published pages
   or written by hand under SEO → llms.txt (action
   `frootbox/seo/llms.update`, query `frootbox/seo/llms.show`).

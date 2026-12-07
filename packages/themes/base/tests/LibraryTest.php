@@ -63,7 +63,7 @@ final class LibraryTest extends NotesTestCase
         $output = new BufferedOutput();
 
         self::assertSame(0, $console->run(new ArrayInput(['command' => 'blocks:check']), $output));
-        self::assertMatchesRegularExpression('/\[OK\] \d+ blocks and 3 layouts with \d+ templates are fine\./', $output->fetch(), 'Without hints, e.g. about previews or headings.');
+        self::assertMatchesRegularExpression('/\[OK\] \d+ blocks and 4 layouts with \d+ templates are fine\./', $output->fetch(), 'Without hints, e.g. about previews or headings.');
     }
 
     public function testSeedsTheSampleWebsite(): void

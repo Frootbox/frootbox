@@ -1,0 +1,16 @@
+{# frootbox
+title: Content
+description: A subpage only with blocks, each built as it needs; a new page starts with a page header. With a place for a module such as news or jobs.
+plugin: true
+areas:
+  main: { start: [PageHeader] }
+  after: { label: Below the module }
+#}
+{% include '@theme/header.twig' %}
+<main id="content" class="base-page">
+  {# Below a page, e.g. a news article, only the module shows it (decisions 0220 and 0232). #}
+  {% if not subpage() %}{{ area('main') }}{% endif %}
+  {{ plugin() }}
+  {% if not subpage() %}{{ area('after') }}{% endif %}
+</main>
+{% include '@theme/footer.twig' %}

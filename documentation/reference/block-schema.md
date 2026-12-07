@@ -145,6 +145,7 @@ areas:
 | `min` | whole number from 0 | The fewest blocks, checked when the page is published. |
 | `max` | whole number from 1 | The most blocks. |
 | `level` | whole number, 1 to 6 | The heading level the blocks inside start at, e.g. `2` for a sidebar that never holds the h1. Without one the core works it out. |
+| `start` | list of texts | Only in a layout: the blocks a new page gets in this area, e.g. `[PageHeader]`; a short name is a block of the same extension. A page created with areas of its own keeps them. |
 
 ## Object fields
 
