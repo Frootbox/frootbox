@@ -32,6 +32,7 @@ use Frootbox\Backend\Http\Media\UploadHandler;
 use Frootbox\Backend\Http\Navigations\NavigationsHandler;
 use Frootbox\Backend\Http\OidcHandler;
 use Frootbox\Backend\Http\Pages\NewPageHandler;
+use Frootbox\Backend\Http\Pages\PageChangesHandler;
 use Frootbox\Backend\Http\Pages\PageHistoryHandler;
 use Frootbox\Backend\Http\Pages\PagesHandler;
 use Frootbox\Backend\Http\PasswordHandler;
@@ -106,6 +107,7 @@ final class BackendExtension implements Extension
             ->get('/pages/new', NewPageHandler::class, 'backend.pages.new')
             ->get('/pages/{id:' . self::ULID . '}', PagesHandler::class, 'backend.pages.show')
             ->get('/pages/{id:' . self::ULID . '}/history', PageHistoryHandler::class, 'backend.pages.history')
+            ->get('/pages/{id:' . self::ULID . '}/changes', PageChangesHandler::class, 'backend.pages.changes')
             ->get('/navigations', NavigationsHandler::class, 'backend.navigations')
             ->get('/navigations/{name:[a-z][a-z0-9-]{0,63}}', NavigationsHandler::class, 'backend.navigations.show')
             ->get('/media', MediaHandler::class, 'backend.media')

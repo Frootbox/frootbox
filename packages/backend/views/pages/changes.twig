@@ -1,0 +1,57 @@
+{#- What publishing a page would change (decision 0395): the published state against the draft. -#}
+{% extends '@backend/layout.twig' %}
+{% import '@backend/ui.twig' as ui %}
+{% import '@backend/history/macros.twig' as history %}
+
+{% block title %}{{ t('Changes') }} · {{ row.title }} · {{ t('Pages') }}{% endblock %}
+
+{% block content %}
+{% set self = path('backend.pages.changes', {id: id}) %}
+<div class="fb-stack fb-stack--lg">
+    <header class="fb-page-header">
+        <div class="fb-page-header__text">
+            <h1 class="fb-heading-1">{{ t('Changes of {page}', {page: row.title}) }}</h1>
+            <p class="fb-muted">{{ t('What visitors see after publishing: the published state above, the draft below.') }}</p>
+        </div>
+        <div class="fb-cluster">
+            {% if edit %}
+            <form method="post" action="{{ path('backend.edit-mode') }}">
+                <input type="hidden" name="_csrf" value="{{ fb.csrf }}">
+                <input type="hidden" name="on" value="1">
+                <input type="hidden" name="next" value="{{ edit }}">
+                {{ ui.button({label: t('Edit'), type: 'submit', variant: 'tonal', icon: 'pencil'}) }}
+            </form>
+            {% endif %}
+            {{ ui.button({label: t('Back to the page'), href: path('backend.pages.show', {id: id}), variant: 'outline', icon: 'parent'}) }}
+        </div>
+    </header>
+
+    <section class="fb-card" id="page-changes" aria-labelledby="page-changes-title">
+        <div class="fb-card__header">
+            <h2 class="fb-heading-4" id="page-changes-title" tabindex="-1" data-fb-focus>{{ t('Waiting to be published') }}</h2>
+            {% if languages|length > 1 %}
+            {{ ui.segmented(t('Languages'), [{label: t('All'), href: self, current: language is null}]|merge(languages|map(other => {
+                label: other.title,
+                href: self ~ '?language=' ~ other.code,
+                current: other.code == language,
+                attrs: {lang: other.code},
+            }))) }}
+            {% endif %}
+        </div>
+        {% if not changes.published %}
+            {{ ui.empty({icon: 'pages', title: t('Not published yet'), text: t('Publishing puts the whole page online for the first time.')}) }}
+        {% elseif not changes.draft or changes.changes is empty %}
+            {{ ui.empty({icon: 'check', title: t('No differences'), text: changes.draft ? t('The draft is the same as the published page. Publishing changes nothing for visitors.') : t('Everything is published.')}) }}
+        {% else %}
+            <div class="fb-card__body fb-changes">
+                {%- for change in changes.changes %}
+                {{ history.change(change, languages|length > 1 and language is null) }}
+                {%- endfor %}
+            </div>
+        {% endif %}
+        <div class="fb-card__body fb-cluster">
+            {{ ui.button({label: t('Whole history'), href: path('backend.pages.history', {id: id}), variant: 'ghost', small: true, icon: 'history'}) }}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -58,6 +58,9 @@
                         <span class="fb-list__meta">{{ page.path }}</span>
                     </span>
                     {{ ui.status(page.status) }}
+                    {%- if page.status != 'draft' %}
+                    {{ ui.button({label: t('View changes'), href: path('backend.pages.changes', {id: page.id}), variant: 'ghost', small: true, icon: 'history', attrs: {'aria-label': t('View the changes of {title}', {title: page.title})}}) }}
+                    {%- endif %}
                     {%- if page.edit %}
                     <form method="post" action="{{ path('backend.edit-mode') }}" id="pending-edit-{{ page.id }}">
                         <input type="hidden" name="_csrf" value="{{ fb.csrf }}">

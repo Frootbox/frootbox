@@ -57,3 +57,12 @@ and the scheduler are in it too, so a text that is gone can be traced:
 removed, never published or discarded. **Whole history** shows all
 changes of a year, by language, also after they can no longer be
 undone.
+
+## Changes before publishing
+
+When a published page has pending changes, **View changes** (in the
+details of the page and on the dashboard under "Waiting to be
+published") shows what visitors will see after publishing: for each
+block and field the text online now and the one from the draft. Unlike
+the history it shows only the difference. A text changed twice is one
+change, a text changed back is none.

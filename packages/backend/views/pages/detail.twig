@@ -37,6 +37,7 @@
                 {{ ui.button({label: t('Edit on the website'), type: 'submit', variant: 'tonal', icon: 'pencil'}) }}
             </form>
             {% endif %}
+            {% if has_draft and published %}{{ ui.button({label: t('View changes'), href: path('backend.pages.changes', {id: page.id}), variant: 'outline', icon: 'history'}) }}{% endif %}
             {% if page.url %}{{ ui.button({label: t('View on the website'), href: page.url, variant: 'outline', icon: 'external', attrs: {target: '_blank', rel: 'noopener'}}) }}{% endif %}
             {% if has_draft and can('page.publish', {ids: page.publish}) %}
                 {% if page.offline_parents is empty %}

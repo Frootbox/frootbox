@@ -20,6 +20,12 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: the query `page.changes` shows what publishing a page would
+  change, the published page compared with its draft by language, block
+  and field.
+- Backend: **View changes** on the dashboard and in the details of a page
+  shows the changes waiting to be published, with the text online now
+  and the one from the draft.
 - Theme Base: the layout Content for subpages built only of blocks, with
   a place for a module; a new page starts with a page header. The page
   header can show the breadcrumbs (on by default).

@@ -54,3 +54,13 @@ Veröffentlichen, Verwerfen und die Zeitsteuerung stehen darin. So lässt
 sich klären, wo ein Text geblieben ist: gelöscht, nie veröffentlicht
 oder verworfen. **Ganzer Verlauf** zeigt alle Änderungen eines Jahres,
 nach Sprache, auch wenn sie sich nicht mehr rückgängig machen lassen.
+
+## Änderungen vor dem Veröffentlichen
+
+Hat eine veröffentlichte Seite offene Änderungen, zeigt **Änderungen
+ansehen** (in den Details der Seite und auf der Übersicht unter „Wartet
+auf Veröffentlichung“), was Besucher nach dem Veröffentlichen sehen: je
+Block und Feld der Text, der jetzt online steht, und der aus dem
+Entwurf. Anders als der Verlauf zeigt die Ansicht nur den Unterschied.
+Wer einen Text zweimal ändert, sieht eine Änderung, und wer ihn
+zurücksetzt, keine.
