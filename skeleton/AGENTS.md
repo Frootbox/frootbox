@@ -89,7 +89,7 @@ backup (409 if none can be made, `withoutBackup: true` to go on), and
 | Package | What it brings |
 |---|---|
 | `frootbox/forms` | forms with entries, mail and spam protection (included) |
-| `frootbox/seo` | sitemap, robots.txt, Open Graph, structured data, page check (included) |
+| `frootbox/seo` | sitemap, robots.txt, llms.txt, Open Graph, structured data, page check (included) |
 | `frootbox/news` | articles with categories, list, teasers and RSS |
 | `frootbox/events` | events with place, upcoming and past, calendar file |
 | `frootbox/people` | team, contact persons, locations with opening hours |

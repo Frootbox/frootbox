@@ -3386,6 +3386,23 @@ Query · public
 
 ## frootbox/seo
 
+### `frootbox/seo/llms.show`
+
+Shows the llms.txt of the website for language models, one per address: the text written by hand and the one made from the pages
+
+Query · right `frootbox/seo/page.check`
+
+### `frootbox/seo/llms.update`
+
+Writes the llms.txt of the website for language models in Markdown; an empty text lets the website make it from the pages again
+
+Action · right `frootbox/seo/llms.update`
+
+| Input | Type | Description |
+|---|---|---|
+| `language` | string | The language of the address, see frootbox/seo/llms.show |
+| `text` | string | Markdown after llmstxt.org, empty for the one made from the pages |
+
 ### `frootbox/seo/page.check`
 
 Checks title and description of the pages for search engines: missing, too short, too long or the same as on another page

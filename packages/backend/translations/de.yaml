@@ -1319,7 +1319,7 @@ Add or remove: Hinzufügen oder entfernen
 "Site search": "Suche"
 "Visitors find published pages, articles, events and more on the website": "Besucher finden veröffentlichte Seiten, Artikel, Termine und mehr auf der Website"
 "SEO": "SEO"
-"Sitemap, robots.txt, Open Graph, structured data and a check of every page": "Sitemap, robots.txt, Open Graph, strukturierte Daten und eine Prüfung jeder Seite"
+"Sitemap, robots.txt, llms.txt, Open Graph, structured data and a check of every page": "Sitemap, robots.txt, llms.txt, Open Graph, strukturierte Daten und eine Prüfung jeder Seite"
 "Statistics": "Statistik"
 "Visits and page views without cookies or personal data, the most visited pages, where visitors come from and their devices": "Besuche und Seitenaufrufe ohne Cookies und personenbezogene Daten, die meistbesuchten Seiten, woher Besucher kommen und ihre Geräte"
 "S3 storage": "S3-Speicher"

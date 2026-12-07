@@ -20,6 +20,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- SEO: `/llms.txt` for language models, made from the published pages
+  or written by hand under SEO → llms.txt (action
+  `frootbox/seo/llms.update`, query `frootbox/seo/llms.show`).
 - Core: `media:prune --unknown` removes at once the originals of media the
   website never had, e.g. from an earlier install in the same folder.
 - Workbench: a build with the content leaves out the media the database of
