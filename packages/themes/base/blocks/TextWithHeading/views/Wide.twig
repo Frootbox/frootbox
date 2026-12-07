@@ -1,9 +1,17 @@
 {# frootbox
 title: Wide
-description: Across the width of the content, for short texts.
+description: Across the width of the content, for short texts or text in columns.
+options:
+  heading: { type: boolean, label: Heading, default: true }
+  columns:
+    type: choice
+    label: Columns
+    choices: { one: One, two: Two, three: Three }
+    default: one
+    description: "The text runs from one column into the next. Where there is little room, fewer columns."
 #}
-<div class="base-prose">
-  {{ heading('title', 0, {class: 'base-prose__title'}) }}
+<div class="base-prose base-prose--{{ options.columns }}">
+  {% if options.heading %}{{ heading('title', 0, {class: 'base-prose__title'}) }}{% endif %}
   <div class="base-prose__body">{{ field('body') }}</div>
   <p class="base-more">{{ field('link') }}</p>
 </div>

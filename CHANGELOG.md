@@ -639,6 +639,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Changed
 
+- Theme Base: "Text with heading" can do without its heading (option
+  Heading, on by default) and, in the variant Wide, lets its text run
+  through up to three columns (option Columns).
 - Theme Base: the page header runs edge to edge only with a background;
   without one it sits in the width of the content like other blocks.
 - Collections: the block "Entries of a collection" shows as many entries

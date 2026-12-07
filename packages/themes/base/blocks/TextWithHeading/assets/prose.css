@@ -9,3 +9,11 @@
 .base-prose__body [data-rank="1"] { font-size: var(--size-xl); }
 .base-prose__body [data-rank="2"] { font-size: var(--size-l); }
 .base-prose__body [data-rank="3"] { font-size: var(--size-m); }
+
+/* Wide in columns: the text runs on from column to column, each at least
+   as wide as a line that still reads well, so narrow room gets fewer. */
+.base-prose--two .base-prose__body { columns: 2 18rem; column-gap: var(--space-xl); }
+.base-prose--three .base-prose__body { columns: 3 15rem; column-gap: var(--space-xl); }
+.base-prose:is(.base-prose--two, .base-prose--three) .base-prose__body > * { break-inside: avoid; }
+.base-prose:is(.base-prose--two, .base-prose--three) .base-prose__body > :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
+.base-prose:is(.base-prose--two, .base-prose--three) .base-prose__body > :first-child { margin-block-start: 0; }

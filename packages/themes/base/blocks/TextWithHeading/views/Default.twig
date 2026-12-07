@@ -1,10 +1,12 @@
 {# frootbox
 title: Narrow
 description: Short lines that are easy to read, for longer texts.
+options:
+  heading: { type: boolean, label: Heading, default: true }
 #}
 {# base-narrow keeps lines short in the main area; in a column the column sets the width. #}
 <div class="base-prose base-narrow">
-  {{ heading('title', 0, {class: 'base-prose__title'}) }}
+  {% if options.heading %}{{ heading('title', 0, {class: 'base-prose__title'}) }}{% endif %}
   <div class="base-prose__body">{{ field('body') }}</div>
   <p class="base-more">{{ field('link') }}</p>
 </div>
