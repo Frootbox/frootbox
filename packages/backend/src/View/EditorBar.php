@@ -36,6 +36,7 @@ use Frootbox\Core\Page\ShowPageTree;
 use Frootbox\Core\Routing\Router;
 use Frootbox\Core\Site\ShowProtection;
 use Frootbox\Core\Site\ShowSite;
+use Frootbox\Core\Theme\TextSize;
 use Frootbox\Core\Theme\Theme;
 use Frootbox\Core\Theme\ThemeChain;
 use Frootbox\Core\View\BuildingHead;
@@ -144,6 +145,8 @@ final readonly class EditorBar
             'media' => null === $id || null === $page ? null : $this->media($id),
             // Objects whose further fields the page marked (decision 0241).
             'objects' => null === $page ? [] : $this->objects(),
+            // The text sizes of the theme for paragraphs of rich text (decision 0397).
+            'textSizes' => $this->textSizes(),
             'labels' => $this->labels(),
         ];
 
@@ -343,6 +346,17 @@ final readonly class EditorBar
             'publish' => $this->permissions->can('site.publish'),
             'discard' => $this->permissions->can('site.discard'),
         ];
+    }
+
+    /**
+     * @return list<array{name: string, label: string}>
+     */
+    private function textSizes(): array
+    {
+        $themes = array_map(static fn(Theme $theme): string => $theme->name, $this->themes->themes);
+
+        // Labels from the manifest of a theme, so its texts count (decision 0172).
+        return array_values(array_map(fn(TextSize $size): array => ['name' => $size->name, 'label' => $this->translator->label($size->label, $themes)], $this->themes->textSizes()));
     }
 
     /**

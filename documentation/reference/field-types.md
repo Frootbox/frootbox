@@ -138,6 +138,8 @@ Formatted text from the editor (Tiptap JSON), output as safe HTML.
 
 Headings are stored with their rank: 1 the heading, 2 the subheading, 3 the small heading. On a page the core decides their levels; elsewhere rank 1 is an h2. The setting "headings" limits the ranks, 0 allows none.
 
+Paragraphs may have one of the text sizes of the theme. The setting "sizes" limits them, e.g. "sizes: [large]", false allows none.
+
 ## `table`
 
 A table:

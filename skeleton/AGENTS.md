@@ -131,6 +131,11 @@ custom properties such as `var(--color-primary)`.
   appears in several places (a profile in a social network) is one
   field of its own; a child theme drops a field of its parent with
   `name: false`.
+- Text sizes editors may give a paragraph of rich text are declared
+  under `theme: text-sizes:`, e.g. `lead: { label: Introduction, size:
+  size-xl }` with names of tokens or CSS values; the core writes the
+  classes `text-size-<name>`. A child theme drops a size of its parent
+  with `name: false`. Style them there, not with own classes in content.
 - The favicon comes from `theme: icon: assets/icon.png`, one square PNG
   of 512 pixels; the core makes every size and the tags. No favicon
   files or `<link rel="icon">` in templates.

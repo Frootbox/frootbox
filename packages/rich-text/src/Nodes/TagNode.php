@@ -31,6 +31,9 @@ final readonly class TagNode implements NodeType
         private bool $directional = false,
     ) {}
 
+    /**
+     * A paragraph without sizes; the standard schema uses Paragraph.
+     */
     public static function paragraph(): self
     {
         return new self('paragraph', 'p', Content::inline(), directional: true);

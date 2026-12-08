@@ -190,6 +190,54 @@ const BlockDirection = Extension.create({
     },
 });
 
+/** The prefix of the class of a paragraph in a text size, see TextSize in the core. */
+const SIZE_CLASS = 'text-size-';
+
+/**
+ * An optional "size" on paragraphs (decision 0397): the name of one of
+ * the text sizes of the theme the field offers. The class shows it as
+ * visitors see it.
+ */
+const TextSize = Extension.create({
+    name: 'textSize',
+
+    addOptions() {
+        return { sizes: [] };
+    },
+
+    addGlobalAttributes() {
+        return [{
+            types: ['paragraph'],
+            attributes: {
+                size: {
+                    default: null,
+                    parseHTML: (element) => {
+                        const name = [...element.classList].find((item) => item.startsWith(SIZE_CLASS))?.slice(SIZE_CLASS.length);
+
+                        return this.options.sizes.includes(name) ? name : null;
+                    },
+                    renderHTML: (attributes) => (attributes.size ? { class: SIZE_CLASS + attributes.size } : {}),
+                },
+            },
+        }];
+    },
+
+    addCommands() {
+        return {
+            // Paragraphs in the size, null for normal text; headings become paragraphs.
+            setTextSize: (size) => ({ chain }) => chain()
+                .setParagraph()
+                .updateAttributes('paragraph', { size: this.options.sizes.includes(size) ? size : null })
+                .run(),
+        };
+    },
+});
+
+/** The text sizes a field offers, from data-fb-sizes. */
+export function sizesOf(element) {
+    return (element.dataset.fbSizes ?? '').split(' ').filter(Boolean);
+}
+
 /** Whether the text at the cursor runs the other way than the field. */
 function hasOtherDirection(editor) {
     const { $from } = editor.state.selection;
@@ -254,6 +302,7 @@ export function clean(node) {
 export function createEditor(element, value, { update, selection, blur }) {
     const ranks = ranksOf(element);
     const flow = flowOf(element);
+    const sizes = sizesOf(element);
 
     return new Editor({
         element: { mount: element },
@@ -277,6 +326,7 @@ export function createEditor(element, value, { update, selection, blur }) {
             // Strg+Alt+1 to 3 and "# " to "### " give the ranks, Strg+Alt+0 text.
             ...ranks.length > 0 ? [RankedHeading.configure({ levels: ranks, flow })] : [],
             BlockDirection,
+            ...sizes.length > 0 ? [TextSize.configure({ sizes })] : [],
         ],
         onUpdate: () => update(),
         // Each change may move the selection or what the toolbar shows active.

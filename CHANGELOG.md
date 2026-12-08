@@ -20,6 +20,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: themes name text sizes under `text-sizes`, with values from
+  their tokens; editors give a paragraph of rich text one of them under
+  **Text style** in the toolbar. The field type `richtext` limits them
+  with `sizes`, the rich text package stores the name at the paragraph.
 - Core: the query `page.changes` shows what publishing a page would
   change, the published page compared with its draft by language, block
   and field.

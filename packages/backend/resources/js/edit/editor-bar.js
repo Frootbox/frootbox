@@ -51,6 +51,13 @@ function otherDirection(editor) {
     return false;
 }
 
+/** The text size of the paragraph at the cursor (decision 0397), null for normal text. */
+function textSizeOf(editor) {
+    const { parent } = editor.state.selection.$from;
+
+    return parent.type.name === 'paragraph' ? parent.attrs.size ?? null : null;
+}
+
 /** What the bar marks: fields, blocks and empty areas (decision 0119). */
 const MARKED = '[data-fb-field], [data-fb-block], fb-area[data-fb-area], fb-list[data-fb-list]';
 
@@ -1859,27 +1866,40 @@ export class EditorBar extends LitElement {
     }
 
     /**
-     * Text or a heading by its rank (decision 0129), as many ranks as the
-     * field offers. The page decides the level.
+     * Text in one of the sizes of the theme (decision 0397) or a heading
+     * by its rank (decision 0129), as many as the field offers. The page
+     * decides the level of a heading.
      */
     headingSelect(editor, run) {
-        const ranks = editor.extensionManager.extensions.find((extension) => extension.name === 'heading')?.options.levels ?? [];
+        const extension = (name) => editor.extensionManager.extensions.find((item) => item.name === name);
+        const ranks = extension('heading')?.options.levels ?? [];
+        const offered = extension('textSize')?.options.sizes ?? [];
+        const sizes = (this.config?.textSizes ?? []).filter((size) => offered.includes(size.name));
 
-        if (ranks.length === 0) {
+        if (ranks.length === 0 && sizes.length === 0) {
             return nothing;
         }
 
         const labels = this.labels;
         const names = { 1: labels.heading, 2: labels.subheading, 3: labels.smallHeading };
-        const current = ranks.find((rank) => editor.isActive('heading', { level: rank })) ?? 0;
+        const rank = ranks.find((item) => editor.isActive('heading', { level: item }));
+        const current = rank ? `heading:${rank}` : `size:${textSizeOf(editor) ?? ''}`;
         const change = (event) => {
-            const rank = Number(event.target.value);
-            run((chain) => (rank === 0 ? chain.setParagraph() : chain.setHeading({ level: rank })));
+            const [kind, value] = event.target.value.split(':');
+            run((chain) => {
+                if (kind === 'heading') {
+                    return chain.setHeading({ level: Number(value) });
+                }
+
+                return editor.commands.setTextSize ? chain.setTextSize(value || null) : chain.setParagraph();
+            });
         };
+        const option = (value, label) => html`<option value=${value} ?selected=${current === value}>${label}</option>`;
 
         return html`<select aria-label=${labels.textStyle} title=${labels.textStyleHint} @change=${change}>
-            <option value="0" ?selected=${current === 0}>${labels.normalText}</option>
-            ${ranks.map((rank) => html`<option value=${rank} ?selected=${current === rank}>${names[rank]}</option>`)}
+            ${option('size:', labels.normalText)}
+            ${sizes.map((size) => option(`size:${size.name}`, size.label))}
+            ${ranks.map((item) => option(`heading:${item}`, names[item]))}
         </select>`;
     }
 

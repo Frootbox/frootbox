@@ -14,6 +14,7 @@ use Frootbox\RichText\Nodes\CodeBlock;
 use Frootbox\RichText\Nodes\Doc;
 use Frootbox\RichText\Nodes\Heading;
 use Frootbox\RichText\Nodes\OrderedList;
+use Frootbox\RichText\Nodes\Paragraph;
 use Frootbox\RichText\Nodes\TagNode;
 
 /**
@@ -60,7 +61,7 @@ final readonly class Schema
     {
         return new self(
             [
-                TagNode::paragraph(),
+                new Paragraph(),
                 new Heading(),
                 TagNode::blockquote(),
                 TagNode::bulletList(),

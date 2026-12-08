@@ -48,6 +48,16 @@ Marks: `link`, `bold`, `italic`, `underline`, `strike`, `subscript`,
 English quote in an Arabic text: `{"type": "paragraph", "attrs": {"dir":
 "ltr"}, …}` becomes `<p dir="ltr">…</p>`.
 
+A `paragraph` may also name a size of the design, e.g. `{"type":
+"paragraph", "attrs": {"size": "large"}, …}`. Only the name is stored;
+which class it gets is up to you, and names without a class give a
+plain `<p>`:
+
+```php
+$richText = RichText::standard()->withNode(new Paragraph(['large' => 'text-large']));
+// <p class="text-large">…</p>
+```
+
 ## From HTML
 
 `HtmlReader` turns HTML, e.g. from an older CMS, into a document of the

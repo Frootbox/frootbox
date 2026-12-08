@@ -102,6 +102,30 @@ theme:
 </nav>
 ```
 
+## Text sizes
+
+Editors may give a paragraph of rich text one of the sizes the theme
+names. They choose it under "Text style" in the toolbar, next to the
+headings. Only the name is stored, so the look stays with the theme.
+
+```yaml
+theme:
+  text-sizes:
+    small: { label: Small, size: size-s }
+    lead: { label: Introduction, size: size-xl, leading: leading-heading }
+    x-large: false   # drops a size of the parent
+```
+
+`size` and the optional `leading` (line height) are names of tokens,
+which become `var(--size-s)`, or CSS values. `normal` is taken: it is
+text without a size of its own. A child replaces a size of the same name
+or drops it with `false`. The core turns each size into a class,
+`<p class="text-size-lead">`, in the `theme` layer: it wins over the
+rules of blocks, and the CSS of a theme may still adjust it.
+
+A block limits the sizes of a field with `sizes: [lead]` or turns them
+off with `sizes: false`.
+
 ## The icon
 
 One square PNG, best 512 pixels, in the `assets` folder of the theme is

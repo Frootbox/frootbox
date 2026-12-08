@@ -94,6 +94,12 @@ theme:
       family: '"Noto Sans Hebrew", "Noto Sans", "Arial Hebrew", "Segoe UI", Arial, sans-serif'
       files:
         - { file: assets/fonts/noto-sans-hebrew.woff2, weight: 100 900, range: hebrew }
+  # Sizes editors may give a paragraph of rich text (decision 0397),
+  # child themes change, add or drop them ("huge: false").
+  text-sizes:
+    small: { label: Small, size: size-s }
+    large: { label: Large, size: size-l, leading: '1.5' }
+    x-large: { label: Very large, size: size-xl, leading: leading-heading }
   # Content in Arabic or Hebrew, also as fallback on a page of another
   # language, gets fonts with its letters and more room between lines
   # (decision 0159). Latin letters in it, e.g. a brand, stay in Noto Sans.

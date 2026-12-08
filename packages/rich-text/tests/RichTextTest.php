@@ -18,6 +18,7 @@ use Frootbox\RichText\Nodes\CodeBlock;
 use Frootbox\RichText\Nodes\Doc;
 use Frootbox\RichText\Nodes\Heading;
 use Frootbox\RichText\Nodes\OrderedList;
+use Frootbox\RichText\Nodes\Paragraph;
 use Frootbox\RichText\Nodes\TagNode;
 use Frootbox\RichText\NodeType;
 use Frootbox\RichText\Reader;
@@ -309,6 +310,21 @@ final class RichTextTest extends TestCase
 
         self::assertSame('<p dir="ltr">Espresso</p><h2 dir="rtl">قهوة</h2><blockquote dir="ltr"><p>Quote</p></blockquote><p>x</p><p>ohne</p>', $read->toHtml());
         self::assertSame(['/content/3/attrs/dir: must be one of ltr, rtl'], array_map(strval(...), $read->violations));
+    }
+
+    public function testGivesParagraphsTheClassOfTheirSize(): void
+    {
+        $document = self::doc(
+            ['type' => 'paragraph', 'attrs' => ['size' => 'large', 'dir' => 'ltr'], 'content' => [self::text('Big')]],
+            ['type' => 'paragraph', 'attrs' => ['size' => 'gone'], 'content' => [self::text('Unknown')]],
+            ['type' => 'paragraph', 'attrs' => ['size' => 'Not Valid'], 'content' => [self::text('Wrong')]],
+        );
+
+        $sized = RichText::standard()->withNode(new Paragraph(['large' => 'text-size-large']))->read($document);
+
+        self::assertSame('<p class="text-size-large" dir="ltr">Big</p><p>Unknown</p><p>Wrong</p>', $sized->toHtml());
+        self::assertSame(['/content/2/attrs/size: has an invalid format'], array_map(strval(...), $sized->violations), 'A name the design does not know is no error.');
+        self::assertSame('<p dir="ltr">Big</p><p>Unknown</p><p>Wrong</p>', RichText::standard()->toHtml($document), 'Without sizes no class.');
     }
 
     public function testAttributesCheckTheirValues(): void
