@@ -4,6 +4,10 @@
  *
  *     { icon: 'external', label: 'Open the link', title?, run(), disabled?, tone? }
  *
+ * or a choice, shown as a select:
+ *
+ *     { label: 'Size', choices: [{ value: '', label: 'Normal' }, …], value: '', change(value) }
+ *
  * Field types of extensions add theirs with
  * customElements.get('fb-editor-bar').fieldTools('acme/shop/price', factory).
  * Clicking the field still edits it; the buttons are further ways.
@@ -71,6 +75,23 @@ registerFieldTools('image', (field, bar) => {
         ...(chosen && !svg && bar.config.mayUpdateMedia ? [{ icon: 'focus', label: labels.setFocusPoint, run: () => bar.editing?.editImage(field, 'focus') }] : []),
         ...(removable(field) ? [{ icon: 'trash', label: labels.removeImage, run: () => bar.editing?.save(field, null), tone: 'danger' }] : []),
     ];
+});
+
+// A plain text field of a page may have a text size of the theme (decision 0399).
+registerFieldTools('text', (field, bar) => {
+    const offered = (field.dataset.fbSizes ?? '').split(' ').filter(Boolean);
+    const sizes = (bar.config.textSizes ?? []).filter((size) => offered.includes(size.name));
+
+    if (sizes.length === 0 || field.dataset.fbSite !== undefined || field.dataset.fbObject !== undefined || !bar.config.page) {
+        return [];
+    }
+
+    return [{
+        label: bar.labels.textSize,
+        choices: [{ value: '', label: bar.labels.normalSize }, ...sizes.map((size) => ({ value: size.name, label: size.label }))],
+        value: offered.includes(field.dataset.fbSize) ? field.dataset.fbSize : '',
+        change: (value) => bar.editing?.size(field, value || null),
+    }];
 });
 
 // Texts empty an optional field with a value (decision 0346); rich text has its toolbar besides.

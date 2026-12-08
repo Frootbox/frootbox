@@ -157,6 +157,8 @@ A cell is text or a list of inline nodes as in Tiptap: text with the marks bold,
 
 Plain text without formatting. With "multiline: true" line breaks become `<br>` alone: an editable field shows a line break next to it as a second one and reads it back doubled.
 
+With "sizes: true" or a list of names editors may give the field one of the text sizes of the theme; the size is stored next to the value, which stays a string.
+
 ## `video`
 
 A video from the media library with an optional image before it starts:

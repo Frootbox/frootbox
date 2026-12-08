@@ -123,8 +123,22 @@ or drops it with `false`. The core turns each size into a class,
 `<p class="text-size-lead">`, in the `theme` layer: it wins over the
 rules of blocks, and the CSS of a theme may still adjust it.
 
-A block limits the sizes of a field with `sizes: [lead]` or turns them
-off with `sizes: false`.
+A block limits the sizes of a rich text field with `sizes: [lead]` or
+turns them off with `sizes: false`.
+
+A plain `text` field offers sizes only when its block says so, with
+`sizes: true` or a list of names. Editors pick one under "Text size" on
+the tab of the field; it holds for the whole field. The value stays a
+string, the size is stored next to it under `sizes` of the block, e.g.
+`{"intro": "large", "items/k3f9x2ab/text": "small"}` with entries by
+id. A field alone in its element gives that element the class,
+`<p class="intro text-size-large">`; next to other content the text
+goes into `<span class="text-size-large">`.
+
+```twig
+{# fields: intro: { type: text, sizes: true } #}
+<p class="cards__intro">{{ field('intro') }}</p>
+```
 
 ## The icon
 

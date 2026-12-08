@@ -1216,6 +1216,20 @@ Query · right `page.show`
 |---|---|---|
 | `id` | string |  |
 
+### `page.size-field`
+
+Gives a plain text field of the layout or of a block of a page one of the text sizes of the theme, in its draft; null for the normal size
+
+Action · right `page.size-field`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `language` | string | Language of the translation to change, e.g. "de" |
+| `path` | string | Path of the field, e.g. "intro" or "items/0/text" for a field of the first entry of a list, the entry also by its id: "items/k3f9x2ab/text" |
+| `size` | string or null, optional | Name of a text size the field offers, e.g. "large"; null for the normal size |
+| `block` | string or null, optional | Id of the block, e.g. "k3x9q2mf"; left out for a field of the layout |
+
 ### `page.slug`
 
 Makes the address of a page from its title by the rules of a language, e.g. "Київ" in Ukrainian becomes "kyiv"; empty if the title has nothing to make one from

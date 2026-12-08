@@ -27,7 +27,10 @@ use Frootbox\RichText\NodeType;
 final readonly class Paragraph implements NodeType
 {
     /** A name of a size: lower case with dashes. */
-    public const string SIZE = '/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/';
+    public const string SIZE_PATTERN = '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$';
+
+    /** The same as a regular expression. */
+    public const string SIZE = '/' . self::SIZE_PATTERN . '/';
 
     /**
      * @param array<string, string> $sizes Classes by name of a size

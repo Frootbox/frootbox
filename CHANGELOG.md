@@ -24,6 +24,10 @@ backend's own templates, styles and scripts are not part of it.
   their tokens; editors give a paragraph of rich text one of them under
   **Text style** in the toolbar. The field type `richtext` limits them
   with `sizes`, the rich text package stores the name at the paragraph.
+- Core: plain text fields with `sizes` take a text size for the whole
+  field, chosen under **Text size** on the tab of the field and set with
+  the action `page.size-field`; the value stays a string. The
+  introduction of the block Cards offers them.
 - Core: the query `page.changes` shows what publishing a page would
   change, the published page compared with its draft by language, block
   and field.

@@ -136,6 +136,8 @@ custom properties such as `var(--color-primary)`.
   size-xl }` with names of tokens or CSS values; the core writes the
   classes `text-size-<name>`. A child theme drops a size of its parent
   with `name: false`. Style them there, not with own classes in content.
+  A plain `text` field offers them with `sizes: true` in the block; keep
+  such a field alone in its element, so the class lands there.
 - The favicon comes from `theme: icon: assets/icon.png`, one square PNG
   of 512 pixels; the core makes every size and the tags. No favicon
   files or `<link rel="icon">` in templates.

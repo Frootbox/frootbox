@@ -708,6 +708,8 @@ final readonly class EditorBar
             'focusPosition' => $t('{x} % from the left, {y} % from the top'),
             'focusPointHint' => $t('Click where the image stays in view when a place cuts it. Saved in the media library, it counts at every place that uses the image.'),
             'clearField' => $t('Empty the field'),
+            'textSize' => $t('Text size'),
+            'normalSize' => $t('Normal size'),
             'imageChosen' => $t('Change the image'),
             'noImage' => $t('No image'),
             'chooseVideo' => $t('Choose a video'),

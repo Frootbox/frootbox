@@ -437,6 +437,43 @@ export class Editing {
         return true;
     }
 
+    /**
+     * Gives a plain text field one of the text sizes of the theme, null
+     * for the normal size (decision 0399). The class shows it right away.
+     */
+    async size(element, size) {
+        const result = await this.bar.run('page.size-field', {
+            id: this.bar.config.page.id,
+            language: this.bar.config.language,
+            path: element.dataset.fbField,
+            block: element.closest('[data-fb-block]')?.dataset.fbBlock ?? null,
+            size,
+        });
+
+        if (!result.ok) {
+            return false;
+        }
+
+        for (const twin of this.twins(element)) {
+            twin.classList.remove(...[...twin.classList].filter((name) => name.startsWith('text-size-')));
+
+            if (result.data.class) {
+                twin.classList.add(result.data.class);
+                twin.dataset.fbSize = result.data.size;
+            } else {
+                delete twin.dataset.fbSize;
+            }
+        }
+
+        if (result.data.entry !== null) {
+            this.bar.changed(result.data.entry, false, null);
+        }
+
+        this.bar.requestUpdate();
+
+        return true;
+    }
+
     /** Empties a text, headline or rich text field from its button (decision 0346). */
     clear(element) {
         return this.save(element, null, true);

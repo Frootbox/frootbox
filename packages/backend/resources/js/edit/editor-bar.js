@@ -480,6 +480,24 @@ export class EditorBar extends LitElement {
         .label.tools button:focus-visible { outline-offset: calc(-1 * var(--fb-size-focus)); outline-color: var(--fb-on-accent); }
         .label.tools button[disabled] { cursor: default; opacity: 0.5; }
         .label.tools .icon { inline-size: var(--fb-size-icon-sm); block-size: var(--fb-size-icon-sm); }
+
+        /* A choice on the tab, e.g. the text size of a field (decision 0399). */
+        .label.tools select {
+            min-block-size: var(--fb-space-6);
+            padding-block: 0;
+            padding-inline: var(--fb-space-1);
+            border: 0;
+            border-inline-start: var(--fb-size-border) solid var(--fb-accent-hover);
+            border-radius: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .label.tools select:hover { background: var(--fb-accent-hover); }
+        .label.tools select:focus-visible { outline-offset: calc(-1 * var(--fb-size-focus)); outline-color: var(--fb-on-accent); }
+        .label.tools select option { color: var(--fb-text); }
         .outline.below .label.tools button:last-child { border-start-end-radius: 0; border-end-end-radius: var(--fb-radius-sm); }
 
         .outline.below .label {
@@ -1413,8 +1431,13 @@ export class EditorBar extends LitElement {
         return html`<div class="label tools" role="toolbar" aria-label=${this.labels.fieldTools.replace('{field}', this.labelAt(element))}
             @keydown=${(event) => this.fieldToolsKey(event, element)}>
             <span>${text}</span>
-            ${tools.map((tool) => html`<button type="button" class=${tool.tone ?? ''} aria-label=${tool.label} title=${tool.title ?? tool.label}
-                ?disabled=${tool.disabled || this.busy} @click=${() => tool.run()}>${icon(tool.icon)}</button>`)}
+            ${tools.map((tool) => tool.choices
+                ? html`<select aria-label=${tool.label} title=${tool.title ?? tool.label} ?disabled=${tool.disabled || this.busy}
+                    @change=${(event) => tool.change(event.target.value)}>
+                    ${tool.choices.map((choice) => html`<option value=${choice.value} ?selected=${choice.value === tool.value}>${choice.label}</option>`)}
+                </select>`
+                : html`<button type="button" class=${tool.tone ?? ''} aria-label=${tool.label} title=${tool.title ?? tool.label}
+                    ?disabled=${tool.disabled || this.busy} @click=${() => tool.run()}>${icon(tool.icon)}</button>`)}
         </div>`;
     }
 
@@ -1451,11 +1474,11 @@ export class EditorBar extends LitElement {
     focusFieldTools(field) {
         this.current = field;
         this.requestUpdate();
-        this.updateComplete.then(() => this.renderRoot.querySelector('.label.tools button:not([disabled])')?.focus());
+        this.updateComplete.then(() => this.renderRoot.querySelector('.label.tools :is(button, select):not([disabled])')?.focus());
     }
 
     fieldToolsKey(event, field) {
-        const buttons = [...this.renderRoot.querySelectorAll('.label.tools button:not([disabled])')];
+        const buttons = [...this.renderRoot.querySelectorAll('.label.tools :is(button, select):not([disabled])')];
         const at = buttons.indexOf(this.renderRoot.activeElement);
 
         if (event.key === 'Escape') {
