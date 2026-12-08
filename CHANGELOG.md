@@ -639,6 +639,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Changed
 
+- Core: a headline may be broken by hand. Shift+Enter on the website
+  breaks it, Enter still ends it; the break is stored as a line break,
+  output as `<br>` and read as a space in the search and the outline.
+  The panel and the backend show a headline with a break as a text area.
 - Theme Base: "Text with heading" can do without its heading (option
   Heading, on by default) and, in the variant Wide, lets its text run
   through up to three columns (option Columns).
@@ -721,6 +725,8 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Fixed
 
+- Backend: text typed on the website is saved as written, not in
+  capitals where the theme shows it in capitals.
 - Core: a large photo (24 million pixels) no longer runs out of memory
   on upload; the limit is raised for the image when PHP allows it.
 - Migrate Frootbox 1: a file missing in Frootbox 1 or of a type Frootbox 2

@@ -24,6 +24,8 @@ Du ihn, über sein Menü kopierst oder entfernst Du ihn.
 Wähl eine Überschrift groß oder klein. Die Ebene auf der Seite (H2, H3,
 …) ergibt sich aus ihrem Platz, so stimmt die Gliederung immer.
 **Gliederung** in der Leiste zeigt die Überschriften der Seite.
+Enter beendet die Eingabe einer Überschrift, Umschalt+Enter bricht
+sie an dieser Stelle um.
 
 ## Rückgängig und veröffentlichen
 

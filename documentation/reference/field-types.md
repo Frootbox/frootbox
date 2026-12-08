@@ -14,7 +14,7 @@ gives it, its settings and what it prints.
 | `choice` | One of several options at an object |
 | `date` | A day at an object, e.g. "2026-05-01" |
 | `file` | A document from the media library to download |
-| `headline` | A single line for a heading |
+| `headline` | A line for a heading, with breaks set by hand |
 | `icon` | A symbol, e.g. a truck for delivery |
 | `image` | An image from the media library |
 | `link` | A link to a page, a URL or a file of the media library, with text |
@@ -55,7 +55,7 @@ A document from the media library to download, with an optional text of its own:
 
 ## `headline`
 
-A single line of text for a heading. The template sets the tag: `<h2>{{ field('title') }}</h2>`.
+A line of text for a heading. The template sets the tag: `<h2>{{ field('title') }}</h2>`. An editor may break it by hand with Shift+Enter: the break becomes `<br>`, and a space where the heading is read as plain text, as in the search or the outline of the page.
 
 ## `icon`
 

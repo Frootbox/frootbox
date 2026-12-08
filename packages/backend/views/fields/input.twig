@@ -3,8 +3,10 @@
 {% set optional = optional ?? true %}
 {% set placeholder = placeholder ?? null %}
 {% if field.type in ['headline', 'text'] %}
-    {% set multiline = field.type == 'text' and field.settings.multiline ?? false %}
-    {{ ui.field({label: label, name: name, id: at, value: field.value ?? '', optional: optional, hint: hint, disabled: disabled, multiline: multiline, placeholder: placeholder, attrs: text|merge({'data-empty': 'null', maxlength: field.settings.maxLength ?? null, rows: multiline ? 3 : null})}) }}
+    {# A heading broken by hand (decision 0398) needs a text area: a line of input would drop the break. #}
+    {% set broken = field.type == 'headline' and "\n" in (field.value ?? '') %}
+    {% set multiline = broken or (field.type == 'text' and field.settings.multiline ?? false) %}
+    {{ ui.field({label: label, name: name, id: at, value: field.value ?? '', optional: optional, hint: hint, disabled: disabled, multiline: multiline, placeholder: placeholder, attrs: text|merge({'data-empty': 'null', maxlength: field.settings.maxLength ?? null, rows: multiline ? (broken ? 2 : 3) : null})}) }}
 {% elseif field.type == 'richtext' %}
     {{ ui.richtext({label: label, name: name, id: at, value: field.value, optional: optional, hint: hint, disabled: disabled, lang: text.lang ?? null, dir: text.dir ?? null}) }}
 {% elseif field.type == 'image' %}

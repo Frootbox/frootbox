@@ -104,7 +104,7 @@ function entryLabel(entry, fields, number, labels) {
         const value = entry?.[field.name];
 
         if ((field.type === 'headline' || field.type === 'text') && typeof value === 'string' && value.trim() !== '') {
-            return value;
+            return value.replace(/\s*\n\s*/g, ' ');
         }
     }
 
@@ -1370,11 +1370,16 @@ export class Arranging {
             this.setField(data, path, value, text);
         };
 
+        // Enter ends a heading; Shift+Enter breaks it by hand (decision 0398).
+        const end = (event) => { if (event.key === 'Enter' && !(event.shiftKey && event.target.tagName === 'TEXTAREA')) { event.preventDefault(); event.target.blur(); } };
+
+        // A heading broken by hand needs a text area: a line of input would drop the break.
         return html`<label>${field.label}
             ${field.type === 'text'
                 ? html`<textarea rows="3" .value=${value ?? ''} placeholder=${field.placeholder || nothing} @change=${save}></textarea>`
-                : html`<input type="text" .value=${value ?? ''} placeholder=${field.placeholder || nothing} @change=${save}
-                    @keydown=${(event) => { if (event.key === 'Enter') { event.preventDefault(); event.target.blur(); } }}>`}
+                : typeof value === 'string' && value.includes('\n')
+                    ? html`<textarea rows="2" .value=${value} placeholder=${field.placeholder || nothing} @change=${save} @keydown=${end}></textarea>`
+                    : html`<input type="text" .value=${value ?? ''} placeholder=${field.placeholder || nothing} @change=${save} @keydown=${end}>`}
         </label>`;
     }
 

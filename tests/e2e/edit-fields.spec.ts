@@ -74,6 +74,19 @@ test('edits fields on the website', async ({ page, request }) => {
     await expect(bar.locator('.state .visually-hidden')).toHaveText('Status: Änderungen offen');
     expect(await (await request.get(`/${slug}`)).text()).not.toContain('am Hafen');
 
+    // Shift+Enter breaks a headline by hand; the break stays after loading again.
+    await title.click();
+    // End would stop at the end of the first line the heading wraps into.
+    await title.evaluate((element) => getSelection()?.collapse(element, element.childNodes.length));
+    save = saved(page);
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.type('seit 1999');
+    await page.keyboard.press('Enter');
+    await save;
+    await page.reload();
+    await expect(title.locator('br')).toHaveCount(1);
+    expect(await title.innerText()).toBe(`${heading} am Hafen\nseit 1999`);
+
     // Escape takes back what is not saved yet.
     const intro = page.locator('[data-fb-field="intro"]');
     await intro.click();
@@ -107,7 +120,7 @@ test('edits fields on the website', async ({ page, request }) => {
     await expect(body.locator('a')).toHaveAttribute('href', 'https://example.com');
 
     // A link field with its dialog.
-    const button = page.locator('[data-fb-field="link"]');
+    const button = page.locator('.base-cta [data-fb-field="link"]');
     await button.click();
     await dialog.getByLabel('Text').fill('Mail an uns');
     save = saved(page);
@@ -224,7 +237,7 @@ test('offers the buttons of a field on its label', async ({ page, context }) => 
     const bar = page.locator('fb-editor-bar');
 
     // The button of the call to action leads to the start page.
-    const button = page.locator('[data-fb-field="link"]');
+    const button = page.locator('.base-cta [data-fb-field="link"]');
     await button.click();
     const dialog = bar.getByRole('dialog', { name: 'Link' });
     await dialog.getByLabel('Adresse oder Seite').fill('/');

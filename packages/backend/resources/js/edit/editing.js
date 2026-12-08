@@ -44,13 +44,36 @@ function sorted(value) {
     return value ?? null;
 }
 
+/**
+ * The text as written, line breaks as \n. Not innerText: that gives the
+ * text as shown, in capitals where CSS sets text-transform.
+ */
+function writtenText(node) {
+    let text = '';
+
+    for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) {
+            text += child.nodeValue;
+        } else if (child.nodeName === 'BR') {
+            text += '\n';
+        } else if (child.nodeType === Node.ELEMENT_NODE) {
+            // A browser may wrap a new line in a block of its own.
+            const block = ['DIV', 'P', 'LI'].includes(child.nodeName) && text !== '' && !text.endsWith('\n');
+            text += (block ? '\n' : '') + writtenText(child);
+        }
+    }
+
+    return text;
+}
+
 /** The text of a plain field as the type stores it, null when empty. */
 function plainValue(element) {
     const single = element.dataset.fbType === 'headline';
-    let text = element.innerText.replace(/ /g, ' ').replace(/\n+$/, '');
+    let text = writtenText(element).replace(/ /g, ' ').replace(/\n+$/, '');
 
     if (single) {
-        text = text.replace(/\s*\n\s*/g, ' ');
+        // A heading keeps breaks set by hand (decision 0398), never an empty line.
+        text = text.replace(/[^\S\n]*\n\s*/g, '\n').replace(/^\n+|\n+$/g, '');
     }
 
     return text === '' ? null : text;
@@ -228,7 +251,7 @@ export class Editing {
                 this.cancel(element);
                 element.innerText = this.savedValue(element) ?? '';
                 element.blur();
-            } else if (event.key === 'Enter' && type === 'headline') {
+            } else if (event.key === 'Enter' && type === 'headline' && !event.shiftKey) {
                 event.preventDefault();
                 element.blur();
             }

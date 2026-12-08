@@ -26,6 +26,7 @@ a block to copy or remove it.
 Choose a heading as large or small. The level on the page (H2, H3, …)
 follows from where it is, so the outline is always right. **Outline**
 in the bar shows the headings of the page.
+Enter ends a heading, Shift+Enter breaks it at that point.
 
 ## Undo and publish
 
