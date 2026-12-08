@@ -26,8 +26,9 @@ backend's own templates, styles and scripts are not part of it.
   with `sizes`, the rich text package stores the name at the paragraph.
 - Core: plain text fields with `sizes` take a text size for the whole
   field, chosen under **Text size** on the tab of the field and set with
-  the action `page.size-field`; the value stays a string. The
-  introduction of the block Cards offers them.
+  the action `page.size-field`; the value stays a string. Every
+  introduction of the base theme offers them: Cards, Text columns,
+  Features, Steps, Pricing, the page header and the layout Page.
 - Core: the query `page.changes` shows what publishing a page would
   change, the published page compared with its draft by language, block
   and field.
