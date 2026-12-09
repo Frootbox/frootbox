@@ -140,6 +140,25 @@ goes into `<span class="text-size-large">`.
 <p class="cards__intro">{{ field('intro') }}</p>
 ```
 
+## Anchors for headings
+
+Every heading in rich text gets an id made from its text, like a jump
+mark: "Über uns" becomes `ueber-uns`. The ids are unique on the page,
+together with the jump marks. `anchors()` reads them back from a
+rendered text, for a table of contents beside an article:
+
+```twig
+<nav aria-label="{{ t('On this page') }}">
+  {% for heading in anchors(article.text)|filter(heading => heading.level == 2) %}
+    <a href="#{{ heading.id }}">{{ heading.label }}</a>
+  {% endfor %}
+</nav>
+```
+
+Each entry has `id`, `label` and `level`, the level in the HTML. Ids a
+theme writes into its own templates are not known to the core; choose
+them so they do not meet a heading.
+
 ## The icon
 
 One square PNG, best 512 pixels, in the `assets` folder of the theme is

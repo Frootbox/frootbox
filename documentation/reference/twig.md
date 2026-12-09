@@ -34,6 +34,7 @@ the level from the place of the block.
 | `{{ t('Skip to content') }}` | a text of the theme in the language of the page |
 | `<section{{ {id: jump_mark()}\|attributes }}>` | the id of the block's jump mark, null without one |
 | `{% for mark in jump_marks() %}` | the jump marks of the page, each with id and label |
+| `{% for heading in anchors(article.text) %}` | the headings of running text with id, label and level, for a table of contents |
 | `{% if editing() %}` | shown for editing, e.g. a hint where visitors see nothing |
 | `{{ external('acme/video/youtube', html, {link: url, title: 'Video: …', ratio: '16/9'}) }}` | content of another provider, loaded only after consent |
 | `{{ privacy_settings() }}` | the button to change that consent, e.g. in the footer |

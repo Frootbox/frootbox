@@ -29,6 +29,11 @@ backend's own templates, styles and scripts are not part of it.
   the action `page.size-field`; the value stays a string. Every
   introduction of the base theme offers them: Cards, Text columns,
   Features, Steps, Pricing, the page header and the layout Page.
+- Core: every heading in rich text gets an id from its text, unique on
+  the page together with the jump marks, so a page can link to its
+  chapters. The Twig function `anchors()` reads them back from a
+  rendered text, e.g. for a table of contents beside an article; the
+  heading of the rich text package takes a function for the id.
 - Core: the query `page.changes` shows what publishing a page would
   change, the published page compared with its draft by language, block
   and field.
