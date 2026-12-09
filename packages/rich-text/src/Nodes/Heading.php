@@ -31,10 +31,12 @@ final readonly class Heading implements NodeType
     /**
      * @param non-empty-list<int<1, 6>>        $levels
      * @param (Closure(int, string): int)|null $level  The level for a rank and the rendered content, kept between 1 and 6
+     * @param (Closure(string): ?string)|null $anchor The id for the plain text of a heading, null for none, e.g. so a table of contents can link to it
      */
     public function __construct(
         private array $levels = [1, 2, 3, 4, 5, 6],
         private ?Closure $level = null,
+        private ?Closure $anchor = null,
     ) {}
 
     public function name(): string
@@ -63,11 +65,23 @@ final readonly class Heading implements NodeType
 
         $dir = \is_string($attributes['dir'] ?? null) ? $attributes['dir'] : null;
 
+        $id = null === $this->anchor ? null : ($this->anchor)(self::plain($content));
+
         if (null === $this->level) {
-            return Html::element('h' . $stored, $content, ['dir' => $dir]);
+            return Html::element('h' . $stored, $content, ['id' => $id, 'dir' => $dir]);
         }
 
-        return Html::element('h' . max(1, min(6, ($this->level)($stored, $content))), $content, ['data-rank' => $stored, 'dir' => $dir]);
+        return Html::element('h' . max(1, min(6, ($this->level)($stored, $content))), $content, ['id' => $id, 'data-rank' => $stored, 'dir' => $dir]);
+    }
+
+    /**
+     * The text of a rendered heading without marks; a break counts as a space.
+     */
+    private static function plain(string $content): string
+    {
+        $text = strip_tags((string) preg_replace('/<br\s*\/?>/i', ' ', $content));
+
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode($text, \ENT_QUOTES | \ENT_HTML5, 'UTF-8')));
     }
 
     public function toText(array $attributes, string $content): string

@@ -296,6 +296,24 @@ final class RichTextTest extends TestCase
         self::assertSame(['/content/2/attrs/level: must be one of 1, 2, 3'], array_map(strval(...), $read->violations));
     }
 
+    public function testGivesHeadingsAnAnchorFromTheirText(): void
+    {
+        $seen = [];
+        $richText = RichText::standard()->withNode(new Heading([1, 2], null, static function (string $text) use (&$seen): ?string {
+            $seen[] = $text;
+
+            return '' === $text ? null : 'h-' . \count($seen);
+        }));
+
+        $document = self::doc(
+            ['type' => 'heading', 'attrs' => ['level' => 1], 'content' => [self::text('Beans & '), ['type' => 'text', 'text' => 'more', 'marks' => [['type' => 'bold']]]]],
+            ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [self::text('From'), ['type' => 'hardBreak'], self::text('Kenya')]],
+        );
+
+        self::assertSame('<h1 id="h-1">Beans &amp; <strong>more</strong></h1><h2 id="h-2">From<br>Kenya</h2>', $richText->toHtml($document));
+        self::assertSame(['Beans & more', 'From Kenya'], $seen, 'The plain text, a break as a space.');
+    }
+
     public function testKeepsTheDirectionOfABlock(): void
     {
         $document = self::doc(
