@@ -20,6 +20,7 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- SEO: the company behind a website as structured data on the start page, from the new settings "Company": type of schema.org, address, phone, opening hours, coordinates, logo and profiles.
 - Core: themes name text sizes under `text-sizes`, with values from
   their tokens; editors give a paragraph of rich text one of them under
   **Text style** in the toolbar. The field type `richtext` limits them
