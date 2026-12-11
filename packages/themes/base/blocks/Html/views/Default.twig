@@ -1,0 +1,13 @@
+{# frootbox
+title: HTML
+description: Raw HTML, shown exactly as entered, e.g. a privacy policy from a generator or the embed code of a service. Nothing is cleaned; scripts and frames in it run for every visitor without asking for consent, so only people with the permission to edit raw HTML can change it. For a video or a map use their own blocks, for text use text with heading.
+group: structure
+keywords: [Embed, Code, Script, Iframe, Widget, Privacy policy, Snippet]
+fields:
+  code: { type: html, label: HTML, placeholder: Click to paste the HTML }
+# Content for the design page (decision 0206).
+examples:
+  - fields:
+      code: '<p>This paragraph comes from raw HTML, <strong>as entered</strong>.</p><ul><li>No cleaning, no wrapping</li><li>Scripts and frames run for every visitor</li></ul>'
+#}
+<div class="base-html">{{ field('code') }}{% if editing() and not value('code') %}<p class="base-html__empty">{{ t('Paste the HTML in the dialog of the field, e.g. a privacy policy from a generator. Only people with the permission to edit raw HTML can change it.') }}</p>{% endif %}</div>
