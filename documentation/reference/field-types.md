@@ -15,6 +15,7 @@ gives it, its settings and what it prints.
 | `date` | A day at an object, e.g. "2026-05-01" |
 | `file` | A document from the media library to download |
 | `headline` | A line for a heading, with breaks set by hand |
+| `html` | Raw HTML shown as entered, e.g. a privacy policy from a generator or an embed code; changing it needs the permission html.edit |
 | `icon` | A symbol, e.g. a truck for delivery |
 | `image` | An image from the media library |
 | `link` | A link to a page, a URL or a file of the media library, with text |
@@ -56,6 +57,10 @@ A document from the media library to download, with an optional text of its own:
 ## `headline`
 
 A line of text for a heading. The template sets the tag: `<h2>{{ field('title') }}</h2>`. An editor may break it by hand with Shift+Enter: the break becomes `<br>`, and a space where the heading is read as plain text, as in the search or the outline of the page.
+
+## `html`
+
+Raw HTML, shown as entered: a privacy policy from a generator, the embed code of a service. Nothing is cleaned or wrapped, so scripts and frames in it run for every visitor without consent. That is why a change needs the permission "html.edit"; everyone else sees the field and may move its block.
 
 ## `icon`
 

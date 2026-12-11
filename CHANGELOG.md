@@ -20,6 +20,13 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: the field type `html` for raw HTML shown as entered, e.g. a
+  privacy policy from a generator or an embed code. Changing it needs
+  the new permission `html.edit`, checked against the state before
+  for every action that writes a page; the interface
+  `Field\Restricted` gives a field type of your own the same. The
+  editor bar opens such a field in a dialog with a text area. The base
+  theme gets the block **HTML** under Structure.
 - SEO: the company behind a website as structured data on the start page, from the new settings "Company": type of schema.org, address, phone, opening hours or the service area, coordinates, logo and profiles.
 - Core: themes name text sizes under `text-sizes`, with values from
   their tokens; editors give a paragraph of rich text one of them under

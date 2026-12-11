@@ -54,8 +54,16 @@ fields:
 ## Fields
 
 A field has a type: `headline`, `text`, `richtext`, `link`, `image`,
-`video`, `file`, `icon`, `table`, `list`. Modules add their own. See
-[field types](../reference/field-types.md).
+`video`, `file`, `icon`, `table`, `html`, `list`. Modules add their own.
+See [field types](../reference/field-types.md).
+
+`html` is raw HTML shown as entered, e.g. a privacy policy from a
+generator or an embed code. Nothing is cleaned, so scripts and frames in
+it run for every visitor. Changing such a field needs the permission
+`html.edit`, whatever action brings the change; everyone who may
+edit the page can still move the block and change its other fields. A
+field type of your own gets the same protection by implementing
+`Frootbox\Core\Field\Restricted`.
 
 ```yaml
 fields:
