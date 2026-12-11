@@ -101,6 +101,14 @@ final readonly class ShopRendering
     /**
      * Whether guests see prices in the catalog.
      */
+    /**
+     * The currency of the shop; EUR while it does not answer.
+     */
+    public function currency(): string
+    {
+        return $this->channel->get()->currency ?? 'EUR';
+    }
+
     public function pricesPublic(): bool
     {
         return $this->channel->pricesPublic();
@@ -209,7 +217,7 @@ final readonly class ShopRendering
     /**
      * The lines and totals of a cart for a view.
      *
-     * @return array{lines: list<array<string, mixed>>, pieces: int, signedIn: bool, pricesPublic: bool, totals: array<string, mixed>|null}
+     * @return array{lines: list<array<string, mixed>>, pieces: int, signedIn: bool, pricesPublic: bool, guestOrders: bool, totals: array<string, mixed>|null}
      */
     public function cart(CartView $view, string $language): array
     {
@@ -223,6 +231,8 @@ final readonly class ShopRendering
                 'sku' => $line->sku,
                 'href' => $this->urls->href(Target::parse(Products::TYPE . ':' . $line->productId), $language),
                 'image' => $this->image($line->image, $line->title, '6rem', '1:1'),
+                'key' => $line->key,
+                'amount' => null === $line->amount ? null : Money::cents($line->amount, $currency, $language),
                 'quantity' => $line->quantity,
                 'minQuantity' => $line->minQuantity,
                 'quantityStep' => $line->quantityStep,
@@ -233,6 +243,7 @@ final readonly class ShopRendering
             'pieces' => $view->pieces,
             'signedIn' => $view->signedIn,
             'pricesPublic' => !$view->signedIn && $this->channel->pricesPublic(),
+            'guestOrders' => !$view->signedIn && $this->channel->guestOrders(),
             'totals' => null === $quote ? null : [
                 'goods' => $this->amount($quote->goods, $currency, $language),
                 'shipping' => $this->amount($quote->shipping, $currency, $language),

@@ -347,6 +347,7 @@ final readonly class CatalogSync
             'unit' => mb_substr($product->unit, 0, 20),
             'minQuantity' => max(1, $product->minQuantity),
             'quantityStep' => max(1, $product->quantityStep),
+            'voucher' => $product->voucher?->toArray(),
         ];
 
         $stored = $this->products->byProviderId($product->id);

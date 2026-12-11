@@ -19,6 +19,7 @@ use Frootbox\Shop\Provider\Channel;
 use Frootbox\Shop\Provider\Choice;
 use Frootbox\Shop\Provider\Customer;
 use Frootbox\Shop\Provider\CustomerLogin;
+use Frootbox\Shop\Provider\Guest;
 use Frootbox\Shop\Provider\InputRejected;
 use Frootbox\Shop\Provider\Invoice;
 use Frootbox\Shop\Provider\InvoiceStatus;
@@ -31,9 +32,13 @@ use Frootbox\Shop\Provider\OrderLine;
 use Frootbox\Shop\Provider\OrderRequest;
 use Frootbox\Shop\Provider\OrderStatus;
 use Frootbox\Shop\Provider\OrderSummary;
+use Frootbox\Shop\Provider\Payment;
+use Frootbox\Shop\Provider\PaymentNotCompleted;
+use Frootbox\Shop\Provider\PaymentStatus;
 use Frootbox\Shop\Provider\PostalAddress;
 use Frootbox\Shop\Provider\Price;
 use Frootbox\Shop\Provider\Quote;
+use Frootbox\Shop\Provider\QuoteInvalid;
 use Frootbox\Shop\Provider\QuoteLine;
 use Frootbox\Shop\Provider\ShippingOption;
 use Frootbox\Shop\Provider\ShopCategory;
@@ -45,6 +50,7 @@ use Frootbox\Shop\Provider\SignedOut;
 use Frootbox\Shop\Provider\StalePosition;
 use Frootbox\Shop\Provider\TotalChanged;
 use Frootbox\Shop\Provider\UnitPrice;
+use Frootbox\Shop\Provider\VoucherOffer;
 
 /**
  * A shop in memory for the tests. Prices are 10.00 net per piece, 19 %
@@ -101,11 +107,31 @@ final class FakeShop implements ShopProvider
     /** @var int how often the channel was asked */
     public static int $channels = 0;
 
+    /** Whether guests order without an account (decision 0406). */
+    public static bool $guestOrders = false;
+
+    /** Whether "paypal" is offered, paid online at https://pay.example. */
+    public static bool $onlinePayment = false;
+
+    /** Whether the customer pays at pay.example; false makes completing fail. */
+    public static bool $pays = true;
+
+    /** @var array<string, Payment> by order id */
+    public static array $payments = [];
+
+    /** @var list<Guest> the guests who ordered */
+    public static array $guests = [];
+
     public static function reset(): void
     {
         self::$formality = null;
         self::$pricesPublic = false;
         self::$channels = 0;
+        self::$guestOrders = false;
+        self::$onlinePayment = false;
+        self::$pays = true;
+        self::$payments = [];
+        self::$guests = [];
         self::$products = [];
         self::$categories = [];
         self::$changes = [];
@@ -136,7 +162,7 @@ final class FakeShop implements ShopProvider
     {
         ++self::$channels;
 
-        return new Channel('Kakteen', 'EUR', self::$pricesPublic, true, [new Choice('invoice', 'Rechnung')], 5000, [new LegalText('terms', 'AGB', '3', 'https://example.org/agb', true), new LegalText('privacy', 'Datenschutzerklärung', '1', 'https://example.org/datenschutz', false)], self::$pricesPublic);
+        return new Channel('Kakteen', 'EUR', self::$pricesPublic, true, self::paymentMethods(), 5000, [new LegalText('terms', 'AGB', '3', 'https://example.org/agb', true), new LegalText('privacy', 'Datenschutzerklärung', '1', 'https://example.org/datenschutz', false)], self::$pricesPublic, self::$guestOrders);
     }
 
     public function source(): string
@@ -244,27 +270,43 @@ final class FakeShop implements ShopProvider
         return $prices;
     }
 
-    public function quote(string $token, Lines $lines, ?string $deliveryAddressId = null, ?string $shippingMethod = null): Quote
+    public function quote(?string $token, Lines $lines, ?string $deliveryAddressId = null, ?string $shippingMethod = null): Quote
     {
-        $this->check($token);
+        $this->checkVisitor($token);
         $quoteLines = [];
         $net = 0;
+        // Vouchers carry no tax and no shipping (decision 0406).
+        $vouchers = 0;
 
-        foreach ($lines->quantities as $id => $quantity) {
-            $product = self::$products[(string) $id] ?? null;
-            $net += $quantity * 1000;
-            $quoteLines[] = new QuoteLine((string) $id, $product?->sku, $product?->title, $quantity, new UnitPrice('10.0000', '11.9000', '19.00'), self::amount($quantity * 1000));
+        foreach ($lines->toList() as $line) {
+            $product = self::$products[$line['productId']] ?? null;
+
+            if (null !== $line['amount']) {
+                $problems = null === $product?->voucher || !$product->voucher->allows($line['amount']) ? ['amount'] : [];
+                $vouchers += $line['quantity'] * $line['amount'];
+                $euros = number_format($line['amount'] / 100, 4, '.', '');
+                $quoteLines[] = new QuoteLine($line['productId'], $product?->sku, $product?->title, $line['quantity'], new UnitPrice($euros, $euros, '0.00'), new Amount($line['quantity'] * $line['amount'], 0, $line['quantity'] * $line['amount']), $problems, $line['amount']);
+
+                continue;
+            }
+
+            $net += $line['quantity'] * 1000;
+            $quoteLines[] = new QuoteLine($line['productId'], $product?->sku, $product?->title, $line['quantity'], new UnitPrice('10.0000', '11.9000', '19.00'), self::amount($line['quantity'] * 1000));
         }
 
-        $shipping = self::amount(500);
-        $total = self::amount($net + 500);
+        $goods = self::amount($net);
+        $goods = new Amount($goods->net + $vouchers, $goods->tax, $goods->gross + $vouchers);
+        $shipping = $net > 0 ? self::amount(500) : new Amount(0, 0, 0);
+        $total = new Amount($goods->net + $shipping->net, $goods->tax + $shipping->tax, $goods->gross + $shipping->gross);
+        $minimum = $vouchers > 0 ? 0 : 5000;
+        $valid = $net >= $minimum && [] === array_filter($quoteLines, static fn(QuoteLine $line): bool => [] !== $line->problems);
 
-        return new Quote('EUR', $quoteLines, self::amount($net), [new ShippingOption('standard', 'Spedition', $shipping)], 'standard', $shipping, [new Choice('invoice', 'Rechnung')], $total, $net >= 5000, 5000, max(0, 5000 - $net));
+        return new Quote('EUR', $quoteLines, $goods, [new ShippingOption('standard', 'Spedition', $shipping)], 'standard', $shipping, self::paymentMethods(), $total, $valid, $minimum, max(0, $minimum - $net));
     }
 
-    public function placeOrder(string $token, OrderRequest $order, string $idempotencyKey): OrderSummary
+    public function placeOrder(?string $token, OrderRequest $order, string $idempotencyKey): OrderSummary
     {
-        $this->check($token);
+        $this->checkVisitor($token);
 
         if (isset(self::$orders[$idempotencyKey])) {
             return self::$orders[$idempotencyKey];
@@ -276,9 +318,63 @@ final class FakeShop implements ShopProvider
             throw new TotalChanged($quote);
         }
 
-        self::$placed[] = $order;
+        if (null === $token) {
+            self::$guests[] = $order->customer ?? throw new InputRejected(['/customer' => 'A guest needs name and address.']);
+        }
 
-        return self::$orders[$idempotencyKey] = new OrderSummary('o' . \count(self::$orders), 'B-' . (1000 + \count(self::$orders)), OrderStatus::Received, 'EUR', $quote->total, new DateTimeImmutable('2026-11-07T09:00:00Z'), $order->reference);
+        self::$placed[] = $order;
+        $id = 'o' . \count(self::$orders);
+        $number = 'B-' . (1000 + \count(self::$orders));
+        $payment = match ($order->paymentMethod) {
+            'paypal' => new Payment('paypal', PaymentStatus::Pending, 'https://pay.example/checkout/' . $id . '?' . http_build_query(['return' => $order->returnUrl, 'cancel' => $order->cancelUrl])),
+            'banktransfer' => new Payment('banktransfer', PaymentStatus::Pending, null, "Bitte überweise den Betrag an:\nKakteen GmbH, IBAN DE00 0000 0000 0000 0000 00", $number),
+            default => null,
+        };
+
+        if (null !== $payment) {
+            self::$payments[$id] = $payment;
+        }
+
+        return self::$orders[$idempotencyKey] = new OrderSummary($id, $number, OrderStatus::Received, 'EUR', $quote->total, new DateTimeImmutable('2026-11-07T09:00:00Z'), $order->reference, $payment);
+    }
+
+    public function payment(?string $token, string $orderId): Payment
+    {
+        $this->checkVisitor($token);
+
+        return self::$payments[$orderId] ?? throw new NotFound('No such order.');
+    }
+
+    public function completePayment(?string $token, string $orderId): Payment
+    {
+        $this->checkVisitor($token);
+        $payment = self::$payments[$orderId] ?? throw new NotFound('No such order.');
+
+        if ($payment->paid()) {
+            return $payment;
+        }
+
+        if (!self::$pays || null === $payment->redirectUrl) {
+            throw new PaymentNotCompleted($payment);
+        }
+
+        return self::$payments[$orderId] = new Payment($payment->method, PaymentStatus::Paid, null, null, 'PAYPAL-' . strtoupper($orderId));
+    }
+
+    /**
+     * A product that is a voucher: 25 or 50, or any amount from 10 to 500.
+     */
+    public static function voucher(string $id, string $title): ShopProduct
+    {
+        return new ShopProduct($id, '', 'G-' . $id, $title, voucher: new VoucherOffer([2500, 5000], true, 1000, 50000));
+    }
+
+    /**
+     * @return list<Choice>
+     */
+    private static function paymentMethods(): array
+    {
+        return self::$onlinePayment ? [new Choice('invoice', 'Rechnung'), new Choice('banktransfer', 'Vorkasse'), new Choice('paypal', 'PayPal', true)] : [new Choice('invoice', 'Rechnung')];
     }
 
     public function orders(string $token, ?string $cursor = null): Listing
@@ -335,6 +431,22 @@ final class FakeShop implements ShopProvider
         $tax = intdiv($net * 19, 100);
 
         return new Amount($net, $tax, $net + $tax);
+    }
+
+    /**
+     * A guest acts without a token, only where the channel allows it.
+     */
+    private function checkVisitor(?string $token): void
+    {
+        if (null === $token) {
+            if (!self::$guestOrders) {
+                throw new QuoteInvalid('Guests cannot order here.');
+            }
+
+            return;
+        }
+
+        $this->check($token);
     }
 
     private function check(string $token): void

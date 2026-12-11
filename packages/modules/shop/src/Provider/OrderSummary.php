@@ -23,5 +23,6 @@ final readonly class OrderSummary
         public Amount $total,
         public DateTimeImmutable $createdAt,
         public ?string $reference = null,
+        public ?Payment $payment = null,
     ) {}
 }

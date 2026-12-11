@@ -27,6 +27,9 @@ final readonly class AddToCart implements Action
         public string $product,
         #[Range(min: 1, max: 100000)]
         public int $quantity = 1,
+        #[Description('The value of a voucher in gross cents, from its tiers or within its range')]
+        #[Range(min: 1, max: 100000000)]
+        public ?int $amount = null,
     ) {}
 
     public function handle(Carts $carts, ShopSession $session): int
@@ -38,6 +41,16 @@ final readonly class AddToCart implements Action
             throw new InvalidInputException('frootbox/shop/cart.add', ['/product' => new Message('This product cannot be ordered right now.')]);
         }
 
-        return $carts->add($product, $this->quantity);
+        $voucher = $product->voucher();
+
+        if (null === $voucher && null !== $this->amount) {
+            throw new InvalidInputException('frootbox/shop/cart.add', ['/amount' => new Message('This product has no value to choose.')]);
+        }
+
+        if (null !== $voucher && (null === $this->amount || !$voucher->allows($this->amount))) {
+            throw new InvalidInputException('frootbox/shop/cart.add', ['/amount' => new Message('Please choose a value for the voucher.')]);
+        }
+
+        return $carts->add($product, $this->quantity, $this->amount);
     }
 }

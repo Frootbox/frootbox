@@ -20,6 +20,17 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Shop: guests order without an account where the shop allows it
+  (`Channel::$guestOrders`): the checkout asks for name, email and the
+  billing address and passes them to the provider. A product may be a
+  voucher whose value the customer chooses, from tiers or freely; the
+  value is part of the line of the cart. Online payment: a payment
+  method marked `online` sends the customer to its provider right after
+  the order and takes them back at `/_shop/payment/<method>`, where the
+  new action `frootbox/shop/payment.complete` finishes the payment;
+  methods paid later show their instructions. Providers implement
+  `payment()` and `completePayment()` and take a nullable token in
+  `quote()` and `placeOrder()`.
 - Core: the field type `html` for raw HTML shown as entered, e.g. a
   privacy policy from a generator or an embed code. Changing it needs
   the new permission `html.edit`, checked against the state before

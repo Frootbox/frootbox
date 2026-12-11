@@ -16,7 +16,8 @@ namespace Frootbox\Shop\Provider;
  *     $registry->add(ShopProviderEntry::class, new ShopProviderEntry(AcmeShop::class, 'Acme'));
  *
  * Methods with $token act for a signed-in customer; an invalid token
- * throws SignedOut.
+ * throws SignedOut. Where $token may be null, a guest acts, allowed only
+ * when the channel has `guestOrders` (decision 0406).
  */
 interface ShopProvider
 {
@@ -90,15 +91,35 @@ interface ShopProvider
      */
     public function prices(?string $token, array $productIds): array;
 
-    public function quote(string $token, Lines $lines, ?string $deliveryAddressId = null, ?string $shippingMethod = null): Quote;
+    public function quote(?string $token, Lines $lines, ?string $deliveryAddressId = null, ?string $shippingMethod = null): Quote;
 
     /**
      * Places an order once per key: the same key again gives the same order.
+     * A guest comes with `$order->customer`. The summary carries the
+     * payment: with `redirectUrl` the customer goes there to pay.
      *
      * @throws TotalChanged
      * @throws QuoteInvalid
+     * @throws InputRejected e.g. "/customer/email"
      */
-    public function placeOrder(string $token, OrderRequest $order, string $idempotencyKey): OrderSummary;
+    public function placeOrder(?string $token, OrderRequest $order, string $idempotencyKey): OrderSummary;
+
+    /**
+     * The payment of an order, e.g. to send the customer to the provider
+     * of the payment again.
+     *
+     * @throws NotFound
+     */
+    public function payment(?string $token, string $orderId): Payment;
+
+    /**
+     * Completes an online payment after the customer came back from its
+     * provider; the same order again gives the same payment.
+     *
+     * @throws PaymentNotCompleted when the customer did not pay there
+     * @throws NotFound
+     */
+    public function completePayment(?string $token, string $orderId): Payment;
 
     /**
      * @return Listing<OrderSummary>

@@ -14,15 +14,19 @@ use Frootbox\Shop\Cart\AddToCart;
 use Frootbox\Shop\Catalog\Products;
 use Frootbox\Shop\Catalog\SyncCatalog;
 use Frootbox\Shop\Customer\SignIn;
+use Frootbox\Shop\Order\CompletePayment;
 use Frootbox\Shop\Order\PlaceOrder;
 use Frootbox\Shop\Tests\Support\FakeShop;
 use Frootbox\Shop\Website\FormHandler;
+use Frootbox\Shop\Website\PaymentHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(FormHandler::class)]
 #[CoversClass(SignIn::class)]
 #[CoversClass(AddToCart::class)]
 #[CoversClass(PlaceOrder::class)]
+#[CoversClass(CompletePayment::class)]
+#[CoversClass(PaymentHandler::class)]
 final class VisitorTest extends ShopTestCase
 {
     private string $product = '';
@@ -145,6 +149,115 @@ final class VisitorTest extends ShopTestCase
         self::assertSame(200, $pdf->getStatusCode());
         self::assertSame('application/pdf', $pdf->getHeaderLine('Content-Type'));
         self::assertSame('%PDF-1.4 fake', (string) $pdf->getBody());
+    }
+
+    public function testAGuestOrdersAVoucherByBankTransfer(): void
+    {
+        FakeShop::$guestOrders = true;
+        FakeShop::$onlinePayment = true;
+        FakeShop::$products['21'] = FakeShop::voucher('21', 'Geschenkgutschein');
+        $this->runner()->run(new SyncCatalog(full: true));
+
+        $page = $this->html('/shop/geschenkgutschein');
+        self::assertStringContainsString('name="amount" value="2500"', $page);
+        self::assertStringContainsString('name="customAmount"', $page);
+        self::assertStringNotContainsString('Anmelden, um Preise zu sehen', $page);
+
+        // An amount outside the range is refused.
+        $this->browse('/_shop/cart-add', ['product' => '21', 'amount' => 'custom', 'customAmount' => '5', '_return' => '/shop/geschenkgutschein']);
+        self::assertStringContainsString('Bitte wähl einen Wert für den Gutschein.', $this->html('/shop/geschenkgutschein'));
+
+        $this->browse('/_shop/cart-add', ['product' => '21', 'amount' => 'custom', 'customAmount' => '75,00', '_return' => '/warenkorb']);
+        $cart = $this->html('/warenkorb');
+        self::assertStringContainsString('Wert 75,00', $cart);
+        self::assertStringContainsString('name="quantities[21@7500]"', $cart);
+        self::assertStringContainsString('Zur Kasse', $cart, 'Guests get a quote with the total.');
+        self::assertStringNotContainsString('Anmelden, um zu bestellen', $cart);
+
+        $checkout = $this->html('/kasse');
+        self::assertStringContainsString('name="customer[email]"', $checkout);
+        self::assertStringContainsString('value="paypal"', $checkout);
+        self::assertSame(1, preg_match('/name="key" value="([^"]+)"/', $checkout, $key));
+        self::assertSame(1, preg_match('/name="expectedGross" value="(\d+)"/', $checkout, $gross));
+        self::assertSame('7500', $gross[1]);
+        $order = ['key' => $key[1], 'expectedGross' => $gross[1], 'shippingMethod' => 'standard', 'paymentMethod' => 'banktransfer', 'consents' => ['terms'], '_return' => '/kasse'];
+
+        // Without the required fields of the guest nothing is ordered.
+        $this->browse('/_shop/order', [...$order, 'customer' => ['firstName' => 'Erika', 'email' => 'keine-adresse']]);
+        self::assertCount(0, FakeShop::placed());
+        $again = $this->html('/kasse');
+        self::assertStringContainsString('Bitte füll dieses Feld aus.', $again);
+        self::assertStringContainsString('Bitte gib eine gültige E-Mail-Adresse ein.', $again);
+        self::assertStringContainsString('value="Erika"', $again, 'The entries stay.');
+
+        $guest = ['salutation' => 'ms', 'firstName' => 'Erika', 'lastName' => 'Musterfrau', 'street' => 'Musterweg 1', 'postalCode' => '12345', 'city' => 'Musterstadt', 'email' => 'erika@example.test'];
+        $placed = $this->browse('/_shop/order', [...$order, 'customer' => $guest]);
+        self::assertSame('/kasse', $placed->getHeaderLine('Location'));
+        $done = $this->html('/kasse');
+        self::assertStringContainsString('Vielen Dank für Deine Bestellung B-1000.', $done);
+        self::assertStringContainsString('IBAN DE00', $done, 'The instructions for the bank transfer.');
+        self::assertStringContainsString('<strong>B-1000</strong>', $done);
+        self::assertStringNotContainsString('Zu Deinen Bestellungen', $done);
+        self::assertCount(1, FakeShop::$guests);
+        self::assertSame('erika@example.test', FakeShop::$guests[0]->email);
+        self::assertSame('Erika Musterfrau', FakeShop::$guests[0]->name());
+        self::assertSame([['productId' => '21', 'quantity' => 1, 'amount' => 7500]], FakeShop::placed()[0]->lines->toList());
+        self::assertStringContainsString('Der Warenkorb ist leer.', $this->html('/warenkorb'));
+    }
+
+    public function testAGuestPaysOnlineAndComesBack(): void
+    {
+        FakeShop::$guestOrders = true;
+        FakeShop::$onlinePayment = true;
+        FakeShop::$products['21'] = FakeShop::voucher('21', 'Geschenkgutschein');
+        $this->runner()->run(new SyncCatalog(full: true));
+        $this->browse('/_shop/cart-add', ['product' => '21', 'amount' => '5000', '_return' => '/warenkorb']);
+        $guest = ['lastName' => 'Mustermann', 'street' => 'Musterweg 1', 'postalCode' => '12345', 'city' => 'Musterstadt', 'email' => 'max@example.test'];
+        $order = ['key' => 'checkout-online', 'expectedGross' => '5000', 'shippingMethod' => 'standard', 'paymentMethod' => 'paypal', 'consents' => ['terms'], 'customer' => $guest, '_return' => '/kasse'];
+
+        $placed = $this->browse('/_shop/order', $order);
+        $location = $placed->getHeaderLine('Location');
+        self::assertStringStartsWith('https://pay.example', $location, $this->html('/kasse'));
+        self::assertStringStartsWith('https://pay.example/checkout/o0?', $location);
+        self::assertStringContainsString(urlencode('https://example.org/_shop/payment/paypal?result=return'), $location);
+        self::assertStringContainsString(urlencode('https://example.org/_shop/payment/paypal?result=cancel'), $location);
+        self::assertSame('https://example.org/_shop/payment/paypal?result=return', FakeShop::placed()[0]->returnUrl);
+
+        // Given up at the provider: the order waits, the customer may pay again.
+        $cancelled = $this->browse('/_shop/payment/paypal?result=cancel');
+        self::assertSame('/kasse', $cancelled->getHeaderLine('Location'));
+        $page = $this->html('/kasse');
+        self::assertStringContainsString('Du hast die Zahlung abgebrochen. Deine Bestellung B-1000 wartet darauf.', $page);
+        self::assertStringContainsString('action="/_shop/payment/paypal"', $page);
+        self::assertStringContainsString('Jetzt bezahlen', $page);
+
+        $retry = $this->browse('/_shop/payment/paypal', ['_return' => '/kasse']);
+        self::assertStringStartsWith('https://pay.example/checkout/o0?', $retry->getHeaderLine('Location'));
+
+        // Back without paying.
+        FakeShop::$pays = false;
+        $this->browse('/_shop/payment/paypal?result=return');
+        self::assertStringContainsString('Die Zahlung wurde nicht abgeschlossen.', $this->html('/kasse'));
+
+        FakeShop::$pays = true;
+        $returned = $this->browse('/_shop/payment/paypal?result=return');
+        self::assertSame('/kasse', $returned->getHeaderLine('Location'));
+        self::assertStringContainsString('Vielen Dank für Deine Bestellung B-1000. Deine Zahlung ist eingegangen.', $this->html('/kasse'));
+        self::assertTrue(FakeShop::$payments['o0']->paid());
+
+        // Done: the way back leads to the checkout without a message.
+        $this->browse('/_shop/payment/paypal?result=return');
+        self::assertStringNotContainsString('B-1000', $this->html('/kasse'));
+    }
+
+    public function testWithoutGuestOrdersAGuestCannotOrder(): void
+    {
+        $this->browse('/_shop/cart-add', ['product' => $this->product, 'quantity' => '6', '_return' => '/warenkorb']);
+        self::assertStringContainsString('Bitte melde Dich an, um zu bestellen.', $this->html('/kasse'));
+
+        $this->browse('/_shop/order', ['key' => 'checkout-guest', 'expectedGross' => '7735', 'shippingMethod' => 'standard', 'paymentMethod' => 'invoice', 'consents' => ['terms'], 'customer' => ['lastName' => 'Mustermann', 'street' => 'Musterweg 1', 'postalCode' => '12345', 'city' => 'Musterstadt', 'email' => 'max@example.test'], '_return' => '/kasse']);
+        self::assertCount(0, FakeShop::placed());
+        self::assertStringContainsString('Bitte melde Dich im Shop an.', $this->html('/anmeldung'));
     }
 
     public function testATotalThatChangedIsNotOrdered(): void

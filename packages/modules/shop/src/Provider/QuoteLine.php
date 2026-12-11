@@ -14,7 +14,8 @@ namespace Frootbox\Shop\Provider;
 final readonly class QuoteLine
 {
     /**
-     * @param list<string> $problems e.g. "not-orderable", "quantity"
+     * @param list<string> $problems e.g. "not-orderable", "quantity", "amount"
+     * @param int|null     $amount   the value of a voucher in gross cents (decision 0406)
      */
     public function __construct(
         public string $productId,
@@ -24,5 +25,6 @@ final readonly class QuoteLine
         public UnitPrice $unit,
         public Amount $total,
         public array $problems = [],
+        public ?int $amount = null,
     ) {}
 }

@@ -85,6 +85,16 @@ final readonly class ShopChannel
     }
 
     /**
+     * Whether guests order without an account (decision 0406).
+     */
+    public function guestOrders(): bool
+    {
+        $channel = $this->get();
+
+        return null !== $channel && $channel->guestOrders;
+    }
+
+    /**
      * Whether prices show gross first; net while the shop does not answer.
      */
     public function grossFirst(): bool

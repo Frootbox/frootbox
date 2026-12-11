@@ -13,8 +13,12 @@ namespace Frootbox\Shop\Provider;
  */
 final readonly class Choice
 {
+    /**
+     * @param bool $online Whether the customer pays at the provider of the payment right after the order (decision 0406)
+     */
     public function __construct(
         public string $key,
         public string $title,
+        public bool $online = false,
     ) {}
 }

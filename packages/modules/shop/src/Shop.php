@@ -81,6 +81,29 @@ final readonly class Shop
         }
     }
 
+    /**
+     * For the signed-in customer, else as a guest without a token; the
+     * provider refuses a guest where the channel has no `guestOrders`.
+     *
+     * @template T
+     *
+     * @param callable(ShopProvider, string|null): T $call
+     *
+     * @return T
+     */
+    public function forVisitor(string $action, callable $call): mixed
+    {
+        $token = $this->session->token();
+
+        try {
+            return $this->call($action, static fn(ShopProvider $provider): mixed => $call($provider, $token));
+        } catch (SignedOut) {
+            $this->session->signOut();
+
+            throw self::signIn();
+        }
+    }
+
     public static function signIn(): AccessDeniedException
     {
         return new AccessDeniedException(new Message('Please sign in to the shop.'), true);

@@ -90,7 +90,41 @@ final readonly class ShopSession
     }
 
     /**
-     * @return array<int|string, int> pieces by product id of the provider
+     * Keeps the order a guest or customer still pays for, to complete the
+     * payment when they come back from its provider (decision 0406).
+     *
+     * @param array{order: string, number: string, method: string, language: string}|null $pending
+     */
+    public function setPendingPayment(?array $pending): void
+    {
+        if (null === $pending) {
+            $this->session->remove(self::PACKAGE, 'payment');
+
+            return;
+        }
+
+        $this->require();
+        $this->session->set(self::PACKAGE, 'payment', $pending);
+    }
+
+    /**
+     * @return array{order: string, number: string, method: string, language: string}|null
+     */
+    public function pendingPayment(): ?array
+    {
+        $data = $this->session->get(self::PACKAGE, 'payment');
+
+        if (!\is_array($data)) {
+            return null;
+        }
+
+        $strings = self::strings($data);
+
+        return isset($strings['order'], $strings['number'], $strings['method'], $strings['language']) ? ['order' => $strings['order'], 'number' => $strings['number'], 'method' => $strings['method'], 'language' => $strings['language']] : null;
+    }
+
+    /**
+     * @return array<int|string, int> pieces by key of the line (Lines::key())
      */
     public function cart(): array
     {

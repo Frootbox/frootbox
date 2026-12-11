@@ -42,3 +42,10 @@
   .shop-table td { padding: var(--space-3xs, 0.125rem) 0; border: 0; }
   .shop-table td:first-child { grid-column: 1 / -1; }
 }
+.shop-guest { gap: var(--space-s, 1rem); }
+.shop-guest__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-s, 1rem); }
+.shop-guest__wide { grid-column: 1 / -1; }
+.shop-choice__note { color: var(--color-muted, #57534e); }
+.shop-payment-instructions { padding: var(--space-s, 1rem); border-radius: var(--radius, 0.5rem); background: var(--color-surface, #f5f5f4); }
+.shop-payment-instructions p { margin: 0; }
+@container (inline-size < 30rem) { .shop-guest__grid { grid-template-columns: minmax(0, 1fr); } }

@@ -19,6 +19,7 @@ final readonly class ShopProduct
      * @param list<ShopImage> $images
      * @param string|null     $description plain text with line breaks or HTML, sanitised by the module
      * @param list<string>    $tags        tags at the provider, e.g. "startseite"; tags of the core after the sync
+     * @param VoucherOffer|null $voucher   set when the product is a voucher whose value the customer chooses (decision 0406)
      */
     public function __construct(
         public string $id,
@@ -37,5 +38,6 @@ final readonly class ShopProduct
         public int $minQuantity = 1,
         public int $quantityStep = 1,
         public array $tags = [],
+        public ?VoucherOffer $voucher = null,
     ) {}
 }

@@ -19,6 +19,8 @@ final readonly class CartLine
 {
     /**
      * @param list<string> $problems
+     * @param int|null     $amount   the value of a voucher in gross cents (decision 0406)
+     * @param string       $key      the key of the line in the cart (Lines::key())
      */
     public function __construct(
         public string $productId,
@@ -34,5 +36,7 @@ final readonly class CartLine
         public ?UnitPrice $unit = null,
         public ?Amount $total = null,
         public array $problems = [],
+        public ?int $amount = null,
+        public string $key = '',
     ) {}
 }

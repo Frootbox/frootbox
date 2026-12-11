@@ -32,13 +32,16 @@ use Frootbox\Shop\Customer\ResetPassword;
 use Frootbox\Shop\Customer\ShowCustomer;
 use Frootbox\Shop\Customer\SignIn;
 use Frootbox\Shop\Customer\SignOut;
+use Frootbox\Shop\Order\CompletePayment;
 use Frootbox\Shop\Order\ListInvoices;
 use Frootbox\Shop\Order\ListOrders;
 use Frootbox\Shop\Order\PlaceOrder;
 use Frootbox\Shop\Order\ShowInvoicePdf;
 use Frootbox\Shop\Order\ShowOrder;
+use Frootbox\Shop\Order\ShowPayment;
 use Frootbox\Shop\Website\FormHandler;
 use Frootbox\Shop\Website\InvoiceHandler;
+use Frootbox\Shop\Website\PaymentHandler;
 use Frootbox\Shop\Website\ShopTemplates;
 
 /**
@@ -73,11 +76,15 @@ final class ShopExtension implements Extension
         $registry->action(PlaceOrder::class);
         $registry->query(ListOrders::class);
         $registry->query(ShowOrder::class);
+        $registry->query(ShowPayment::class);
+        $registry->action(CompletePayment::class);
         $registry->query(ListInvoices::class);
         $registry->query(ShowInvoicePdf::class);
 
         $registry->get(InvoiceHandler::ROUTE, InvoiceHandler::class, 'frootbox.shop.invoice');
         $registry->post(FormHandler::ROUTE, FormHandler::class, 'frootbox.shop.form');
+        $registry->get(PaymentHandler::ROUTE, PaymentHandler::class, 'frootbox.shop.payment');
+        $registry->post(PaymentHandler::ROUTE, PaymentHandler::class, 'frootbox.shop.payment-restart');
 
         $registry->add(TemplateFunction::class, new TemplateFunction('shop_customer', ShopTemplates::class, 'customer'));
         $registry->add(TemplateFunction::class, new TemplateFunction('shop_cart', ShopTemplates::class, 'cart'));

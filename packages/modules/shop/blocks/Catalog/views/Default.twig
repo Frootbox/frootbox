@@ -33,7 +33,7 @@ fields:
           <strong class="shop-price__main">{{ product.price.main }}</strong>
           <span class="shop-price__note">{{ t(product.price.note) }}</span>
         </p>
-      {% elseif not signedIn and not pricesPublic and signIn %}
+      {% elseif not signedIn and not pricesPublic and signIn and not product.voucher %}
         <p class="shop-price shop-price--hidden"><a href="{{ signIn }}">{{ t('Sign in to see prices') }}</a></p>
       {% endif %}
       {% if product.price and product.price.tiers %}
@@ -41,7 +41,22 @@ fields:
       {% endif %}
       {% if product.stock.text %}<p class="shop-stock shop-stock--{{ product.stock.key }}">{{ t(product.stock.text) }}{% if product.deliveryTime %} · {{ product.deliveryTime }}{% endif %}</p>{% endif %}
       {% if product.quantityStep > 1 %}<p class="shop-product__pack">{{ t('Sold in packs of {quantity}', {quantity: product.quantityStep}) }}</p>{% endif %}
-      {% if product.orderable %}
+      {% if product.orderable and product.voucher %}
+        <form class="shop-add shop-voucher" method="post" action="/_shop/cart-add">
+          <input type="hidden" name="product" value="{{ product.id }}">
+          <input type="hidden" name="quantity" value="1">
+          {% for name, value in hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+          <fieldset class="shop-field shop-voucher__amounts"><legend>{{ t('Value of the voucher') }}</legend>
+            {% for amount in product.voucher.amounts %}<label class="shop-choice"><input type="radio" name="amount" value="{{ amount.cents }}"{% if loop.first %} checked{% endif %}> {{ amount.text }}</label>{% endfor %}
+            {% if product.voucher.free %}
+              <label class="shop-choice"><input type="radio" name="amount" value="custom"{% if not product.voucher.amounts %} checked{% endif %}> {{ t('Other amount') }}{% if product.voucher.min and product.voucher.max %} <small>({{ t('{min} to {max}', {min: product.voucher.min, max: product.voucher.max}) }})</small>{% elseif product.voucher.min %} <small>({{ t('from {min}', {min: product.voucher.min}) }})</small>{% endif %}</label>
+              <label class="shop-field shop-voucher__custom"><span class="shop-visually-hidden">{{ t('Other amount') }}</span><input type="text" name="customAmount" inputmode="decimal" placeholder="{{ t('e.g. 75') }}" value="{{ flash.values.customAmount ?? '' }}"></label>
+            {% endif %}
+            {% if flash.errors.amount ?? false %}<p class="shop-error">{{ flash.errors.amount }}</p>{% endif %}
+          </fieldset>
+          <button class="shop-button" type="submit">{{ t('Add to cart') }}</button>
+        </form>
+      {% elseif product.orderable %}
         <form class="shop-add" method="post" action="/_shop/cart-add">
           <input type="hidden" name="product" value="{{ product.id }}">
           {% for name, value in hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
@@ -92,7 +107,7 @@ fields:
           <strong class="shop-price__main">{{ item.price.main }}</strong>
           <span class="shop-price__note">{{ t(item.price.note) }}</span>
         </p>
-      {% elseif not signedIn and not pricesPublic and signIn %}
+      {% elseif not signedIn and not pricesPublic and signIn and not item.voucher %}
         <p class="shop-price shop-price--hidden"><a href="{{ signIn }}">{{ t('Sign in to see prices') }}</a></p>
       {% endif %}
             </div>

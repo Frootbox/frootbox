@@ -3451,6 +3451,7 @@ Action · public · cannot be undone
 |---|---|---|
 | `product` | string | The id of the product |
 | `quantity` | integer, optional |  |
+| `amount` | integer or null, optional | The value of a voucher in gross cents, from its tiers or within its range |
 
 ### `frootbox/shop/cart.show`
 
@@ -3579,7 +3580,7 @@ Query · public
 
 ### `frootbox/shop/order.place`
 
-Orders the cart of the signed-in customer at the shop; the same key again gives the same order
+Orders the cart at the shop, for the signed-in customer or, where the shop allows it, for a guest with name, email and billing address; the same key again gives the same order
 
 Action · public · cannot be undone
 
@@ -3593,6 +3594,10 @@ Action · public · cannot be undone
 | `reference` | string or null, optional |  |
 | `comment` | string or null, optional |  |
 | `consents` | array, optional | Keys of the legal texts the customer agreed to |
+| `customer` | null or object, optional | The guest who orders without an account: lastName, email, street, postalCode, city, and optionally salutation (mr, ms, diverse), firstName, company, addition, country (ISO 3166-1 alpha-2, default DE), phone; ignored for a signed-in customer |
+| `returnUrl` | string or null, optional | Where the provider of an online payment sends the customer afterwards; the website sets it |
+| `cancelUrl` | string or null, optional | Where the customer goes when giving up an online payment |
+| `language` | string or null, optional | The language of the customer, for the messages after the payment |
 
 ### `frootbox/shop/order.show`
 
@@ -3603,6 +3608,26 @@ Query · public
 | Input | Type | Description |
 |---|---|---|
 | `id` | string |  |
+
+### `frootbox/shop/payment.complete`
+
+Completes the online payment of an order after the customer came back from its provider; the same order again gives the same payment
+
+Action · public · cannot be undone
+
+| Input | Type | Description |
+|---|---|---|
+| `order` | string |  |
+
+### `frootbox/shop/payment.show`
+
+The payment of an order of the signed-in customer, or of the order the guest is paying for; with the address to pay at while it is pending
+
+Query · public
+
+| Input | Type | Description |
+|---|---|---|
+| `order` | string |  |
 
 ## frootbox/statistics
 

@@ -11,6 +11,7 @@ namespace Frootbox\Shop\Cart;
 use Frootbox\Core\Action\Action;
 use Frootbox\Core\Action\AsAction;
 use Frootbox\Core\Action\Schema\Description;
+use Frootbox\Shop\Provider\Lines;
 use Frootbox\Shop\ShopSession;
 
 /**
@@ -31,11 +32,12 @@ final readonly class UpdateCart implements Action
     {
         $session->require();
 
-        foreach ($this->quantities as $id => $quantity) {
-            $product = $carts->product((string) $id);
+        foreach ($this->quantities as $key => $quantity) {
+            [$id, $amount] = Lines::split($key);
+            $product = $carts->product($id);
 
             if (null !== $product && is_numeric($quantity)) {
-                $carts->set($product, max(0, (int) $quantity));
+                $carts->set($product, max(0, (int) $quantity), $amount);
             }
         }
 

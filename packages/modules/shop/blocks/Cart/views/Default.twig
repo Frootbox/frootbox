@@ -20,10 +20,10 @@ fields:
         <tbody>
           {% for line in lines %}
             <tr>
-              <td class="shop-table__product">{{ line.image }}<span><a href="{{ line.href }}">{{ line.title }}</a><br><small>{{ t('Item no.') }} {{ line.sku }}</small>{% for problem in line.problems %}<br><small class="shop-problem">{{ t(problem) }}</small>{% endfor %}</span></td>
-              <td><label><span class="shop-visually-hidden">{{ t('Quantity of {product}', {product: line.title}) }}</span><input type="number" name="quantities[{{ line.id }}]" value="{{ line.quantity }}" min="0" step="{{ line.quantityStep }}" inputmode="numeric"></label></td>
+              <td class="shop-table__product">{{ line.image }}<span><a href="{{ line.href }}">{{ line.title }}</a>{% if line.amount %} · {{ t('Value {amount}', {amount: line.amount}) }}{% endif %}<br><small>{{ t('Item no.') }} {{ line.sku }}</small>{% for problem in line.problems %}<br><small class="shop-problem">{{ t(problem) }}</small>{% endfor %}</span></td>
+              <td><label><span class="shop-visually-hidden">{{ t('Quantity of {product}', {product: line.title}) }}</span><input type="number" name="quantities[{{ line.key }}]" value="{{ line.quantity }}" min="0" step="{{ line.quantityStep }}" inputmode="numeric"></label></td>
               {% if totals %}<td class="shop-table__number">{{ line.unit }}</td><td class="shop-table__number">{{ line.total }}</td>{% endif %}
-              <td><button class="shop-link" type="submit" name="quantities[{{ line.id }}]" value="0">{{ t('Remove') }}</button></td>
+              <td><button class="shop-link" type="submit" name="quantities[{{ line.key }}]" value="0">{{ t('Remove') }}</button></td>
             </tr>
           {% endfor %}
         </tbody>
@@ -39,7 +39,7 @@ fields:
       </dl>
       {% if totals.minimumMissing %}<p class="shop-flash">{{ t('{amount} are missing to the minimum order.', {amount: totals.minimumMissing}) }}</p>{% endif %}
       {% if checkout and totals.valid %}<p><a class="shop-button" href="{{ checkout }}">{{ t('To the checkout') }}</a></p>{% endif %}
-    {% elseif not signedIn and signIn %}
+    {% elseif not signedIn and signIn and not guestOrders %}
       <p class="shop-hint"><a href="{{ signIn }}">{{ pricesPublic ? t('Sign in to order') : t('Sign in to see prices and to order') }}</a></p>
     {% endif %}
   {% else %}

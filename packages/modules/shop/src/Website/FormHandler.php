@@ -42,9 +42,9 @@ final readonly class FormHandler implements RequestHandlerInterface
         'request-reset' => ['frootbox/shop/customer.request-reset', ['email']],
         'reset-password' => ['frootbox/shop/customer.reset-password', ['email', 'token', 'password']],
         'change-password' => ['frootbox/shop/customer.change-password', ['currentPassword', 'password']],
-        'cart-add' => ['frootbox/shop/cart.add', ['product', 'quantity']],
+        'cart-add' => ['frootbox/shop/cart.add', ['product', 'quantity', 'amount']],
         'cart-update' => ['frootbox/shop/cart.update', ['quantities']],
-        'order' => ['frootbox/shop/order.place', ['shippingMethod', 'paymentMethod', 'expectedGross', 'key', 'deliveryAddressId', 'reference', 'comment', 'consents']],
+        'order' => ['frootbox/shop/order.place', ['shippingMethod', 'paymentMethod', 'expectedGross', 'key', 'deliveryAddressId', 'reference', 'comment', 'consents', 'customer']],
     ];
 
     /** Fields never kept for the next page. */
@@ -110,6 +110,24 @@ final readonly class FormHandler implements RequestHandlerInterface
     }
 
     /**
+     * An amount in euros as the customer types it, e.g. "50", "50,00" or
+     * "1.250,50", in cents; null when it is no amount.
+     */
+    public static function cents(string $text): ?int
+    {
+        $text = str_replace([' ', '€', 'EUR'], '', trim($text));
+
+        if (1 === preg_match('/^\d{1,3}(\.\d{3})*(,\d{1,2})?$/', $text) || 1 === preg_match('/^\d+(,\d{1,2})?$/', $text)) {
+            $text = str_replace('.', '', $text);
+            $text = str_replace(',', '.', $text);
+        } elseif (1 !== preg_match('/^\d+(\.\d{1,2})?$/', $text)) {
+            return null;
+        }
+
+        return (int) round((float) $text * 100);
+    }
+
+    /**
      * The input of the action from the fields of the form.
      *
      * @param list<string>         $fields
@@ -126,6 +144,18 @@ final readonly class FormHandler implements RequestHandlerInterface
 
             if ('consents' === $field || 'quantities' === $field) {
                 $input[$field] = \is_array($value) ? $value : [];
+            } elseif ('customer' === $field) {
+                if (\is_array($value)) {
+                    $input[$field] = $value;
+                }
+            } elseif ('amount' === $field) {
+                // The value of a voucher: a tier in cents, or an amount the customer typed in euros.
+                $custom = $body['customAmount'] ?? null;
+                $cents = \is_string($custom) && '' !== trim($custom) && (!\is_string($value) || '' === $value || 'custom' === $value) ? self::cents($custom) : (is_numeric($value) ? (int) $value : null);
+
+                if (null !== $cents) {
+                    $input[$field] = $cents;
+                }
             } elseif ('quantity' === $field || 'expectedGross' === $field) {
                 $input[$field] = is_numeric($value) ? (int) $value : ('quantity' === $field ? 1 : 0);
             } elseif (\is_string($value) && '' !== $value) {
@@ -136,6 +166,11 @@ final readonly class FormHandler implements RequestHandlerInterface
         if ('request-reset' === $form) {
             $uri = $request->getUri();
             $input['returnUrl'] = $uri->getScheme() . '://' . $uri->getAuthority() . (string) parse_url($back, \PHP_URL_PATH);
+        }
+
+        if ('order' === $form) {
+            [$input['returnUrl'], $input['cancelUrl']] = PaymentHandler::urls($request, \is_string($input['paymentMethod'] ?? null) ? $input['paymentMethod'] : '');
+            $input['language'] = \is_string($body['_language'] ?? null) ? $body['_language'] : null;
         }
 
         return $input;
@@ -157,8 +192,14 @@ final readonly class FormHandler implements RequestHandlerInterface
             default => null,
         };
 
+        if ('order' === $form && $result instanceof OrderSummary && null !== $result->payment?->redirectUrl && !$result->payment->paid()) {
+            // The customer pays at the provider now; the message waits for the way back (decision 0406).
+            return $result->payment->redirectUrl;
+        }
+
         if (null !== $message) {
-            $this->session->flash($form, $this->translate($language, $message), success: true);
+            $values = 'order' === $form && $result instanceof OrderSummary ? array_filter(['number' => $result->number, 'instructions' => $result->payment?->instructions, 'paymentReference' => $result->payment?->reference], static fn(?string $value): bool => null !== $value && '' !== $value) : [];
+            $this->session->flash($form, $this->translate($language, $message), [], $values, true);
         }
 
         $next = \is_string($body['_success'] ?? null) ? self::back($body['_success']) : null;
@@ -193,8 +234,19 @@ final readonly class FormHandler implements RequestHandlerInterface
         $kept = [];
 
         foreach ($input as $field => $value) {
-            if (!\in_array($field, self::SECRET, true) && (\is_string($value) || \is_int($value))) {
+            if (\in_array($field, self::SECRET, true)) {
+                continue;
+            }
+
+            if (\is_string($value) || \is_int($value)) {
                 $kept[$field] = (string) $value;
+            } elseif (\is_array($value) && 'customer' === $field) {
+                // The fields of a guest, e.g. "customer.email".
+                foreach ($value as $name => $nested) {
+                    if (\is_string($nested)) {
+                        $kept[$field . '.' . $name] = $nested;
+                    }
+                }
             }
         }
 

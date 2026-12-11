@@ -26,6 +26,7 @@ use Frootbox\Shop\Catalog\Products;
 use Frootbox\Shop\Catalog\ProviderText;
 use Frootbox\Shop\Provider\Price;
 use Frootbox\Shop\ShopSession;
+use Frootbox\Shop\Website\Money;
 use Frootbox\Shop\Website\ShopChannel;
 use Frootbox\Shop\Website\ShopPages;
 use Frootbox\Shop\Website\ShopRendering;
@@ -266,7 +267,33 @@ final readonly class Catalog implements BlockController
             'orderable' => $product->orderable,
             'minQuantity' => $product->minQuantity,
             'quantityStep' => $product->quantityStep,
-            'price' => null === $price ? null : $this->rendering->price($price, $context->language),
+            'price' => null === $price || null !== $product->voucher ? null : $this->rendering->price($price, $context->language),
+            'voucher' => $this->voucher($product, $context->language),
+        ];
+    }
+
+    /**
+     * The values of a voucher to choose from (decision 0406).
+     *
+     * @return array{amounts: list<array{cents: int, text: string}>, free: bool, min: string|null, max: string|null, minCents: int|null, maxCents: int|null}|null
+     */
+    private function voucher(Product $product, string $language): ?array
+    {
+        $offer = $product->voucher();
+
+        if (null === $offer) {
+            return null;
+        }
+
+        $currency = $this->rendering->currency();
+
+        return [
+            'amounts' => array_map(static fn(int $cents): array => ['cents' => $cents, 'text' => Money::cents($cents, $currency, $language)], $offer->amounts),
+            'free' => $offer->free,
+            'min' => null === $offer->min ? null : Money::cents($offer->min, $currency, $language),
+            'max' => null === $offer->max ? null : Money::cents($offer->max, $currency, $language),
+            'minCents' => $offer->min,
+            'maxCents' => $offer->max,
         ];
     }
 

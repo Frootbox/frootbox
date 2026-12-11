@@ -1,6 +1,6 @@
 {# frootbox
 title: Checkout
-description: The checkout of the shop for a signed-in customer with delivery address, shipping, payment, the legal texts and the order.
+description: The checkout of the shop with delivery address, shipping, payment, the legal texts and the order; for a signed-in customer or, where the shop allows it, for a guest with name, email and billing address.
 group: list
 keywords: [Shop, Checkout, Order]
 query: [shipping, address]
@@ -9,7 +9,15 @@ fields:
 #}
 <div class="shop-checkout">
   {{ heading('title', 0, {class: 'shop-checkout__title'}) }}
-  {% if flash %}<p class="shop-flash{% if flash.success %} shop-flash--success{% endif %}" role="{{ flash.success ? 'status' : 'alert' }}">{{ flash.message }}{% if flash.success and account %} <a href="{{ account }}">{{ t('To your orders') }}</a>{% endif %}</p>{% endif %}
+  {% if flash %}
+    <p class="shop-flash{% if flash.success %} shop-flash--success{% endif %}" role="{{ flash.success ? 'status' : 'alert' }}">{{ flash.message }}{% if flash.success and account and not guest %} <a href="{{ account }}">{{ t('To your orders') }}</a>{% endif %}</p>
+    {% if flash.values.instructions is defined %}<div class="shop-payment-instructions"><p><strong>{{ t('How to pay') }}</strong></p>{% for line in flash.values.instructions|split('\n') %}{% if line|trim %}<p>{{ line }}</p>{% endif %}{% endfor %}{% if flash.values.paymentReference is defined %}<p>{{ t('Reference for the payment:') }} <strong>{{ flash.values.paymentReference }}</strong></p>{% endif %}</div>{% endif %}
+    {% if flash.values.retry is defined %}
+      <form class="shop-payment-retry" method="post" action="/_shop/payment/{{ flash.values.retry|url_encode }}">
+        <p><button class="shop-button" type="submit">{{ t('Pay now') }}</button></p>
+      </form>
+    {% endif %}
+  {% endif %}
   {% if state == 'signed-out' %}
     <p class="shop-hint">{{ t('Please sign in to order.') }}{% if signIn %} <a href="{{ signIn }}">{{ t('Sign in') }}</a>{% endif %}</p>
   {% elseif state == 'error' %}
@@ -35,7 +43,7 @@ fields:
     </form>
     <table class="shop-table">
       <thead><tr><th scope="col">{{ t('Product') }}</th><th scope="col" class="shop-table__number">{{ t('Quantity') }}</th><th scope="col" class="shop-table__number">{{ t('Unit price') }}</th><th scope="col" class="shop-table__number">{{ t('Total') }}</th></tr></thead>
-      <tbody>{% for line in lines %}<tr><td>{{ line.title }}<br><small>{{ t('Item no.') }} {{ line.sku }}</small>{% for problem in line.problems %}<br><small class="shop-problem">{{ t(problem) }}</small>{% endfor %}</td><td class="shop-table__number">{{ line.quantity }}</td><td class="shop-table__number">{{ line.unit }}</td><td class="shop-table__number">{{ line.total }}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for line in lines %}<tr><td>{{ line.title }}{% if line.amount %} · {{ t('Value {amount}', {amount: line.amount}) }}{% endif %}<br><small>{{ t('Item no.') }} {{ line.sku }}</small>{% for problem in line.problems %}<br><small class="shop-problem">{{ t(problem) }}</small>{% endfor %}</td><td class="shop-table__number">{{ line.quantity }}</td><td class="shop-table__number">{{ line.unit }}</td><td class="shop-table__number">{{ line.total }}</td></tr>{% endfor %}</tbody>
     </table>
     <dl class="shop-totals">
       <dt>{{ t('Goods') }}</dt><dd>{{ totals.goods.net }}</dd>
@@ -50,9 +58,31 @@ fields:
       <input type="hidden" name="expectedGross" value="{{ expectedGross }}">
       {% for item in addresses %}{% if item.current %}<input type="hidden" name="deliveryAddressId" value="{{ item.id }}">{% endif %}{% endfor %}
       {% for method in shippingMethods %}{% if method.current %}<input type="hidden" name="shippingMethod" value="{{ method.key }}">{% endif %}{% endfor %}
-      {% if customer.billing %}<p class="shop-address"><strong>{{ t('Billing address') }}</strong><br>{% for line in customer.billing %}{{ line }}<br>{% endfor %}</p>{% endif %}
+      {% if guest %}
+        <fieldset class="shop-field shop-guest"><legend>{{ t('Your details') }}</legend>
+          <div class="shop-guest__grid">
+            <label class="shop-field"><span>{{ t('Salutation') }}</span>
+              <select name="customer[salutation]">
+                <option value="">{{ t('Please choose') }}</option>
+                {% for item in salutations %}<option value="{{ item.key }}"{% if (values['customer.salutation'] ?? '') == item.key %} selected{% endif %}>{{ t(item.title) }}</option>{% endfor %}
+              </select>
+            </label>
+            <label class="shop-field"><span>{{ t('First name') }}</span><input type="text" name="customer[firstName]" maxlength="100" autocomplete="given-name" value="{{ values['customer.firstName'] ?? '' }}"></label>
+            <label class="shop-field"><span>{{ t('Last name') }} *</span><input type="text" name="customer[lastName]" maxlength="100" required autocomplete="family-name" value="{{ values['customer.lastName'] ?? '' }}">{% if errors['customer/lastName'] is defined %}<small class="shop-error">{{ errors['customer/lastName'] }}</small>{% endif %}</label>
+            <label class="shop-field shop-guest__wide"><span>{{ t('Company') }}</span><input type="text" name="customer[company]" maxlength="200" autocomplete="organization" value="{{ values['customer.company'] ?? '' }}"></label>
+            <label class="shop-field shop-guest__wide"><span>{{ t('Street and number') }} *</span><input type="text" name="customer[street]" maxlength="200" required autocomplete="street-address" value="{{ values['customer.street'] ?? '' }}">{% if errors['customer/street'] is defined %}<small class="shop-error">{{ errors['customer/street'] }}</small>{% endif %}</label>
+            <label class="shop-field shop-guest__wide"><span>{{ t('Address addition') }}</span><input type="text" name="customer[addition]" maxlength="200" value="{{ values['customer.addition'] ?? '' }}"></label>
+            <label class="shop-field"><span>{{ t('Postal code') }} *</span><input type="text" name="customer[postalCode]" maxlength="20" required autocomplete="postal-code" value="{{ values['customer.postalCode'] ?? '' }}">{% if errors['customer/postalCode'] is defined %}<small class="shop-error">{{ errors['customer/postalCode'] }}</small>{% endif %}</label>
+            <label class="shop-field"><span>{{ t('City') }} *</span><input type="text" name="customer[city]" maxlength="100" required autocomplete="address-level2" value="{{ values['customer.city'] ?? '' }}">{% if errors['customer/city'] is defined %}<small class="shop-error">{{ errors['customer/city'] }}</small>{% endif %}</label>
+            <input type="hidden" name="customer[country]" value="{{ values['customer.country'] ?? 'DE' }}">
+            <label class="shop-field shop-guest__wide"><span>{{ t('Email') }} *</span><input type="email" name="customer[email]" maxlength="200" required autocomplete="email" value="{{ values['customer.email'] ?? '' }}">{% if errors['customer/email'] is defined %}<small class="shop-error">{{ errors['customer/email'] }}</small>{% endif %}</label>
+            <label class="shop-field shop-guest__wide"><span>{{ t('Phone') }}</span><input type="tel" name="customer[phone]" maxlength="50" autocomplete="tel" value="{{ values['customer.phone'] ?? '' }}"></label>
+          </div>
+        </fieldset>
+      {% elseif customer.billing %}<p class="shop-address"><strong>{{ t('Billing address') }}</strong><br>{% for line in customer.billing %}{{ line }}<br>{% endfor %}</p>{% endif %}
       <fieldset class="shop-field"><legend>{{ t('Payment') }}</legend>
-        {% for method in paymentMethods %}<label class="shop-choice"><input type="radio" name="paymentMethod" value="{{ method.key }}" required{% if loop.first %} checked{% endif %}> {{ method.title }}</label>{% endfor %}
+        {% for method in paymentMethods %}<label class="shop-choice"><input type="radio" name="paymentMethod" value="{{ method.key }}" required{% if (values.paymentMethod ?? paymentMethods[0].key) == method.key %} checked{% endif %}> {{ method.title }}{% if method.online %} <small class="shop-choice__note">{{ t('You pay right after the order.') }}</small>{% endif %}</label>{% endfor %}
+        {% if errors.paymentMethod ?? false %}<p class="shop-error">{{ errors.paymentMethod }}</p>{% endif %}
       </fieldset>
       <label class="shop-field"><span>{{ t('Your order reference') }}</span><input type="text" name="reference" maxlength="100" value="{{ values.reference ?? '' }}"></label>
       <label class="shop-field"><span>{{ t('Comment on the order') }}</span><textarea name="comment" maxlength="2000" rows="3">{{ values.comment ?? '' }}</textarea></label>
