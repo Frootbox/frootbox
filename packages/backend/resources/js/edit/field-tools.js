@@ -119,6 +119,20 @@ registerFieldTools('file', (field, bar) => {
     ];
 });
 
+// Raw HTML opens a dialog, only for those with the permission (decision 0403).
+registerFieldTools('html', (field, bar) => {
+    const labels = bar.labels;
+
+    if (!bar.config.mayEditHtml) {
+        return [];
+    }
+
+    return [
+        { icon: 'code', label: labels.editHtml, run: () => bar.editing?.editHtml(field) },
+        ...(removable(field) ? [{ icon: 'trash', label: labels.removeHtml, run: () => bar.editing?.save(field, null), tone: 'danger' }] : []),
+    ];
+});
+
 registerFieldTools('icon', (field, bar) => {
     const labels = bar.labels;
 

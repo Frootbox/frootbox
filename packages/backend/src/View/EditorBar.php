@@ -19,6 +19,7 @@ use Frootbox\Core\Asset\PublicAssets;
 use Frootbox\Core\Component\Option;
 use Frootbox\Core\Config\Config;
 use Frootbox\Core\Design\DesignPage;
+use Frootbox\Core\Field\Types\HtmlType;
 use Frootbox\Core\I18n\Translator;
 use Frootbox\Core\Language\Direction;
 use Frootbox\Core\Language\Languages;
@@ -31,6 +32,7 @@ use Frootbox\Core\ObjectField\MarkedObjects;
 use Frootbox\Core\Page\EditMode;
 use Frootbox\Core\Page\PageDetails;
 use Frootbox\Core\Page\PageStatus;
+use Frootbox\Core\Page\RestrictedFields;
 use Frootbox\Core\Page\ShowPage;
 use Frootbox\Core\Page\ShowPageTree;
 use Frootbox\Core\Routing\Router;
@@ -60,7 +62,8 @@ final readonly class EditorBar
      * outlines and labels are drawn by the bar, not here.
      */
     private const string PAGE_CSS = 'fb-field,fb-area,fb-list,[data-fb-field]{outline:none}'
-        . 'fb-field[data-fb-type="richtext"],fb-field[data-fb-type="table"],fb-area,fb-list{display:block}'
+        . 'fb-field[data-fb-type="richtext"],fb-field[data-fb-type="table"],fb-field[data-fb-type="html"],fb-area,fb-list{display:block}'
+        . 'fb-field[data-fb-type="html"]{cursor:pointer}'
         . 'fb-area[data-fb-empty],fb-list[data-fb-empty]{display:grid;place-items:center;min-block-size:4rem;cursor:pointer}'
         . 'fb-area[data-fb-empty]::before,fb-list[data-fb-empty]::before{content:attr(data-fb-hint);opacity:.6;font:inherit}'
         . 'fb-missing{display:block;padding:1rem;border:1px dashed currentColor;opacity:.7}'
@@ -87,6 +90,7 @@ final readonly class EditorBar
         private Config $config,
         private Definitions $definitions,
         private ThemeChain $themes,
+        private RestrictedFields $restricted,
     ) {}
 
     public function __invoke(BuildingHead $event): void
@@ -123,6 +127,8 @@ final readonly class EditorBar
             'mayUpload' => $this->permissions->can('media.create'),
             'mayReplace' => $this->permissions->can('media.replace'),
             'mayUpdateMedia' => $this->permissions->can('media.update'),
+            // Raw HTML needs a permission of its own, everywhere or in the branch of this page (decision 0403).
+            'mayEditHtml' => $this->restricted->may(HtmlType::PERMISSION, $id),
             'site' => $this->site(),
             // The navigations of the theme, changed on the website (decision 0349).
             'navigations' => $this->navigations($event->head->language),
@@ -578,6 +584,12 @@ final readonly class EditorBar
             'apply' => $t('Apply'),
             'removeLink' => $t('Remove the link'),
             'editLink' => $t('Edit the link'),
+            // Raw HTML in a dialog (decision 0403).
+            'html' => $t('HTML'),
+            'editHtml' => $t('Edit the HTML'),
+            'htmlHint' => $t('The HTML appears on the page as entered. Scripts and frames in it run for every visitor without asking for consent.'),
+            'htmlLocked' => $t('Only people with the permission to edit raw HTML may change it.'),
+            'removeHtml' => $t('Remove the HTML'),
             'openLink' => $t('Open the link'),
             'openLinkHint' => $t('Open the link, also with Ctrl-click or Cmd-click on it'),
             'fieldTools' => $t('Field {field}'),

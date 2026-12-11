@@ -15,6 +15,11 @@ the draft. If a change cannot be saved, for example without a
 connection, this browser keeps it. The next time you open the page,
 the status offers it again: **Save them now** or **Discard**.
 
+The block **HTML** shows raw HTML exactly as entered, e.g. a privacy
+policy from a generator or the embed code of a service. A click on it
+opens a text area. Scripts in it run for every visitor, so only people
+with the permission to edit raw HTML can change it.
+
 ## Arrange blocks
 
 A page consists of blocks such as a teaser, a gallery or a quote. Use

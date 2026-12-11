@@ -193,6 +193,7 @@ export class EditorBar extends LitElement {
         current: { state: true },
         undo: { state: true },
         link: { state: true },
+        htmlEdit: { state: true },
         toolbar: { state: true },
         menu: { state: true },
         flash: { state: true },
@@ -672,6 +673,30 @@ export class EditorBar extends LitElement {
 
         dialog.link .file { justify-self: start; }
 
+        /* Raw HTML in a text area with a fixed-width font (decision 0403). */
+        dialog.html { inline-size: min(calc(100vw - 2 * var(--fb-space-4)), var(--fb-size-dialog-wide, 48rem)); }
+
+        dialog.html textarea {
+            min-block-size: 14rem;
+            padding: var(--fb-space-2) var(--fb-space-3);
+            border: var(--fb-size-border) solid var(--fb-border-strong);
+            border-radius: var(--fb-radius-md);
+            background: var(--fb-surface);
+            color: inherit;
+            font-family: var(--fb-font-mono, ui-monospace, monospace);
+            font-size: var(--fb-text-sm);
+            font-weight: var(--fb-weight-regular);
+            line-height: 1.5;
+            resize: vertical;
+            tab-size: 2;
+            white-space: pre;
+        }
+
+        dialog.html textarea:focus-visible {
+            outline: var(--fb-size-focus) solid var(--fb-focus);
+            outline-offset: var(--fb-size-focus-offset);
+        }
+
         .actions { display: flex; flex-wrap: wrap; gap: var(--fb-space-2); justify-content: flex-end; }
         .actions .open { margin-inline-end: auto; }
 
@@ -726,6 +751,7 @@ export class EditorBar extends LitElement {
         this.current = null;
         this.undo = [];
         this.link = null;
+        this.htmlEdit = null;
         this.toolbar = null;
         this.menu = false;
         this.flash = false;
@@ -939,7 +965,7 @@ export class EditorBar extends LitElement {
 
         const arranging = this.arranging;
 
-        return html`${this.outlines()}${this.config.editing ? this.comments.pins() : nothing}${this.comments.pickHint()}${arranging?.tools() ?? nothing}${arranging?.entryTools() ?? nothing}${this.toolbarView()}${arranging?.panelView() ?? nothing}${this.design.view()}${this.pagePanel.view()}${this.navigationPanel.view()}${this.comments.view()}${this.outline.view()}${this.collapsed ? this.round() : this.bar()}${arranging?.pickerDialog() ?? nothing}${this.linkDialog()}${this.media.dialog()}${this.icons.dialog()}${this.share.dialog()}`;
+        return html`${this.outlines()}${this.config.editing ? this.comments.pins() : nothing}${this.comments.pickHint()}${arranging?.tools() ?? nothing}${arranging?.entryTools() ?? nothing}${this.toolbarView()}${arranging?.panelView() ?? nothing}${this.design.view()}${this.pagePanel.view()}${this.navigationPanel.view()}${this.comments.view()}${this.outline.view()}${this.collapsed ? this.round() : this.bar()}${arranging?.pickerDialog() ?? nothing}${this.linkDialog()}${this.htmlDialog()}${this.media.dialog()}${this.icons.dialog()}${this.share.dialog()}`;
     }
 
     round() {
@@ -2145,6 +2171,51 @@ export class EditorBar extends LitElement {
                 </div>
             </form>
         </dialog>`;
+    }
+
+    /**
+     * Raw HTML of a field in a dialog (decision 0403). value: the stored
+     * string; apply(html) and remove() save, done() gives the focus back.
+     */
+    openHtml(options) {
+        this.htmlEdit = { ...options, text: options.value ?? '' };
+        this.updateComplete.then(() => {
+            this.renderRoot.querySelector('dialog.html')?.showModal();
+            this.renderRoot.querySelector('dialog.html textarea')?.focus();
+        });
+    }
+
+    htmlDialog() {
+        const edit = this.htmlEdit;
+
+        if (!edit) {
+            return nothing;
+        }
+
+        const labels = this.labels;
+
+        return html`<dialog class="html" aria-labelledby="fb-html-title" @cancel=${(event) => { event.preventDefault(); this.closeHtml(); }}>
+            <form @submit=${(event) => { event.preventDefault(); this.closeHtml(() => edit.apply(this.htmlEdit?.text ?? edit.text)); }}>
+                <h2 id="fb-html-title">${labels.html}</h2>
+                <label>${labels.html}
+                    <textarea rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="fb-html-hint" .value=${edit.text}
+                        @input=${(event) => { this.htmlEdit = { ...this.htmlEdit, text: event.target.value }; }}></textarea></label>
+                <p class="hint" id="fb-html-hint">${labels.htmlHint}</p>
+                <div class="actions">
+                    ${edit.optional ? html`<button type="button" class="danger" @click=${() => this.closeHtml(edit.remove)}>${labels.removeHtml}</button>` : nothing}
+                    <button type="button" @click=${() => this.closeHtml()}>${labels.cancel}</button>
+                    <button type="submit" class="primary">${labels.apply}</button>
+                </div>
+            </form>
+        </dialog>`;
+    }
+
+    closeHtml(then = null) {
+        const edit = this.htmlEdit;
+        this.renderRoot.querySelector('dialog.html')?.close();
+        this.htmlEdit = null;
+        then?.();
+        edit?.done?.();
     }
 
     applyLink(page, query, file = null) {

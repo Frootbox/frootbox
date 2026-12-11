@@ -264,6 +264,9 @@ export class Editing {
         } else if (type === 'icon' && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault();
             this.editIcon(element);
+        } else if (type === 'html' && event.key === 'Enter') {
+            event.preventDefault();
+            this.editHtml(element);
         } else if (['richtext', 'table'].includes(type) && event.key === 'F10' && event.altKey) {
             // Alt+F10 reaches the toolbar from the keyboard.
             event.preventDefault();
@@ -303,6 +306,10 @@ export class Editing {
         } else if (element?.dataset.fbType === 'icon') {
             event.preventDefault();
             this.editIcon(element);
+        } else if (element?.dataset.fbType === 'html') {
+            // Nothing in raw HTML does anything in the editing mode, the field opens instead.
+            event.preventDefault();
+            this.editHtml(element);
         }
     }
 
@@ -420,7 +427,7 @@ export class Editing {
 
             if (twin.dataset.fbPart !== undefined) {
                 twin.innerHTML = data.parts?.[twin.dataset.fbPart] ?? '';
-            } else if (['link', 'image', 'video', 'icon', 'file'].includes(twin.dataset.fbType)) {
+            } else if (['link', 'image', 'video', 'icon', 'file', 'html'].includes(twin.dataset.fbType)) {
                 twin.innerHTML = data.html;
             } else if (restored) {
                 this.show(twin, data);
@@ -432,6 +439,11 @@ export class Editing {
         // A field publishing found missing is no longer marked once it has a value (decision 0143).
         if (data.value !== null) {
             this.bar.solved(element);
+        }
+
+        // A script in raw HTML runs only in a page the browser parses itself (decision 0403).
+        if (element.dataset.fbType === 'html' && /<script\b/i.test(data.html ?? '')) {
+            location.reload();
         }
 
         return true;
@@ -530,6 +542,21 @@ export class Editing {
             // A part, or a button at the field: "alt" or "focus" (decision 0346).
             focus: start ?? element.dataset.fbPart ?? null,
             apply: (value) => this.save(element, value),
+            remove: () => this.save(element, null),
+            done: () => element.focus(),
+        });
+    }
+
+    /** Raw HTML in a dialog with a text area (decision 0403); without the permission nothing opens. */
+    editHtml(element) {
+        if (!this.bar.config.mayEditHtml) {
+            return;
+        }
+
+        this.bar.openHtml({
+            value: this.savedValue(element) ?? '',
+            optional: element.hasAttribute('data-fb-optional') && this.savedValue(element) !== null,
+            apply: (html) => this.save(element, html.trim() === '' ? null : html),
             remove: () => this.save(element, null),
             done: () => element.focus(),
         });
