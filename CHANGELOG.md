@@ -28,6 +28,13 @@ backend's own templates, styles and scripts are not part of it.
   editor bar opens such a field in a dialog with a text area. The base
   theme gets the block **HTML** under Structure.
 - SEO: the company behind a website as structured data on the start page, from the new settings "Company": type of schema.org, address, phone, opening hours or the service area, coordinates, logo and profiles.
+- Migrate Frootbox 1: `needs` of a rule also checks an option, so a
+  block in `then` can depend on a widget in the text, e.g. a video at
+  YouTube; `children: true` on a navigation gives each page the pages
+  below it; an address listed under `replace` also changes links;
+  entries of type `Telephone` become phone entries; entries of another
+  language stay out.
+- Theme Base: the slider takes up to 30 images.
 - Core: themes name text sizes under `text-sizes`, with values from
   their tokens; editors give a paragraph of rich text one of them under
   **Text style** in the toolbar. The field type `richtext` limits them

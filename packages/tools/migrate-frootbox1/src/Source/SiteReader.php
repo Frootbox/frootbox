@@ -280,6 +280,7 @@ final readonly class SiteReader
                 Row::string($row, 'className'),
                 Row::json($row, 'config'),
                 self::shown($row),
+                Row::string($row, 'language'),
             );
         }
 

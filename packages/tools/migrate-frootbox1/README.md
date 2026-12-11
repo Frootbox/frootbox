@@ -92,6 +92,7 @@ page:                               # fields of the page itself, as a block on t
     height: { value: '{config.variables.bannerStyle}', map: { big-header: large, small-header: small } }
 navigations:
   BannerMain: main                  # a navigation of Frootbox 1: one of Frootbox 2
+  BannerSub: { name: top, children: true }   # each page with the pages below it, as the old template showed them
   footer:                           # or the items of one of Frootbox 2, e.g. where
     - { type: target, target: '{page:2}' }   # Frootbox 1 showed the page tree
     - { type: pages, target: '{page:3}', depth: 1 }
@@ -202,7 +203,9 @@ In rich text the lines of a paragraph without formatting count as one
 text with `\n` between them, so an old text may span lines, e.g.
 `"Old Street 1\n12345 Town"` changes the town only below that street.
 `\n` in a new text becomes a line break; a line, paragraph
-or list item that a change leaves empty goes away. A new text is not
+or list item that a change leaves empty goes away. A link whose address
+is listed takes the new one, e.g. `'/old-path': '{page:4}'` for a path
+Frootbox 1 never had as a page. A new text is not
 changed again by another entry. The fields of the website under `site`
 are written as they should be and are not changed.
 

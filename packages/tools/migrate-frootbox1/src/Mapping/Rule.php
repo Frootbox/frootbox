@@ -22,7 +22,7 @@ final readonly class Rule
      * @param array<string, string|null>  $widgets Type of a widget in the text → image field of the block, or "list.#.image" for all its files
      * @param bool                        $form    The plugin shows a form of Frootbox 1, which becomes a form of frootbox/forms
      * @param string|null                 $plugin  The page shows this plugin of Frootbox 2 in its default space, e.g. "frootbox/shop/product"; "block" may then be left out
-     * @param list<string>                $needs   Fields of the block that must get a value, else the block is left out, e.g. the images of a slider
+     * @param list<string>                $needs   Fields or options of the block that must get a value, else the block is left out, e.g. the images of a slider or the address of a video from a widget
      * @param list<Rule>                  $then    Further blocks from the same block or plugin, right after it, e.g. the prices beside the calendar of a holiday apartment
      * @param list<string>                $areas   For a grid of Frootbox 1: the area of the block for each of its columns, in order
      * @param array<string, string>       $replace Texts to change only in this block, before those of the whole mapping

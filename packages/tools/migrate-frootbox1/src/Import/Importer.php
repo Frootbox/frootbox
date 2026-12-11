@@ -747,8 +747,11 @@ final class Importer
             }
         }
 
+        // A field, or an option such as the address of a video from a widget in the text.
         foreach ($rule->needs as $name) {
-            if (null === ($fields[$name] ?? null) || [] === $fields[$name] || '' === $fields[$name]) {
+            $value = $fields[$name] ?? $options[$name] ?? null;
+
+            if (null === $value || [] === $value || '' === $value) {
                 return null;
             }
         }
@@ -1236,6 +1239,16 @@ final class Importer
             return 'mailto:' . self::unescapeMail(rawurldecode($match[1]));
         }
 
+        // An address listed under "replace" takes the new one, e.g. "{page:4}" for a path Frootbox 1 never had.
+        if (isset($this->mapping->replace[$href])) {
+            $new = $this->placeholders(['href' => $this->mapping->replace[$href]], [])['href'] ?? '';
+            $href = \is_string($new) ? $new : '';
+
+            if (str_starts_with($href, 'page:')) {
+                return $href;
+            }
+        }
+
         if ('' === $href || str_starts_with($href, '#') || 1 === preg_match('#^(mailto|tel):#i', $href)) {
             return $href;
         }
@@ -1449,6 +1462,11 @@ final class Importer
             $items = [];
 
             foreach ($navigation->items as $item) {
+                // Entries of another language, e.g. Dutch titles of the same pages, stay out.
+                if ('' !== $item->language && $item->language !== $this->language) {
+                    continue;
+                }
+
                 if (!$item->visible) {
                     $this->note(\sprintf('%s: the entry "%s" is hidden and left out.', $this->where, $item->title));
 
@@ -1473,9 +1491,16 @@ final class Importer
                         $entry['label'] = $item->title;
                     }
 
+                    // The start page holds the whole tree; it gets no sub menu.
+                    if (($this->mapping->withChildren[$navigation->key] ?? false) && !$this->site->pages[$page]->isRoot() && [] !== $this->site->children($page)) {
+                        $entry['children'] = $this->children($page);
+                    }
+
                     $items[] = $entry;
                 } elseif ('' !== $url) {
                     $items[] = ['type' => 'url', 'url' => $url, 'label' => $item->title];
+                } elseif ('Telephone' === $item->type() && '' !== ($number = Row::pathString($item->config, 'number'))) {
+                    $items[] = ['type' => 'phone', 'phone' => $number, 'label' => $item->title];
                 } else {
                     $this->note(\sprintf('%s: the entry "%s" (%s) is left out.', $this->where, $item->title, $item->type()));
                 }

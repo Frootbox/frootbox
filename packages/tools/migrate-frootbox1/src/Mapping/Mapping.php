@@ -43,7 +43,7 @@ use Symfony\Component\Yaml\Yaml;
  *       Core/News/Archive@Index01: { plugin: frootbox/news/article }   # the page shows the plugin
  *     items:
  *       Teaser: { fields: { title: title, text: text, link: { to: link, text: More } } }
- *     navigations:
+ *     navigations:                         # BannerMain: { name: main, children: true } gives each page the pages below it
  *       BannerMain: main                  # a navigation of Frootbox 1: one of Frootbox 2
  *       footer:                           # or the items of a navigation of Frootbox 2
  *         - { type: target, target: '{page:2}' }
@@ -81,6 +81,7 @@ final readonly class Mapping
      * @param array<string, Rule|null>   $plugins
      * @param array<string, Rule>        $items
      * @param array<string, string|null> $navigations
+     * @param array<string, bool>        $withChildren Navigations of Frootbox 1 whose pages get the pages below them as entries
      * @param array<string, mixed>       $site        Fields of the website
      * @param array<string, array{alt?: string, copyright?: string}> $media Texts of files by their name in Frootbox 1, where they lack them
      * @param Rule|null                  $page        A block at the top of every page from the fields of the page itself, e.g. its background image
@@ -110,6 +111,7 @@ final readonly class Mapping
         public array $defaults = [],
         public array $replace = [],
         public array $leftOut = [],
+        public array $withChildren = [],
     ) {}
 
     /**
@@ -216,6 +218,7 @@ final readonly class Mapping
         }
 
         $navigations = [];
+        $withChildren = [];
 
         $menus = [];
 
@@ -223,6 +226,14 @@ final readonly class Mapping
             // A list is no navigation of Frootbox 1 but the items of one of Frootbox 2.
             if (\is_array($new) && array_is_list($new)) {
                 $menus[$old] = array_map(Row::map(...), $new);
+
+                continue;
+            }
+
+            // "{ name: main, children: true }": each page of the navigation gets the pages below it, as a template of Frootbox 1 showed them.
+            if (\is_array($new)) {
+                $navigations[$old] = self::name($new['name'] ?? null, 'navigations.' . $old . '.name');
+                $withChildren[$old] = true === ($new['children'] ?? false);
 
                 continue;
             }
@@ -288,7 +299,7 @@ final readonly class Mapping
             $content = array_values($content);
         }
 
-        return new self($languages, $domains, $layouts, $blocks, $plugins, $items, $navigations, Row::map(Row::map($data['site'] ?? [])['fields'] ?? []), $media, $page, $pageArea, $titles, $content, $menus, $defaults, self::replacements($data['replace'] ?? [], 'replace'), $leftOut);
+        return new self($languages, $domains, $layouts, $blocks, $plugins, $items, $navigations, Row::map(Row::map($data['site'] ?? [])['fields'] ?? []), $media, $page, $pageArea, $titles, $content, $menus, $defaults, self::replacements($data['replace'] ?? [], 'replace'), $leftOut, $withChildren);
     }
 
     /**
