@@ -7,4 +7,5 @@
 .base-image-band--high { --base-band-height: clamp(20rem, 12rem + 28vw, 37.5rem); }
 .base-image-band :is(.ai-image, picture, img) { display: block; inline-size: 100%; block-size: var(--base-band-height); }
 .base-image-band img { object-fit: cover; }
+.base-image-band__link { display: block; }
 .base-image-band--content img { border-radius: var(--radius); }

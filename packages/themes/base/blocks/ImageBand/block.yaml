@@ -4,6 +4,7 @@ group: media
 keywords: [Breaker, Banner, Mood, Divider, Photo]
 fields:
   image: { type: image, label: Image, sizes: "100vw" }
+  link: { type: link, label: Link, optional: true, description: "Where the image leads, e.g. a catalogue or a campaign; the description of the image names the target" }
 # Content for the design page (decision 0206).
 examples:
   - variant: Default

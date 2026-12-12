@@ -25,6 +25,8 @@ final readonly class File
         public string $copyright,
         public string $title,
         public string $caption,
+        /** Where the image leads, from its configuration ("link"); empty for none. */
+        public string $link = '',
     ) {}
 
     public function isImage(): bool

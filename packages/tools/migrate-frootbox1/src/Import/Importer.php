@@ -900,6 +900,11 @@ final class Importer
             return null === $entry || !isset($parts[2]) ? [] : [[0, $parts[0], $this->value($entry->content, $parts[2]) ?? ('title' === $parts[2] ? $entry->title : null)]];
         }
 
+        // The link of an image ("image.link"), set at the file in Frootbox 1.
+        if (isset($parts[1]) && 'link' === $parts[1] && null !== ($file = $content->file($parts[0]))) {
+            return '' === $file->link ? [] : [[0, $parts[0], $file->link]];
+        }
+
         if (isset($parts[1])) {
             $text = $content->text($parts[0], $this->language);
             $value = null === $text || $text->hidden() ? null : Row::pathString($text->config, $parts[1]);

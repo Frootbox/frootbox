@@ -70,6 +70,7 @@ final readonly class SiteReader
                 Row::string($row, 'copyright'),
                 Row::string($row, 'title'),
                 Row::pathString($config, 'caption'),
+                trim(Row::pathString($config, 'link')),
             );
             $files[$file->id] = $file;
 

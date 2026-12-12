@@ -7,4 +7,7 @@ options:
     label: Height
     choices: { medium: Medium, low: Low, high: High }
 #}
-<figure class="base-image-band base-full base-image-band--{{ options.height }}">{{ field('image') }}</figure>
+{% set link = value('link') %}
+{% set href = url(link) %}
+{# With a link the image is its content, its description names the target. #}
+<figure class="base-image-band base-full base-image-band--{{ options.height }}">{% if href %}<a class="base-image-band__link" href="{{ href }}"{% if link.newWindow ?? false %} target="_blank" rel="noopener"{% endif %}>{{ field('image') }}</a>{% else %}{{ field('image') }}{% endif %}</figure>
