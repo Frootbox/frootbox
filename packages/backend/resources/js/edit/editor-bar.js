@@ -2292,7 +2292,8 @@ export class EditorBar extends LitElement {
      * A screen of the backend in a dialog, e.g. the form of a new job
      * (decision 0412). The screen sees that it is in a frame and leaves
      * out its sidebar; every form it saves reports to the bar, and
-     * closing after a change reloads the page with the new state.
+     * closing after a change swaps the page for the new state (decision
+     * 0336), with the block of the plugin and its panel as they were.
      */
     openEmbed(url, title) {
         this.embed = { url, title, changed: false };
@@ -2321,14 +2322,23 @@ export class EditorBar extends LitElement {
         </dialog>`;
     }
 
-    closeEmbed() {
+    async closeEmbed() {
         const embed = this.embed;
         this.renderRoot.querySelector('dialog.embed')?.close();
         this.embed = null;
 
-        if (embed?.changed) {
-            location.reload();
+        if (!embed?.changed) {
+            return;
         }
+
+        const panel = this.arranging?.panel;
+        const block = panel?.id ?? document.querySelector(`[data-fb-block][data-fb-name="${CSS.escape(this.config.plugin?.block ?? '')}"]`)?.dataset.fbBlock ?? null;
+
+        if (block) {
+            this.arranging?.remember(block, Boolean(panel), panel ? 'entries' : null);
+        }
+
+        await this.refresh();
     }
 
     applyLink(page, query, file = null) {

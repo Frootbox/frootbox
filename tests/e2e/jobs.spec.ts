@@ -114,13 +114,15 @@ test('an editor creates a job at the block', async ({ page }) => {
     await expect(frame.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(frame.locator('.fb-sidebar')).toBeHidden();
 
-    // Closing reloads the page: the draft is in the list, marked, without a link.
+    // Closing swaps the page without loading it: the draft is in the list, marked, without a link.
+    await page.evaluate(() => { (window as unknown as { kept?: boolean }).kept = true; });
     await dialog.getByRole('button', { name: 'Schließen' }).click();
     const item = page.locator('.jobs-item--draft', { hasText: title });
     await expect(item).toBeVisible();
     await expect(item.locator('.jobs-item__badge')).toHaveText('Entwurf');
     await expect(item.getByRole('link')).toHaveCount(0);
     await expect(bar.locator('.state .visually-hidden')).toHaveText('Status: Änderungen offen');
+    expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
 
     // The tab with the entries in the block panel publishes it.
     await block.hover();
@@ -132,11 +134,10 @@ test('an editor creates a job at the block', async ({ page }) => {
     await entry.getByRole('button', { name: 'Veröffentlichen' }).click();
     await expect(page.locator('.jobs-item', { hasText: title }).getByRole('link', { name: title })).toBeVisible();
     await expect(page.locator('.jobs-item--draft', { hasText: title })).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
 
-    // Gone again through the panel, after the question.
-    await block.hover();
-    await bar.getByRole('toolbar', { name: 'Block Stellenangebote' }).getByRole('button', { name: 'Einstellungen des Blocks' }).click();
-    await panel.getByRole('tab', { name: 'Stellenangebote' }).click();
+    // The panel is open again on the same tab; gone again from there, after the question.
+    await expect(panel.getByRole('tab', { name: 'Stellenangebote' })).toHaveAttribute('aria-selected', 'true');
     const published = panel.locator('.object', { hasText: title });
     await published.getByRole('button', { name: 'Löschen' }).click();
     await expect(published).toContainText('löschen? Die Versionen bleiben.');

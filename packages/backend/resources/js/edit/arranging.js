@@ -595,8 +595,16 @@ export class Arranging {
         this.select(element);
 
         if (state.panel && !element.hasAttribute('data-fb-missing')) {
-            this.openPanel(element);
+            this.openPanel(element, state.tab ?? 'content');
         }
+    }
+
+    /**
+     * What the next bar restores after the page is swapped (decision 0336):
+     * the block with the focus, its panel and the tab of the panel.
+     */
+    remember(block, panel = false, tab = null) {
+        writeRestore(this.restoreKey, { block, panel, tab });
     }
 
     /** Follows pointer and focus on the page; the bar itself changes nothing. */
@@ -1290,7 +1298,7 @@ export class Arranging {
         }, (data) => data.block);
     }
 
-    async openPanel(element) {
+    async openPanel(element, tab = 'content') {
         const id = element.dataset.fbBlock;
         this.bar.design?.hide();
         this.bar.pagePanel?.hide();
@@ -1299,7 +1307,7 @@ export class Arranging {
         this.bar.outline?.hide();
         this.bar.structure?.hide();
         this.bar.elements?.hide();
-        this.panel = { id, title: element.dataset.fbTitle ?? '', tab: 'content', loading: true, busy: false };
+        this.panel = { id, title: element.dataset.fbTitle ?? '', tab, loading: true, busy: false };
         this.bar.requestUpdate();
 
         const [, page] = await Promise.all([this.describe(), this.pageData()]);
@@ -1513,8 +1521,9 @@ export class Arranging {
     /**
      * The objects of the plugin the page shows (decision 0412): each
      * with its state and what the person may do with it. Changes go
-     * through the actions of the module and reload the page, like a
-     * change to the structure of the page (decision 0123).
+     * through the actions of the module; afterwards the page is swapped
+     * like after a change to its structure (decision 0336), and the
+     * panel opens again on this tab.
      */
     entriesView(plugin) {
         const labels = this.labels;
@@ -1571,7 +1580,8 @@ export class Arranging {
             return;
         }
 
-        location.reload();
+        this.remember(this.panel.id, true, 'entries');
+        await this.bar.refresh();
     }
 
     showTab(name) {

@@ -33,7 +33,8 @@ backend's own templates, styles and scripts are not part of it.
   the settings of the block get a tab with its entries and what one may
   do with them. The forms of the backend open in a dialog on the page;
   a screen in a frame leaves out its sidebar, and every form it saves
-  tells the editor bar, which reloads the page when the dialog closes.
+  tells the editor bar, which swaps the page for the new state when the
+  dialog closes, without loading it.
 - Jobs: Editors create, change, publish and delete jobs at the block.
   While editing, the list shows drafts with a badge, the page of a job
   shows its draft, and "Publish" in the editor bar publishes them with
