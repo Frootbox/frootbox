@@ -1,0 +1,54 @@
+/* A button with a short menu of further actions, on the native popover.
+   The script places the menu below the button, at its end; the items
+   are links or buttons. */
+
+.fb-dropdown {
+    display: inline-flex;
+}
+
+.fb-dropdown__menu {
+    position: fixed;
+    margin: var(--fb-space-1) 0 0;
+    min-inline-size: calc(var(--fb-space-16) * 3.5);
+    max-inline-size: calc(100vw - var(--fb-space-8));
+    padding: var(--fb-space-2);
+    border: var(--fb-size-border) solid var(--fb-border);
+    border-radius: var(--fb-radius-lg);
+    background: var(--fb-surface);
+    color: var(--fb-text);
+    box-shadow: var(--fb-shadow-lg);
+}
+
+.fb-dropdown__menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fb-space-1);
+}
+
+.fb-dropdown__item {
+    display: flex;
+    gap: var(--fb-space-3);
+    align-items: center;
+    min-block-size: var(--fb-size-control);
+    padding: 0 var(--fb-space-3);
+    border: 0;
+    border-radius: var(--fb-radius-md);
+    background: transparent;
+    color: var(--fb-text);
+    font: inherit;
+    font-size: var(--fb-text-md);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.fb-dropdown__item:hover,
+.fb-dropdown__item:focus-visible {
+    background: var(--fb-surface-2);
+    color: var(--fb-text);
+}
+
+.fb-dropdown__item .fb-icon {
+    color: var(--fb-text-muted);
+}

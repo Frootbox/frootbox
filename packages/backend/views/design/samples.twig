@@ -141,6 +141,17 @@
 </div>
 
 <div class="fb-design-sample">
+    <p class="fb-design-sample__title">{{ t('Dropdown') }}</p>
+    <div class="fb-cluster">
+        {{ ui.button({label: t('New page'), icon: 'plus'}) }}
+        {{ ui.dropdown({label: t('More'), id: id ~ '-dropdown', items: [
+            {label: t('Print a checklist of the sitemap'), icon: 'printer', href: '#'},
+            {label: t('View on the website'), icon: 'external', href: '#'},
+        ]}) }}
+    </div>
+</div>
+
+<div class="fb-design-sample">
     <p class="fb-design-sample__title">{{ t('Disclosure') }}</p>
     <details class="fb-card fb-disclosure" open>
         <summary class="fb-disclosure__summary">{{ t('All permissions') }}</summary>

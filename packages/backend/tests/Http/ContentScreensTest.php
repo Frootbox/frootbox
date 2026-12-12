@@ -109,6 +109,24 @@ final class ContentScreensTest extends BackendTestCase
         self::assertMatchesRegularExpression('~ title="Über uns · /ueber-uns · [^"]+ · Veröffentlicht" hx-get="~', $html, 'The tooltip names everything, and the link goes on cleanly.');
     }
 
+    public function testPrintsAChecklistOfTheSitemap(): void
+    {
+        $html = $this->html($this->request('GET', '/cms/pages', session: $this->session));
+        self::assertStringContainsString('<fb-dropdown class="fb-dropdown"><button class="fb-button fb-button--outline fb-button--icon" type="button" title="Weiteres" popovertarget="pages-more" aria-haspopup="menu" aria-expanded="false" aria-controls="pages-more">', $html, 'A menu next to the primary button.');
+        self::assertStringContainsString('<a class="fb-dropdown__item" role="menuitem" href="/cms/pages/checklist" tabindex="-1" target="_blank" rel="noopener">', $html);
+
+        $checklist = $this->html($this->request('GET', '/cms/pages/checklist', session: $this->session));
+        self::assertStringContainsString('<h1 class="fb-heading-1">Checkliste der Sitemap</h1>', $checklist);
+        self::assertStringNotContainsString('class="fb-nav"', $checklist, 'Without the frame, for paper.');
+        self::assertStringContainsString('3 Seiten', $checklist);
+        self::assertSame(3, substr_count($checklist, 'class="fb-checklist__box"'), 'One box per page.');
+        self::assertMatchesRegularExpression('~<span class="fb-checklist__title" lang="de" dir="ltr">Team</span><span class="fb-checklist__path" dir="ltr">/ueber-uns/team</span></span><span class="fb-checklist__flag">Entwurf</span>~', $checklist, 'Address and what differs from published.');
+        self::assertStringContainsString('<ul class="fb-checklist__group">', $checklist, 'Subpages are indented.');
+        self::assertStringContainsString('data-fb-print', $checklist);
+
+        self::assertSame(302, $this->request('GET', '/cms/pages/checklist')->getStatusCode(), 'Only signed in.');
+    }
+
     public function testShowsTheTreeAndThePage(): void
     {
         $html = $this->html($this->request('GET', '/cms/pages', session: $this->session));

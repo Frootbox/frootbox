@@ -25,6 +25,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Backend: A menu "More" next to "New page" with "Print a checklist of
+  the sitemap": every page as a line to tick off, with address and
+  status, on paper or as a PDF. New building block `ui.dropdown()`
+  (`<fb-dropdown>`).
 - Core: A view option with `scale: thumb` offers the steps of a scale
   of tokens of the theme (`thumb-s` to `thumb-xl`) as "Small" to
   "Extra large" without choices of its own. The core writes a class

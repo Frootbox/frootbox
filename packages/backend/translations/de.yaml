@@ -1991,3 +1991,16 @@ Without a title: Ohne Titel
 Nothing here yet.: Hier ist noch nichts.
 "Delete “{title}”? Its versions stay.": "„{title}“ löschen? Die Versionen bleiben."
 Changes are saved in the form. Closing reloads the page.: Änderungen speichert das Formular. Schließen lädt die Seite neu.
+"Print a checklist of the sitemap": "Checkliste der Sitemap drucken"
+"Checklist of the sitemap": "Checkliste der Sitemap"
+"Back to the pages": "Zurück zu den Seiten"
+Print: Drucken
+"{count} page":
+  one: "{count} Seite"
+  other: "{count} Seiten"
+"As of {date}": "Stand {date}"
+"Checked by": "Geprüft von"
+Date: Datum
+"What was checked": "Was geprüft wurde"
+"A page that visitors do not see as it is says so: Draft, Pending changes, Scheduled, Locked or Password.": "Eine Seite, die Besucher nicht so sehen, sagt es: Entwurf, Änderungen offen, Geplant, Gesperrt oder Passwort."
+Dropdown: Menü

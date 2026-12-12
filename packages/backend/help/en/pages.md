@@ -20,6 +20,15 @@ name stay. If the new layout starts with a page header, such as
 Content, it is added at the top with the heading and introduction. The
 change goes into the draft.
 
+## Print a checklist
+
+At the top right under **More**, **Print a checklist of the sitemap**
+opens every page as a list to tick off, with address and status, on
+paper or as a PDF. At the top are fields for who checked, the date and
+what was checked; behind every page is room for a note. That way a
+website can be checked page by page, e.g. before going live or after a
+move.
+
 ## Move a page
 
 Drag a page in the Sitemap, or use the keyboard: with **Alt** and the

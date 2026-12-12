@@ -131,6 +131,14 @@ final readonly class PageTree
         return max(1, $levels);
     }
 
+    /**
+     * How many pages the user may open.
+     */
+    public function size(): int
+    {
+        return \count(array_filter($this->pages, static fn(array $page): bool => !$page['row']['outside']));
+    }
+
     public function hasChildren(string $id): bool
     {
         return $this->pages[$id]['children'] > 0;

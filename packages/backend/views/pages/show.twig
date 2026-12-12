@@ -10,7 +10,12 @@
         <div class="fb-page-header__text">
             <h1 class="fb-heading-1">{{ t('Pages') }}</h1>
         </div>
-        {% if can('page.create', {layout: '', translations: [], parentId: page.id}) %}{{ ui.button({label: t('New page'), href: path('backend.pages.new') ~ '?parent=' ~ page.id, icon: 'plus'}) }}{% endif %}
+        <div class="fb-cluster">
+            {% if can('page.create', {layout: '', translations: [], parentId: page.id}) %}{{ ui.button({label: t('New page'), href: path('backend.pages.new') ~ '?parent=' ~ page.id, icon: 'plus'}) }}{% endif %}
+            {{ ui.dropdown({label: t('More'), id: 'pages-more', items: [
+                {label: t('Print a checklist of the sitemap'), href: path('backend.pages.checklist'), icon: 'printer', attrs: {target: '_blank', rel: 'noopener'}},
+            ]}) }}
+        </div>
     </header>
 
     <div class="fb-split">

@@ -1,0 +1,51 @@
+{#- A printable checklist of the sitemap: one line per page with a box to tick, its address, what differs from "published" and room for a note. Without the frame, a light sheet on the screen and on paper. -#}
+{% extends '@backend/frame.twig' %}
+{% import '@backend/ui.twig' as ui %}
+
+{% block title %}{{ t('Checklist of the sitemap') }} · {{ t('Pages') }}{% endblock %}
+
+{% macro rows(rows, labels) %}
+    {%- for row in rows %}
+    <li class="fb-checklist__item">
+        {%- if row.outside %}
+        <div class="fb-checklist__row fb-checklist__row--outside">
+            <span class="fb-checklist__text"><span class="fb-checklist__title" lang="{{ row.lang }}" dir="{{ row.dir }}">{{ row.title }}</span><span class="fb-checklist__path">{{ t('Outside your pages') }}</span></span>
+        </div>
+        {%- else %}
+        <div class="fb-checklist__row">
+            <span class="fb-checklist__box" aria-hidden="true"></span>
+            <span class="fb-checklist__text"><span class="fb-checklist__title" lang="{{ row.lang }}" dir="{{ row.dir }}">{{ row.title }}</span><span class="fb-checklist__path" dir="ltr">{{ row.path }}</span></span>
+            {%- if row.status != 'published' %}<span class="fb-checklist__flag">{{ labels[row.status] ?? row.status }}</span>{% endif %}
+            {%- if row.locked %}<span class="fb-checklist__flag">{{ t('Locked') }}</span>{% endif %}
+            {%- if row.protected %}<span class="fb-checklist__flag">{{ t('Password') }}</span>{% endif %}
+            <span class="fb-checklist__note" aria-hidden="true"></span>
+        </div>
+        {%- endif %}
+        {%- if row.children is not empty %}
+        <ul class="fb-checklist__group">{{ _self.rows(row.children, labels) }}</ul>
+        {%- endif %}
+    </li>
+    {%- endfor %}
+{% endmacro %}
+
+{% block body %}
+{%- set labels = {draft: t('Draft'), changed: t('Pending changes'), scheduled: t('Scheduled')} %}
+<main class="fb-checklist" id="main" data-theme="light">
+    <div class="fb-cluster fb-checklist__tools">
+        {{ ui.button({label: t('Back to the pages'), href: path('backend.pages'), variant: 'ghost', icon: 'pages'}) }}
+        {{ ui.button({label: t('Print'), icon: 'printer', attrs: {'data-fb-print': true}}) }}
+    </div>
+    <header class="fb-checklist__header fb-stack fb-stack--sm">
+        <p class="fb-muted">{{ site }}</p>
+        <h1 class="fb-heading-1">{{ t('Checklist of the sitemap') }}</h1>
+        <p class="fb-muted">{{ t(['{count} page', '{count} pages'], {count: count}) }} · {{ t('As of {date}', {date: date|date(t('Y-m-d'))}) }}</p>
+    </header>
+    <div class="fb-checklist__fields">
+        {%- for label in [t('Checked by'), t('Date'), t('What was checked')] %}
+        <div class="fb-checklist__field"><span>{{ label }}</span><span class="fb-checklist__line"></span></div>
+        {%- endfor %}
+    </div>
+    <ul class="fb-checklist__list">{{ _self.rows(tree, labels) }}</ul>
+    <p class="fb-muted fb-checklist__legend">{{ t('A page that visitors do not see as it is says so: Draft, Pending changes, Scheduled, Locked or Password.') }}</p>
+</main>
+{% endblock %}

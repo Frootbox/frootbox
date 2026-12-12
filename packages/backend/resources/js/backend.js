@@ -26,4 +26,11 @@ document.addEventListener('fb-refreshed', (event) => {
 });
 document.addEventListener('htmx:afterSwap', (event) => localTimes(event.target));
 
+// A button with data-fb-print prints the page, e.g. the checklist of the sitemap.
+document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('[data-fb-print]')) {
+        window.print();
+    }
+});
+
 export default htmx;

@@ -125,3 +125,20 @@ test('shows tab panels with their states on the design page', async ({ page }) =
     await expect(languages.getByRole('link', { name: 'Deutsch' })).toHaveAttribute('aria-current', 'page');
     await expect(languages.getByRole('link', { name: 'English' })).toHaveAttribute('href', /#design-light-fields$/);
 });
+
+test('prints a checklist of the sitemap', async ({ page, context }) => {
+    await signIn(page, '/cms/pages');
+    const more = page.getByRole('button', { name: 'Weiteres' });
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    const item = page.getByRole('menuitem', { name: 'Checkliste der Sitemap drucken' });
+    await expect(item).toBeFocused();
+
+    const opened = context.waitForEvent('page');
+    await item.click();
+    const checklist = await opened;
+    await expect(checklist.getByRole('heading', { level: 1, name: 'Checkliste der Sitemap' })).toBeVisible();
+    await expect(checklist.locator('.fb-checklist__box').first()).toBeVisible();
+    await expect(checklist.getByRole('button', { name: 'Drucken' })).toBeVisible();
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+});

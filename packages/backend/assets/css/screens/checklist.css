@@ -1,0 +1,128 @@
+/* The printable checklist of the sitemap: a sheet of paper on the screen,
+   always light, one line per page with a box to tick and room for a note.
+   Printing hides the tools and keeps a page's line together. */
+
+.fb-checklist {
+    max-inline-size: var(--fb-size-content);
+    margin: var(--fb-space-8) auto;
+    padding: var(--fb-space-10) var(--fb-space-10) var(--fb-space-12);
+    border-radius: var(--fb-radius-lg);
+    background: var(--fb-surface);
+    color: var(--fb-text);
+    box-shadow: var(--fb-shadow-sm);
+}
+
+.fb-checklist__tools {
+    justify-content: space-between;
+    margin-block-end: var(--fb-space-8);
+}
+
+.fb-checklist__header {
+    margin-block-end: var(--fb-space-6);
+}
+
+.fb-checklist__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--fb-space-16) * 3), 1fr));
+    gap: var(--fb-space-6);
+    margin-block-end: var(--fb-space-8);
+}
+
+.fb-checklist__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fb-space-1);
+    color: var(--fb-text-muted);
+    font-size: var(--fb-text-sm);
+}
+
+.fb-checklist__line {
+    block-size: var(--fb-size-control-sm);
+    border-block-end: var(--fb-size-border) solid var(--fb-border-strong);
+}
+
+.fb-checklist__list,
+.fb-checklist__group {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fb-checklist__group {
+    margin-inline-start: var(--fb-space-6);
+}
+
+.fb-checklist__row {
+    display: flex;
+    gap: var(--fb-space-3);
+    align-items: center;
+    min-block-size: var(--fb-size-control);
+    padding-block: var(--fb-space-2);
+    border-block-end: var(--fb-size-border) solid var(--fb-border);
+    break-inside: avoid;
+}
+
+.fb-checklist__box {
+    flex: none;
+    inline-size: var(--fb-size-check);
+    block-size: var(--fb-size-check);
+    border: var(--fb-size-border) solid var(--fb-border-strong);
+    border-radius: var(--fb-radius-sm);
+}
+
+.fb-checklist__text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--fb-space-3);
+    align-items: baseline;
+    min-inline-size: 0;
+}
+
+.fb-checklist__title {
+    font-weight: var(--fb-weight-semibold);
+}
+
+.fb-checklist__row--outside .fb-checklist__title {
+    color: var(--fb-text-muted);
+    font-weight: var(--fb-weight-regular);
+}
+
+.fb-checklist__path {
+    color: var(--fb-text-muted);
+    font-size: var(--fb-text-sm);
+    overflow-wrap: anywhere;
+}
+
+.fb-checklist__flag {
+    flex: none;
+    color: var(--fb-warning-text);
+    font-size: var(--fb-text-xs);
+    font-weight: var(--fb-weight-semibold);
+    text-transform: uppercase;
+}
+
+.fb-checklist__note {
+    flex: 0 0 calc(var(--fb-space-16) * 2.5);
+    align-self: stretch;
+    margin-inline-start: auto;
+    border-block-end: var(--fb-size-border) dotted var(--fb-border-strong);
+}
+
+.fb-checklist__legend {
+    margin-block-start: var(--fb-space-6);
+    font-size: var(--fb-text-sm);
+}
+
+@media print {
+    .fb-checklist {
+        max-inline-size: none;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .fb-checklist__tools {
+        display: none;
+    }
+}

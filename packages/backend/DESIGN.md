@@ -817,6 +817,23 @@ Something to look up that stays closed until needed, e.g. all
 permissions below the rules of a role. The summary is 44 px high,
 semibold, with the native marker; the body scrolls after eight rows.
 
+### Dropdown
+
+`ui.dropdown({label, items, icon, icon_only, variant, small, id})`
+
+A button that opens a short menu of further actions, e.g. "More" next to
+the primary button of a screen: by default an icon-only outline button
+with the `more` icon, `label` read out and as tooltip. `items` are
+`{label, href, icon, attrs}`; one without `href` is a button, e.g. with
+`commandfor` for a dialog. The menu is a native popover with
+`role="menu"`, padding 8 px, radius `--fb-radius-lg`, border, surface and
+`--fb-shadow-lg`; items are rows of 44 px, radius `--fb-radius-md`, with
+a small muted icon, hover `--fb-surface-2`. `<fb-dropdown>` places the
+menu below the button at its end (above it where it would not fit),
+focuses the first item, moves with the arrow keys, Home and End, closes
+on Escape, a click outside, Tab, scrolling and after an item was chosen.
+Use it for two or more secondary actions; one action is a button.
+
 ### Empty state
 
 `ui.empty({icon, title, text, action})`

@@ -17,6 +17,15 @@ Bereichen mit gleichem Namen bleiben stehen. Beginnt das neue Layout mit
 einem Seitenkopf, etwa „Inhalt“, kommt er oben dazu und übernimmt
 Überschrift und Einleitung. Die Änderung landet im Entwurf.
 
+## Checkliste drucken
+
+Rechts oben unter **Weiteres** öffnet **Checkliste der Sitemap drucken**
+alle Seiten als Liste zum Abhaken, mit Adresse und Zustand, auf
+Papier oder als PDF. Oben stehen Felder für Prüfer, Datum und was
+geprüft wurde, hinter jeder Seite ist Platz für eine Notiz. So lässt
+sich eine Website Seite für Seite kontrollieren, etwa vor dem Livegang
+oder nach einem Umzug.
+
 ## Seite verschieben
 
 Zieh eine Seite in der Sitemap oder nimm die Tastatur: Mit **Alt** und

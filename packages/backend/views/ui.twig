@@ -44,6 +44,31 @@
     {%- endif -%}
 {%- endmacro %}
 
+{#
+    A button that opens a short menu of further actions, e.g. "More" next
+    to the primary button of a screen. items: [{label, href, icon, attrs}],
+    an item without href is a button, e.g. with commandfor. id names the
+    menu; label is read out and, with icon_only false, shown.
+    <fb-dropdown> places the menu and adds the keys.
+#}
+{% macro dropdown(options) -%}
+    {%- set o = {label: '', icon: 'more', icon_only: true, variant: 'outline', small: false, id: null, items: [], attrs: {}}|merge(options) -%}
+    {%- set id = o.id ?? ('dropdown-' ~ o.label|lower|replace({' ': '-'})) -%}
+    <fb-dropdown class="fb-dropdown">
+        {{- _self.button({label: o.label, icon: o.icon, icon_only: o.icon_only, variant: o.variant, small: o.small, attrs: {popovertarget: id, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': id}|merge(o.attrs)}) -}}
+        <div class="fb-dropdown__menu" id="{{ id }}" popover role="menu" aria-label="{{ o.label }}">
+            {%- for item in o.items %}
+            {%- set content -%}{% if item.icon ?? null %}{{ icon(item.icon, 'fb-icon fb-icon--small') }}{% endif %}<span>{{ item.label }}</span>{%- endset -%}
+            {%- if item.href ?? null %}
+            <a class="fb-dropdown__item" role="menuitem" href="{{ item.href }}" tabindex="-1"{{ _self.attributes(item.attrs ?? {}) }}>{{ content }}</a>
+            {%- else %}
+            <button class="fb-dropdown__item" role="menuitem" type="button" tabindex="-1"{{ _self.attributes(item.attrs ?? {}) }}>{{ content }}</button>
+            {%- endif %}
+            {%- endfor %}
+        </div>
+    </fb-dropdown>
+{%- endmacro %}
+
 {# Label, hint and error belong to the field and are linked by id. #}
 {% macro field(options) -%}
     {%- set o = {label: '', name: '', id: null, type: 'text', value: '', hint: null, error: null, prefix: null, required: false, optional: false, disabled: false, placeholder: null, autocomplete: null, autofocus: false, multiline: false, attrs: {}}|merge(options) -%}
