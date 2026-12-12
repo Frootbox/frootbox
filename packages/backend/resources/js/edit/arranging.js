@@ -60,8 +60,12 @@ function siblingsOf(parent, area) {
     return [...blocks].filter((block) => parentOf(block) === parent);
 }
 
-/** A block of the content by its id, at any depth. */
+/** A block of the content by its id, at any depth, the view of a plugin included (decision 0232). */
 function findBlock(node, id) {
+    if (node?.plugin?.id === id) {
+        return node.plugin;
+    }
+
     for (const blocks of Object.values(node?.areas ?? {})) {
         for (const block of Array.isArray(blocks) ? blocks : []) {
             if (block?.id === id) {

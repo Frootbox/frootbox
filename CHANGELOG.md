@@ -788,6 +788,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Fixed
 
+- Backend: the settings of the view of a plugin (jobs, collections,
+  news on a page) open in editing mode again; the panel said the
+  block was gone.
 - Backend: text typed on the website is saved as written, not in
   capitals where the theme shows it in capitals.
 - Core: a large photo (24 million pixels) no longer runs out of memory
