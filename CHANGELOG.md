@@ -20,6 +20,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: A field with `refresh: true` in the schema rebuilds the page
+  once it is saved and left on the website, for a headline or plain text
+  other parts of the block depend on, e.g. the address of a video that
+  shows once it is entered.
 - Core: A plugin that implements `Plugin\Editable` is edited at its
   block on the website: `editing()` names the button for a new object
   and the screens of the backend with the forms, `entries()` lists the

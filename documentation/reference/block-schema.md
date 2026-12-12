@@ -123,6 +123,7 @@ fields:
 | `description` | text | A hint for editors. |
 | `optional` | `true` or `false` | `true`: a page can be published without a value. Visitors don’t see an empty optional field. |
 | `placeholder` | text | Shown in the empty field while editing, e.g. “What it is about”. |
+| `refresh` | `true` or `false` | `true`: saving the field on the website rebuilds the page, for a field other parts of the block depend on, e.g. the address of a video that shows once it is entered. Only needed for headlines and plain text; other types rebuild on their own. |
 | `fields` | map by name | For types with entries such as `list`: the fields of each entry. Required there. |
 | `translatable` | `true` or `false` | Only under `object`: whether the value differs per language. Texts do, other types don’t; this turns it around. |
 | `labels` | map by language | Only under `object`: the label per language, e.g. `{ de: Preis, en: Price }`. |

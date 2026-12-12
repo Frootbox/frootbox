@@ -4,7 +4,9 @@
  * dialog of the bar (decision 0126). Every change is saved on its own with page.update-field,
  * or site.update-field for fields of the website (decision 0128), a second after the last
  * input and when the field is left. Until the server confirms a value, it stays in the
- * browser and is offered again after loading the page (decision 0330).
+ * browser and is offered again after loading the page (decision 0330). A field marked
+ * data-fb-refresh rebuilds the page once it is saved and left, because other parts of
+ * the block depend on its value, e.g. a video that shows once its address is entered.
  */
 
 import { follow, linkOf } from './field-tools.js';
@@ -90,6 +92,7 @@ export class Editing {
         this.loading = null;
         this.pointer = null;
         this.unsaved = new Unsaved(bar.config.user ?? null);
+        this.dueRefresh = new WeakSet();
 
         this.onFocus = (event) => this.focus(event);
         this.onBlur = (event) => this.blur(event);
@@ -219,8 +222,21 @@ export class Editing {
         const element = this.field(event.target);
 
         if (element && PLAIN.includes(element.dataset.fbType)) {
-            this.flush(element);
+            this.flush(element).then(() => this.refreshIfDue(element));
         }
+    }
+
+    /**
+     * Rebuilds the page after a saved change to a field other parts of
+     * the block depend on, once the field is left: not while typing.
+     */
+    async refreshIfDue(element) {
+        if (!this.dueRefresh.has(element) || element.contains(document.activeElement)) {
+            return;
+        }
+
+        this.dueRefresh.delete(element);
+        await this.bar.refresh();
     }
 
     input(event) {
@@ -444,6 +460,11 @@ export class Editing {
         // A script in raw HTML runs only in a page the browser parses itself (decision 0403).
         if (element.dataset.fbType === 'html' && /<script\b/i.test(data.html ?? '')) {
             location.reload();
+        }
+
+        if (element.dataset.fbRefresh !== undefined) {
+            this.dueRefresh.add(element);
+            await this.refreshIfDue(element);
         }
 
         return true;
