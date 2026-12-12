@@ -788,6 +788,8 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Fixed
 
+- Workbench: a build made in the console shows on the screen "Build"
+  as the last run, so "Uploaded" works for it too.
 - Backend: the settings of the view of a plugin (jobs, collections,
   news on a page) open in editing mode again; the panel said the
   block was gone.
