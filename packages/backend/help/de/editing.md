@@ -23,7 +23,11 @@ wer das Recht dazu hat.
 
 Eine Seite besteht aus Blöcken wie Teaser, Galerie oder Zitat. Mit dem
 Plus zwischen Blöcken fügst Du einen hinzu, mit dem Griff verschiebst
-Du ihn, über sein Menü kopierst oder entfernst Du ihn.
+Du ihn, über sein Menü kopierst oder entfernst Du ihn. Das Auge blendet
+einen Block auf der Website aus, ohne ihn zu löschen: Er bleibt mit
+allem darin in der Bearbeitung, halb durchsichtig und mit dem Zusatz
+„ausgeblendet“, Besucher sehen ihn nach dem Veröffentlichen nicht
+mehr. Dasselbe Auge blendet ihn wieder ein.
 Die Einstellungen eines Blocks haben zwei Reiter: **Inhalt** mit seinen
 Feldern und Listen, **Gestaltung** mit Variante und Optionen.
 **Aufbau** unter „Mehr“ zeigt alle Bereiche und Blöcke der Seite als

@@ -1068,6 +1068,19 @@ Query · right `page.tree`
 | `path` | string |  |
 | `host` | string, optional |  |
 
+### `page.hide-block`
+
+Hides a block of a page from the website or shows it again, in its draft; it keeps its content
+
+Action · right `page.hide-block`
+
+| Input | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `language` | string | Language of the translation to change, e.g. "de" |
+| `block` | string | Id of the block |
+| `hidden` | boolean, optional | true hides the block, false shows it again |
+
 ### `page.history`
 
 Returns who changed a page when, through which channel and on which device, newest first, with each change by language, block and field and its old and new value. Filters by block, path and language; before pages through older entries

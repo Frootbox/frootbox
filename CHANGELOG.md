@@ -20,6 +20,13 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: `page.hide-block` hides a block from the website or shows it
+  again. A hidden block carries `"hidden": true` in the content and
+  keeps everything inside it; visitors, the search and the jump marks
+  do not get it, editors see it dimmed with `data-fb-hidden`.
+- Backend: An eye among the buttons of a block hides it from the
+  website or shows it again; the label and the page structure say
+  "hidden".
 - Core: A field with `refresh: true` in the schema rebuilds the page
   once it is saved and left on the website, for a headline or plain text
   other parts of the block depend on, e.g. the address of a video that

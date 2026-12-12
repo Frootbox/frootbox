@@ -762,6 +762,8 @@ export class Arranging {
         const title = block.dataset.fbTitle ?? '';
         // A block whose extension is gone can only be moved or removed (decision 0276).
         const missing = block.hasAttribute('data-fb-missing');
+        // A hidden block stays in the draft, off the website (decision 0414).
+        const hidden = block.hasAttribute('data-fb-hidden');
         const button = (name, label, action, disabled = false, tone = '') => html`<button type="button" class=${tone}
             aria-label=${label} title=${label} ?disabled=${disabled || this.busy} @click=${action}>${icon(name)}</button>`;
 
@@ -781,6 +783,7 @@ export class Arranging {
                 ${button('up', labels.moveUp, () => this.move(block, siblings, index - 1), index <= 0)}
                 ${button('down', labels.moveDown, () => this.move(block, siblings, index + 1), index >= siblings.length - 1)}
                 ${missing ? nothing : button('copy', labels.copyBlock, () => this.copy(block))}
+                ${missing ? nothing : button(hidden ? 'eyeOff' : 'eye', hidden ? labels.showBlock : labels.hideBlock, () => this.hide(block, !hidden))}
                 ${missing ? nothing : button('settings', labels.blockSettings, () => this.openPanel(block))}
                 ${this.bar.config.history ? button('history', labels.blockHistory, () => this.openHistory(block)) : nothing}
                 ${index === 0 ? button('insertAbove', labels.insertAbove, () => this.openPicker(this.targetAbove(block))) : nothing}
@@ -1070,6 +1073,11 @@ export class Arranging {
             places: () => this.dropPlaces(moving),
             drop: (target) => this.change('page.move-block', { block: id, parent: target.parent, area: target.area, after: target.after }, () => id),
         });
+    }
+
+    /** Takes the block off the website or puts it back; it stays selected (decision 0414). */
+    async hide(block, hidden) {
+        await this.change('page.hide-block', { block: block.dataset.fbBlock, hidden }, () => block.dataset.fbBlock);
     }
 
     async copy(block) {

@@ -105,6 +105,7 @@ is invalid.: ist ungültig.
 "is required: the full name of the block, e.g. \"acme/website/Teaser\".": "fehlt: der volle Name des Blocks, z. B. „acme/website/Teaser“."
 "must be the name of a variant.": "muss der Name einer Variante sein."
 "must be the view of a plugin, e.g. {\"block\": \"acme/news/ArticleList\"}.": "muss die Ansicht eines Plugins sein, z. B. {\"block\": \"acme/news/ArticleList\"}."
+"the view of a plugin cannot be hidden, it goes with the plugin of the page.": "die Ansicht eines Plugins lässt sich nicht ausblenden, sie geht mit dem Plugin der Seite."
 "must be 8 characters a-z and 0-9, or be left out for a new block.": "muss aus 8 Zeichen a–z und 0–9 bestehen oder bei einem neuen Block fehlen."
 "must be an object with \"options\", \"fields\" and \"areas\".": "muss ein Objekt mit „options“, „fields“ und „areas“ sein."
 
@@ -612,6 +613,9 @@ There is nothing for the scope "{scope}".: „{scope}“ gibt es nicht.
 'Insert a block below': 'Block darunter einfügen'
 'Insert a block at the top': 'Block ganz oben einfügen'
 'Delete the block': 'Block löschen'
+'Hide the block from the website': 'Block auf der Website ausblenden'
+'Show the block on the website again': 'Block auf der Website wieder einblenden'
+hidden: ausgeblendet
 'Delete "{block}"?': '„{block}“ löschen?'
 'Insert a block': 'Block einfügen'
 'Into: {area}': 'In: {area}'
@@ -1710,6 +1714,7 @@ Cache: Cache
 "Block moved": "Block verschoben"
 "Block settings changed": "Einstellungen des Blocks geändert"
 "Block removed": "Block gelöscht"
+"Block hidden or shown": "Block aus- oder eingeblendet"
 "Entry added": "Eintrag hinzugefügt"
 "Entry moved": "Eintrag verschoben"
 "Entry removed": "Eintrag gelöscht"
@@ -1734,6 +1739,7 @@ Cache: Cache
 "in an older version": "in einer älteren Version"
 "Position in the sitemap": "Platz in der Sitemap"
 "Order of the blocks": "Reihenfolge der Blöcke"
+Hidden: Ausgeblendet
 "History of the block": "Verlauf des Blocks"
 "History: {block}": "Verlauf: {block}"
 "No changes yet.": "Noch keine Änderungen."

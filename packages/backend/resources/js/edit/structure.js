@@ -154,6 +154,7 @@ export class StructurePanel {
             widget: summary?.widget === true,
             fixed: block.hasAttribute('data-fb-fixed'),
             missing: block.hasAttribute('data-fb-missing'),
+            hidden: block.hasAttribute('data-fb-hidden'),
             areas: this.areasOf(block, summary),
         };
     }
@@ -462,11 +463,12 @@ export class StructurePanel {
         const marked = node.id === current;
 
         return html`<li role="none">
-            <button type="button" class="row block ${marked ? 'current' : ''} ${node.missing ? 'missing' : ''}" role="treeitem" aria-level=${level}
+            <button type="button" class="row block ${marked ? 'current' : ''} ${node.missing ? 'missing' : ''} ${node.hidden ? 'hidden-block' : ''}" role="treeitem" aria-level=${level}
                 aria-expanded=${node.areas.length > 0 ? 'true' : nothing} aria-current=${marked ? 'true' : nothing}
                 tabindex=${focusable === node.id ? '0' : '-1'} data-id=${node.id} style="--depth: ${level - 1}"
                 @pointerdown=${(event) => this.startDrag(event, node)} @click=${() => this.jump(node)}>
                 ${icon(node.areas.length > 0 ? 'columns' : 'block')}<span class="row-label">${node.title}</span>
+                ${node.hidden ? html`<span class="row-note">${this.bar.labels.hiddenBlock}</span>` : nothing}
             </button>
             ${node.areas.length > 0 ? html`<ul role="group">
                 ${node.areas.map((area) => this.areaView(area, level + 1, current, focusable))}
@@ -526,6 +528,10 @@ export const structureStyles = css`
     .structure-tree .row.block { font-weight: var(--fb-weight-semibold); cursor: grab; }
 
     .structure-tree .row.missing { color: var(--fb-danger-text); }
+
+    .structure-tree .row.hidden-block .row-label { opacity: 0.55; }
+
+    .structure-tree .row-note { flex: none; color: var(--fb-text-muted); font-size: var(--fb-text-xs); font-weight: var(--fb-weight-regular); }
 
     .structure-tree .row:hover { background: var(--fb-surface-2); }
 

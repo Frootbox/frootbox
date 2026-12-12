@@ -72,6 +72,7 @@ final readonly class EditorBar
         . 'fb-area[data-fb-empty],fb-list[data-fb-empty]{display:grid;place-items:center;min-block-size:4rem;cursor:pointer}'
         . 'fb-area[data-fb-empty]::before,fb-list[data-fb-empty]::before{content:attr(data-fb-hint);opacity:.6;font:inherit}'
         . 'fb-missing{display:block;padding:1rem;border:1px dashed currentColor;opacity:.7}'
+        . '[data-fb-hidden]{opacity:.45}'
         . '[data-fb-field][contenteditable]{cursor:text}'
         . '[data-fb-field]:empty::before{content:attr(data-fb-label);opacity:.5}'
         . '[data-fb-field][data-fb-placeholder]:empty::before{content:attr(data-fb-placeholder)}'
@@ -846,6 +847,9 @@ final readonly class EditorBar
             'insertAbove' => $t('Insert a block at the top'),
             'insertBelow' => $t('Insert a block below'),
             'removeBlock' => $t('Delete the block'),
+            'hideBlock' => $t('Hide the block from the website'),
+            'showBlock' => $t('Show the block on the website again'),
+            'hiddenBlock' => $t('hidden'),
             'blockHistory' => $t('History of the block'),
             'historyOf' => $t('History: {block}'),
             'noHistory' => $t('No changes yet.'),

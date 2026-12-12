@@ -24,7 +24,10 @@ with the permission to edit raw HTML can change it.
 
 A page consists of blocks such as a teaser, a gallery or a quote. Use
 the plus between blocks to add one, the handle to move it, the menu of
-a block to copy or remove it.
+a block to copy or remove it. The eye hides a block from the website
+without deleting it: it stays in editing with everything inside it,
+half transparent and marked "hidden", and visitors no longer get it
+once you publish. The same eye shows it again.
 The settings of a block have two tabs: **Block content** with its
 fields and lists, **Styling** with variant and options.
 **Page structure** under "More" shows every area and block of the page

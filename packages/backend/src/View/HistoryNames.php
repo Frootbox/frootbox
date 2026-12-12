@@ -26,6 +26,7 @@ final class HistoryNames
         'page.move-block' => 'Block moved',
         'page.update-block' => 'Block settings changed',
         'page.remove-block' => 'Block removed',
+        'page.hide-block' => 'Block hidden or shown',
         'page.add-list-entry' => 'Entry added',
         'page.move-list-entry' => 'Entry moved',
         'page.remove-list-entry' => 'Entry removed',

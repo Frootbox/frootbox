@@ -1544,7 +1544,10 @@ export class EditorBar extends LitElement {
 
     /** The name on the tab of a marked place. */
     labelAt(element) {
-        return element.dataset.fbNavigation ? this.navigationPanel.title(element.dataset.fbNavigation) : labelOf(element);
+        const label = element.dataset.fbNavigation ? this.navigationPanel.title(element.dataset.fbNavigation) : labelOf(element);
+
+        // A hidden block says so on its tab (decision 0414).
+        return element.hasAttribute('data-fb-hidden') ? `${label} · ${this.labels.hiddenBlock}` : label;
     }
 
     /** The buttons on the tab of a field (decision 0150) or a navigation (decision 0349). */
