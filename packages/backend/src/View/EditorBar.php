@@ -788,6 +788,12 @@ final readonly class EditorBar
             'aiHint' => $t('Saved in the media library. Images made or changed with AI show a small badge “AI” on the website.'),
             'removeImage' => $t('Remove the image'),
             'setFocusPoint' => $t('Set the focus point'),
+            // The size an image should have for the field (decision 0416).
+            'imageRecommended' => $t('Best {ratio}, at least {size}.'),
+            'imageRecommendedWidth' => $t('At least {size} wide.'),
+            'imageFits' => $t('This image fits.'),
+            'imageCropped' => $t('This image is cut to {ratio} around its focus point.'),
+            'imageTooSmall' => $t('This image is smaller and may look blurry.'),
             'focusPoint' => $t('Focus point'),
             'focusPosition' => $t('{x} % from the left, {y} % from the top'),
             'focusPointHint' => $t('Click where the image stays in view when a place cuts it. Saved in the media library, it counts at every place that uses the image.'),

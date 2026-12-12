@@ -16,6 +16,13 @@
 {% elseif field.type == 'richtext' %}
     {{ ui.richtext({label: label, name: name, id: at, value: field.value, optional: optional, hint: hint, disabled: disabled, lang: text.lang ?? null, dir: text.dir ?? null}) }}
 {% elseif field.type == 'image' %}
+    {# The size an image should have, from ratio and sizes of the field (decision 0416). #}
+    {% set recommended = field.recommended ?? null %}
+    {% if recommended %}
+        {% set size = recommended.height ? recommended.width ~ ' × ' ~ recommended.height ~ ' px' : recommended.width ~ ' px' %}
+        {% set advice = recommended.ratio ? t('Best {ratio}, at least {size}.', {ratio: recommended.ratio, size: size}) : t('At least {size} wide.', {size: size}) %}
+        {% set hint = hint ? hint ~ ' ' ~ advice : advice %}
+    {% endif %}
     {{ ui.image({label: label, name: name, id: at, value: field.value, preview: field.image.preview ?? null, file: field.image.file ?? null, optional: optional, hint: hint, disabled: disabled}) }}
 {% elseif field.type == 'file' %}
     {{ ui.file({label: label, name: name, id: at, value: field.value, file: field.image.file ?? null, optional: optional, hint: hint, disabled: disabled}) }}

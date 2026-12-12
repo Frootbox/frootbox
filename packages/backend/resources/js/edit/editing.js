@@ -627,6 +627,8 @@ export class Editing {
             caption: (element.dataset.fbParts ?? '').split(' ').includes('caption'),
             // A part, or a button at the field: "alt" or "focus" (decision 0346).
             focus: start ?? element.dataset.fbPart ?? null,
+            // The size an image should have here (decision 0416), at the field itself, not its parts.
+            recommended: JSON.parse(this.twins(element).find((twin) => twin.dataset.fbImage)?.dataset.fbImage ?? 'null'),
             apply: (value) => this.save(element, value),
             remove: () => this.save(element, null),
             done: () => element.focus(),

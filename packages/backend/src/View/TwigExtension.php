@@ -110,6 +110,7 @@ final class TwigExtension extends AbstractExtension
                 'description' => $field['description'],
                 'translatable' => $field['translatable'],
                 'settings' => $field['settings'],
+                'recommended' => $field['recommended'] ?? null,
                 'value' => $value,
                 'image' => \in_array($field['type'], ['image', 'file'], true) && \is_array($value) && \is_string($value['media'] ?? null) ? $this->medium($value['media']) : null,
             ];

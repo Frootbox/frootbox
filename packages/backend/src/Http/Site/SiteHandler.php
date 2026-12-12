@@ -83,6 +83,7 @@ final readonly class SiteHandler implements RequestHandlerInterface
             'description' => $field->description,
             'optional' => $field->optional,
             'settings' => $field->settings,
+            'recommended' => $field->recommended?->toArray(),
             'value' => $value,
             'fallback' => $fallback,
             // Text fields show it as their placeholder.

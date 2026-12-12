@@ -695,6 +695,11 @@ Visible: Sichtbar
 Not used on a published page yet: Noch auf keiner veröffentlichten Seite
 The image is saved.: Das Bild ist gespeichert.
 Focus point: Fokuspunkt
+'Best {ratio}, at least {size}.': 'Am besten {ratio}, mindestens {size}.'
+'At least {size} wide.': 'Mindestens {size} breit.'
+This image fits.: Dieses Bild passt.
+'This image is cut to {ratio} around its focus point.': 'Dieses Bild wird um den Fokuspunkt auf {ratio} beschnitten.'
+This image is smaller and may look blurry.: Dieses Bild ist kleiner und kann unscharf wirken.
 '{x} % from the left, {y} % from the top': '{x} % von links, {y} % von oben'
 'Click on what matters most. Cut images keep this point in view.': 'Klick auf das Wichtigste im Bild. Zugeschnittene Bilder behalten diese Stelle im Blick.'
 Alternative text: Alternativtext

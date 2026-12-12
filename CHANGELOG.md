@@ -20,6 +20,17 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: An image field recommends the size an image should have, so an
+  agency prepares it to fit and nothing is left to cut: the ratio from
+  `ratio` and the width from `sizes` at a viewport of 1440 CSS pixels
+  with a pixel density of 2, or the new setting `minWidth`; a field
+  with none of the three gets no recommendation. The field
+  carries it as `data-fb-image` in the editing mode, `block.list`,
+  `site.show` and `object.fields` as `recommended`.
+- Backend: The image dialog shows the recommended size under the
+  preview and says whether the chosen image fits, is cut to the ratio
+  or is smaller than recommended. The forms of the backend show the
+  recommendation under the image field.
 - Core: A `headline` field with `parts: [eyebrow, subline]` offers a
   line above and a line below the heading. The value is then
   `{text, eyebrow, subline}` with empty parts left out, or still a

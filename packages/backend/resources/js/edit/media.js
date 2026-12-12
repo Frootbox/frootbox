@@ -47,12 +47,14 @@ export class MediaPicker {
      * decorative?, caption?, copyright?}, {media, poster?}, {media, text?} or null; caption:
      * whether the image field has one; focus: "alt", "caption",
      * "copyright" or "focus" (the focus point, decision 0346) to start there; apply(value) and remove() save, done() gives the focus back;
-     * picked(medium) learns the chosen medium, e.g. its file name for a link (decision 0383).
+     * picked(medium) learns the chosen medium, e.g. its file name for a link (decision 0383);
+     * recommended {ratio, width, height} is the size an image should have for the field (decision 0416).
      */
-    open({ kind = 'image', value, caption = false, focus = null, apply, remove, done, picked = null }) {
+    open({ kind = 'image', value, caption = false, focus = null, apply, remove, done, picked = null, recommended = null }) {
         this.opened++;
         this.state = {
             kind,
+            recommended,
             tab: 'media',
             value,
             apply,
@@ -453,6 +455,35 @@ export class MediaPicker {
         return html`<figure class="media-chosen">${media}<figcaption>${item.fileName}</figcaption></figure>`;
     }
 
+    /**
+     * The size an image should have for the field and whether the chosen
+     * one fits, judged as the core does when it delivers (decision 0416):
+     * a ratio off by a hundredth is cut, an SVG is never judged.
+     */
+    recommendation(state, item) {
+        const recommended = state.recommended;
+
+        if (!recommended || state.kind !== 'image') {
+            return nothing;
+        }
+
+        const labels = this.labels;
+        const size = recommended.height ? `${recommended.width} × ${recommended.height} px` : `${recommended.width} px`;
+        const text = (recommended.ratio ? labels.imageRecommended : labels.imageRecommendedWidth).replace('{ratio}', recommended.ratio ?? '').replace('{size}', size);
+        let fit = null;
+
+        if (item?.kind === 'image' && item.width > 0 && item.height > 0 && !item.type?.includes('svg')) {
+            const [w, h] = (recommended.ratio ?? '').split(':').map(Number);
+            const cut = recommended.ratio ? Math.abs(Math.max(0.25, w / h) - item.width / item.height) >= 0.01 : false;
+            const small = item.width < recommended.width || (recommended.height !== null && item.height < recommended.height);
+
+            fit = small ? 'small' : cut ? 'cut' : 'fits';
+        }
+
+        return html`<p class="hint recommendation" data-fit=${fit ?? nothing}>${text}
+            ${fit ? html` <b>${{ fits: labels.imageFits, cut: labels.imageCropped.replace('{ratio}', recommended.ratio), small: labels.imageTooSmall }[fit]}</b>` : nothing}</p>`;
+    }
+
     /** What counts at this place: the texts of an image, the link text of a file, hints for a video. */
     place(state) {
         const labels = this.labels;
@@ -497,6 +528,7 @@ export class MediaPicker {
                     <figcaption>${item.fileName}</figcaption></figure>
                     <p class="hint">${labels.focusPointHint}</p>`
                 : this.preview(item)}
+            ${this.recommendation(state, item)}
             <label>${labels.altHere}
                 <input type="text" name="alt" .value=${decorative ? '' : state.alt} maxlength="500" placeholder=${decorative ? '' : item?.texts?.[this.bar.config.language]?.alt ?? ''} aria-describedby="fb-media-alt-hint"
                     ?disabled=${decorative} @input=${(event) => this.update({ alt: event.target.value })}></label>
@@ -606,6 +638,12 @@ function samePoint(a, b) {
 
 export const mediaStyles = css`
     dialog.media { inline-size: min(100% - var(--fb-space-8), var(--fb-size-content)); }
+
+    /* The recommended size and whether the chosen image fits (decision 0416). */
+    .recommendation b { font-weight: var(--fb-weight-semibold); }
+    .recommendation[data-fit="fits"] b { color: var(--fb-success-text); }
+    .recommendation[data-fit="cut"] b { color: var(--fb-warning-text); }
+    .recommendation[data-fit="small"] b { color: var(--fb-danger-text); }
 
     /* Choosing and setting apart (decision 0203): side by side, stacked once narrow. */
     .media-columns { display: flex; flex-wrap: wrap; gap: var(--fb-space-4); align-items: stretch; }
