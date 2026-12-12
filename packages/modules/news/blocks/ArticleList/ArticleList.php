@@ -11,6 +11,8 @@ namespace Frootbox\News\Blocks;
 use Frootbox\Core\Category\ObjectCategories;
 use Frootbox\Core\Component\BlockContext;
 use Frootbox\Core\Component\BlockController;
+use Frootbox\Core\ObjectField\MarkedObjects;
+use Frootbox\Core\Page\EditMode;
 use Frootbox\Core\Plugin\CategoryPages;
 use Frootbox\Core\Plugin\Space;
 use Frootbox\Core\Tag\ObjectTags;
@@ -19,6 +21,7 @@ use Frootbox\News\Article\ArticleRendering;
 use Frootbox\News\Article\ArticleStore;
 use Frootbox\News\Article\ArticleView;
 use Frootbox\News\Article\PublishedArticles;
+use Frootbox\News\Article\ShownArticles;
 use Frootbox\News\Feed\Feed;
 
 /**
@@ -26,6 +29,8 @@ use Frootbox\News\Feed\Feed;
  * space of the page, page by page, by category, tag (decision 0239) and
  * year. Below the page
  * each article has its address, there the view shows the article.
+ * While drafts are shown, the list holds the drafts as well and the
+ * editor bar publishes them with the page (decision 0412).
  */
 final readonly class ArticleList implements BlockController
 {
@@ -37,6 +42,9 @@ final readonly class ArticleList implements BlockController
         private Urls $urls,
         private Feed $feed,
         private CategoryPages $pages,
+        private EditMode $mode,
+        private MarkedObjects $marked,
+        private ShownArticles $shown,
     ) {}
 
     public function data(BlockContext $context): array
@@ -45,11 +53,14 @@ final readonly class ArticleList implements BlockController
         $base = null === $context->target ? '' : $this->urls->href($context->target, $context->language) ?? '';
         $subpage = $context->subpage;
         $spaces = [$context->plugin->space ?? Space::DEFAULT];
+        $source = $this->mode->active() ? $this->shown : $this->articles;
 
         if (null !== $subpage && ArticleStore::TYPE === $subpage->target->type) {
-            $article = $this->articles->find($subpage->target->id, $language);
+            $article = $source->find($subpage->target->id, $language);
 
             if (null !== $article) {
+                $this->mark([$article]);
+
                 return ['article' => $this->withLinks($this->rendering->detail($article, $context->language), $base, $context), 'back' => $base];
             }
         }
@@ -66,7 +77,7 @@ final readonly class ArticleList implements BlockController
         $year = $context->query('year');
         $year = null !== $year && 1 === preg_match('/^[12][0-9]{3}$/', $year) ? (int) $year : null;
         $perPage = max(1, min(50, is_numeric($context->options['perPage'] ?? null) ? (int) $context->options['perPage'] : 10));
-        $total = $this->articles->count($language, $chosen, $year, $spaces, $tag?->id);
+        $total = $source->count($language, $chosen, $year, $spaces, $tag?->id);
         $pages = max(1, (int) ceil($total / $perPage));
         $page = min($pages, max(1, (int) ($context->query('page') ?? 1)));
         $filter = array_filter(['category' => null === $own ? $category?->slug($language) : null, 'tag' => $shown['slug'] ?? null, 'year' => null === $year ? null : (string) $year], static fn(?string $value): bool => null !== $value);
@@ -86,8 +97,11 @@ final readonly class ArticleList implements BlockController
             }
         }
 
+        $articles = $source->list($language, $chosen, $year, $perPage, ($page - 1) * $perPage, $spaces, $tag?->id);
+        $this->mark($articles);
+
         return [
-            'articles' => array_map(fn(ArticleView $article): array => $this->withLinks($this->rendering->teaser($article, $context->language, $images), $base, $context), $this->articles->list($language, $chosen, $year, $perPage, ($page - 1) * $perPage, $spaces, $tag?->id)),
+            'articles' => array_map(fn(ArticleView $article): array => $this->withLinks($this->rendering->teaser($article, $context->language, $images), $base, $context), $articles),
             'filters' => [] === $filters ? [] : [['title' => null, 'href' => $base, 'current' => null === $category], ...$filters],
             'category' => null === $own ? null : ['title' => $own[0]->titleIn([$language]), 'description' => $own[0]->description($language)],
             'filtered' => [] !== $filter,
@@ -130,6 +144,25 @@ final readonly class ArticleList implements BlockController
         }
 
         return ['categories' => $categories, 'tags' => $tags] + $article;
+    }
+
+    /**
+     * The drafts the page shows, so the editor bar publishes and
+     * discards them with the page (decisions 0241, 0412).
+     *
+     * @param list<ArticleView> $articles
+     */
+    private function mark(array $articles): void
+    {
+        if (!$this->mode->active()) {
+            return;
+        }
+
+        foreach ($articles as $article) {
+            if ($article->draft && !$this->marked->has(ArticleStore::TYPE, $article->id)) {
+                $this->marked->add(ArticleStore::TYPE, $article->id, 'News', $article->title, true);
+            }
+        }
     }
 
     private static function text(?string $value): ?string

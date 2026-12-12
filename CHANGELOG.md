@@ -39,6 +39,11 @@ backend's own templates, styles and scripts are not part of it.
   While editing, the list shows drafts with a badge, the page of a job
   shows its draft, and "Publish" in the editor bar publishes them with
   the page.
+- News: Editors create, change, publish and delete articles at the
+  block as well. While editing, the list shows drafts with a badge and
+  without a link until the article is published, the filters and pages
+  count them, the page of an article shows its draft, and "Publish" in
+  the editor bar publishes them with the page.
 
 - Backend: The settings of a block on the website have the tabs "Block
   content" (fields, lists) and "Styling" (variant, options); a block with

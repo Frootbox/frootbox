@@ -112,4 +112,49 @@ final readonly class ArticleStore
 
         return array_keys($ids);
     }
+
+    /**
+     * The articles as editors see them on the website (decision 0412):
+     * the published ones and the drafts, a draft in front of its
+     * published version, the newest first; with a space only its
+     * articles. An article that was never published has no address yet.
+     *
+     * @return list<ShownArticle>
+     */
+    public function shown(?string $space = null): array
+    {
+        $articles = [];
+
+        foreach ($this->revisions->fetch(['where' => ['type' => self::TYPE, 'status' => [RevisionStatus::Draft->value, RevisionStatus::Published->value]], 'order' => 'id']) as $revision) {
+            $draft = RevisionStatus::Draft === $revision->status;
+            $known = $articles[$revision->entityId] ?? null;
+
+            // The draft wins over the published version it changes.
+            if (null !== $known && !$draft) {
+                $articles[$revision->entityId] = new ShownArticle($revision->entityId, $known->data, true, true);
+
+                continue;
+            }
+
+            $articles[$revision->entityId] = new ShownArticle($revision->entityId, ArticleData::fromArray($revision->data), $draft, !$draft || null !== $known);
+        }
+
+        $articles = array_values(array_filter($articles, static fn(ShownArticle $article): bool => null === $space || $space === $article->data->space));
+        usort($articles, static fn(ShownArticle $a, ShownArticle $b): int => [$b->data->date, $b->id] <=> [$a->data->date, $a->id]);
+
+        return $articles;
+    }
+
+    /**
+     * One article as editors see it (decision 0412): its draft, else the
+     * published version; null without either.
+     */
+    public function findShown(string $id): ?ShownArticle
+    {
+        $draft = $this->revisions->draft(self::TYPE, $id);
+        $published = $this->revisions->published(self::TYPE, $id);
+        $revision = $draft ?? $published;
+
+        return null === $revision ? null : new ShownArticle($id, ArticleData::fromArray($revision->data), null !== $draft, null !== $published);
+    }
 }

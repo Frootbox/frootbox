@@ -54,10 +54,11 @@ fields:
     {% if articles %}
       <ul class="news-list__items">
         {% for item in articles %}
-          <li class="news-teaser">
+          <li class="news-teaser{% if item.draft %} news-teaser--draft{% endif %}">
             {% if item.image %}<div class="news-teaser__media">{{ item.image }}</div>{% endif %}
             <div class="news-teaser__body">
-              <p class="news-meta"><time datetime="{{ item.date }}">{{ item.dateText }}</time></p>
+              <p class="news-meta"><time datetime="{{ item.date }}">{{ item.dateText }}</time>
+                {%- if item.draft %} <span class="news-teaser__badge">{{ t(item.online ? 'Pending changes' : 'Draft') }}</span>{% endif %}</p>
               {{ heading_text(item.title, 1, {class: 'news-teaser__title'}, item.url) }}
               {% if item.teaser %}<p class="news-teaser__text">{{ item.teaser }}</p>{% endif %}
             </div>

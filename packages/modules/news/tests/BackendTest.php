@@ -9,16 +9,27 @@ declare(strict_types=1);
 namespace Frootbox\News\Tests;
 
 use Frootbox\Backend\Tests\Support\BackendTestCase;
+use Frootbox\Backend\View\EditorBar;
 use Frootbox\Core\Action\Context;
+use Frootbox\Core\Auth\AuthenticationMiddleware;
 use Frootbox\Core\Extension\ExtensionPackage;
 use Frootbox\Core\Extension\Extensions;
 use Frootbox\Core\Extension\Registry;
 use Frootbox\Core\ObjectField\ObjectFieldSet;
+use Frootbox\Core\Page\CreatePage;
+use Frootbox\Core\Page\EditMode;
+use Frootbox\Core\Page\PublishPages;
+use Frootbox\Core\Plugin\AssignPlugin;
 use Frootbox\Core\Plugin\CreateSpace;
+use Frootbox\Core\Tests\Support\FixtureSite;
 use Frootbox\Core\User\CreateRole;
 use Frootbox\News\Article\Articles;
 use Frootbox\News\Article\ArticleStore;
 use Frootbox\News\Article\ArticleTranslations;
+use Frootbox\News\Article\CreateArticle;
+use Frootbox\News\Article\PublishArticles;
+use Frootbox\News\Article\UpdateArticle;
+use Frootbox\News\ArticlePlugin;
 use Frootbox\News\Backend\ArticleHandler;
 use Frootbox\News\Backend\ArticlesHandler;
 use Frootbox\News\NewsExtension;
@@ -26,6 +37,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(ArticlesHandler::class)]
 #[CoversClass(ArticleHandler::class)]
+#[CoversClass(EditorBar::class)]
 #[CoversClass(NewsExtension::class)]
 final class BackendTest extends BackendTestCase
 {
@@ -38,12 +50,55 @@ final class BackendTest extends BackendTestCase
     {
         $news = ExtensionPackage::fromManifest('frootbox/news', (string) realpath(NewsTestCase::ROOT), psr4: ['Frootbox\News\\' => ['src/'], 'Frootbox\News\Migrations\\' => ['migrations/']]);
 
-        return new Extensions([self::backend(), $news], 'news-backend');
+        return new Extensions([self::backend(), ...FixtureSite::extensions('base', 'site')->packages, $news], 'news-backend');
     }
 
     protected function config(): array
     {
-        return ['languages' => ['de' => ['title' => 'Deutsch'], 'en' => ['title' => 'English']]];
+        return ['app' => ['url' => 'https://example.org'], 'theme' => 'acme/site', 'languages' => ['de' => ['title' => 'Deutsch'], 'en' => ['title' => 'English']]];
+    }
+
+    public function testEditorsLookAfterTheArticlesAtTheBlock(): void
+    {
+        $start = $this->runner()->run(new CreatePage('acme/base/Page', ['de' => ['title' => 'Start', 'content' => ['fields' => ['heading' => 'Start'], 'areas' => ['main' => []]]]]), Context::system())->id;
+        $news = $this->runner()->run(new CreatePage('acme/base/Page', ['de' => ['title' => 'Aktuelles', 'content' => ['fields' => ['heading' => 'Aktuelles'], 'areas' => ['main' => []]]]], $start), Context::system())->id;
+        $this->runner()->run(new AssignPlugin($news, ArticleStore::TYPE), Context::system());
+        $this->runner()->run(new PublishPages([$start, $news]), Context::system());
+        $first = $this->runner()->run(new CreateArticle(['de' => ['title' => 'Erstes']], new \DateTimeImmutable('2026-01-10')), Context::system())->id;
+        $this->runner()->run(new PublishArticles([$first]), Context::system());
+        $this->runner()->run(new UpdateArticle($first, ['de' => ['title' => 'Erstes, überarbeitet']]), Context::system());
+        $second = $this->runner()->run(new CreateArticle(['de' => ['title' => 'Zweites']], new \DateTimeImmutable('2026-05-10')), Context::system())->id;
+        $this->createUser('editor@example.org', ['editor']);
+        $cookies = [AuthenticationMiddleware::COOKIE => $this->signIn('editor@example.org'), EditMode::COOKIE => '1'];
+
+        $visitor = $this->html($this->request('GET', '/aktuelles'));
+        self::assertStringContainsString('>Erstes</a>', $visitor);
+        self::assertStringNotContainsString('Zweites', $visitor);
+
+        $html = $this->html($this->request('GET', '/aktuelles', cookies: $cookies));
+        self::assertStringContainsString('<a href="/aktuelles/erstes">Erstes, überarbeitet</a>', $html, 'Editors see the drafts in the list (decision 0412).');
+        self::assertStringContainsString('<li class="news-teaser news-teaser--draft">', $html);
+        self::assertMatchesRegularExpression('~<span class="news-teaser__badge">Entwurf</span></p>\s*<h\d class="news-teaser__title">Zweites</h\d>~', $html, 'An article that was never published has no address yet.');
+        self::assertStringContainsString('<span class="news-teaser__badge">Änderungen offen</span>', $html);
+        self::assertStringContainsString('Erstes, überarbeitet', $this->html($this->request('GET', '/aktuelles/erstes', cookies: $cookies)), 'The page of an article shows its draft.');
+
+        $config = $this->bar($html);
+        self::assertSame([$second, $first], array_column($config['objects'], 'id'), 'The bar publishes them with the page (decision 0241).');
+        self::assertSame('News „Zweites“', $config['objects'][0]['name']);
+        $plugin = $config['plugin'];
+        self::assertIsArray($plugin);
+        self::assertSame(ArticleStore::TYPE, $plugin['type']);
+        self::assertSame('default', $plugin['space']);
+        self::assertSame('News', $plugin['label']);
+        self::assertSame(ArticlePlugin::LIST_BLOCK, $plugin['block']);
+        self::assertSame('Neuer Artikel', $plugin['create'], 'Editors may create articles.');
+        self::assertSame('/cms/news/new?space=default', $plugin['new']);
+        self::assertSame([
+            ['id' => $second, 'title' => 'Zweites', 'draft' => true, 'published' => false, 'url' => null, 'edit' => '/cms/news/' . $second, 'publish' => true, 'discard' => true, 'unpublish' => false, 'delete' => true],
+            ['id' => $first, 'title' => 'Erstes, überarbeitet', 'draft' => true, 'published' => true, 'url' => '/aktuelles/erstes', 'edit' => '/cms/news/' . $first, 'publish' => true, 'discard' => true, 'unpublish' => true, 'delete' => true],
+        ], $plugin['entries']);
+
+        self::assertNull($this->bar($this->html($this->request('GET', '/', cookies: $cookies)))['plugin'], 'A page without a plugin.');
     }
 
     public function testEditorsWriteAndPublishArticles(): void
@@ -193,5 +248,23 @@ final class BackendTest extends BackendTestCase
         self::assertIsArray($answer['data'] ?? null);
 
         return $answer['data'][$key] ?? null;
+    }
+
+    /**
+     * The configuration of the editor bar in a page.
+     *
+     * @return array{objects: list<array{id: string, name: string}>, plugin: array<string, mixed>|null, labels: array<string, string>}
+     */
+    private function bar(string $html): array
+    {
+        self::assertSame(1, preg_match('~<script type="application/json" id="fb-edit-config">(.*?)</script>~s', $html, $match), 'The bar is in the page.');
+        $config = json_decode($match[1], true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($config);
+        self::assertIsArray($config['objects'] ?? null);
+        self::assertArrayHasKey('plugin', $config);
+        self::assertIsArray($config['labels'] ?? null);
+
+        /** @var array{objects: list<array{id: string, name: string}>, plugin: array<string, mixed>|null, labels: array<string, string>} $config */
+        return $config;
     }
 }

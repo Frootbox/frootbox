@@ -8,8 +8,10 @@ declare(strict_types=1);
 
 namespace Frootbox\News;
 
+use Frootbox\Core\Plugin\Editable;
+use Frootbox\Core\Plugin\Editing;
 use Frootbox\Core\Plugin\Offer;
-use Frootbox\Core\Plugin\Plugin;
+use Frootbox\Core\Plugin\PluginEntry;
 use Frootbox\News\Article\Articles;
 use Frootbox\News\Article\ArticleStore;
 use Frootbox\News\Article\ArticleTranslations;
@@ -18,9 +20,10 @@ use Frootbox\News\Article\ArticleTranslations;
  * The news as a plugin (decision 0232): a page that shows a space lists
  * its articles at plugin(), each published article has its address below
  * that page, its slug. The teaser and the image describe it for search
- * engines and sharing (decision 0223).
+ * engines and sharing (decision 0223). Editors create, change and
+ * publish articles right at the block (decision 0412).
  */
-final readonly class ArticlePlugin implements Plugin
+final readonly class ArticlePlugin implements Editable
 {
     public const string LIST_BLOCK = 'frootbox/news/ArticleList';
 
@@ -48,6 +51,34 @@ final readonly class ArticlePlugin implements Plugin
     public function details(): Offer
     {
         return Offer::Required;
+    }
+
+    public function editing(): Editing
+    {
+        return new Editing('New article', 'frootbox.news.articles.new', 'frootbox.news.articles.show');
+    }
+
+    public function entries(string $space, string $language): array
+    {
+        $entries = [];
+
+        foreach ($this->store->shown($space) as $article) {
+            $title = $article->data->translations[$language]->title ?? '';
+
+            if ('' === $title) {
+                foreach ($article->data->translations as $text) {
+                    if ('' !== $text->title) {
+                        $title = $text->title;
+
+                        break;
+                    }
+                }
+            }
+
+            $entries[] = new PluginEntry($article->id, $title, $article->draft, $article->online);
+        }
+
+        return $entries;
     }
 
     public function categories(): Offer

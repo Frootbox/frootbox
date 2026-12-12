@@ -19,6 +19,8 @@ use Frootbox\Core\Settings\UpdateSettings;
 use Frootbox\Core\Tag\CreateTag;
 use Frootbox\News\Article\ArticleStore;
 use Frootbox\News\Article\PublishArticles;
+use Frootbox\News\Article\PublishedArticles;
+use Frootbox\News\Article\ShownArticles;
 use Frootbox\News\Article\UnpublishArticle;
 use Frootbox\News\Article\UpdateArticle;
 use Frootbox\News\ArticlePlugin;
@@ -69,6 +71,36 @@ final class WebsiteTest extends NewsTestCase
         self::assertStringContainsString('href="/aktuelles" rel="prev"', $second);
         self::assertStringContainsString('Erstes', $this->html('/aktuelles?year=2026&page=2'));
         self::assertStringContainsString('Zu dieser Auswahl gibt es keine Artikel.', $this->html('/aktuelles?year=2025'));
+    }
+
+    public function testListsTheDraftsForEditors(): void
+    {
+        $first = $this->article(['de' => ['title' => 'Erstes']], '2026-01-10');
+        $this->runner()->run(new UpdateArticle($first, ['de' => ['title' => 'Erstes, überarbeitet']]));
+        $second = $this->article(['de' => ['title' => 'Zweites']], '2026-05-10', publish: false);
+        $store = $this->get(ArticleStore::class);
+
+        self::assertSame(['Erstes'], array_map(static fn($article): string => $article->title, $this->get(PublishedArticles::class)->list('de')), 'Visitors get the published version.');
+
+        $shown = $store->shown();
+        self::assertSame([$second, $first], array_map(static fn($article): string => $article->id, $shown), 'The newest first, the draft in front of the published version (decision 0412).');
+        self::assertSame([[true, false], [true, true]], array_map(static fn($article): array => [$article->draft, $article->online], $shown));
+        self::assertSame('Erstes, überarbeitet', $shown[1]->data->translations['de']->title);
+        self::assertSame([], $store->shown('other'));
+
+        self::assertSame(['Erstes, überarbeitet', true, true], [$store->findShown($first)?->data->translations['de']->title, $store->findShown($first)?->draft, $store->findShown($first)?->online]);
+        self::assertSame([true, false], [$store->findShown($second)?->draft, $store->findShown($second)?->online]);
+        self::assertNull($store->findShown('01JNOTTHERE000000000000000'));
+
+        $views = $this->get(ShownArticles::class)->list('de');
+        self::assertSame([['Zweites', true, false], ['Erstes, überarbeitet', true, true]], array_map(static fn($view): array => [$view->title, $view->draft, $view->online], $views), 'For the block while editing.');
+        self::assertSame([2026], $this->get(ShownArticles::class)->years('de'));
+        self::assertSame(2, $this->get(ShownArticles::class)->count('de', year: 2026, spaces: ['default']));
+
+        $entries = $this->get(ArticlePlugin::class)->entries('default', 'de');
+        self::assertSame([['Zweites', true, false], ['Erstes, überarbeitet', true, true]], array_map(static fn($entry): array => [$entry->title, $entry->draft, $entry->published], $entries), 'For the panel at the block.');
+        self::assertSame('New article', $this->get(ArticlePlugin::class)->editing()->create);
+        self::assertSame('Zweites', $this->get(ArticlePlugin::class)->entries('default', 'en')[0]->title, 'A title from another language rather than none.');
     }
 
     public function testFiltersByCategory(): void

@@ -36,7 +36,7 @@ final readonly class ArticleRendering
     ) {}
 
     /**
-     * @return array{id: string, target: string, title: string, teaser: string, url: string|null, date: string, dateText: string, image: Markup|string, categories: list<array{id: string, title: string, slug: string}>, tags: list<array{key: string, label: string, slug: string}>}
+     * @return array{id: string, target: string, title: string, teaser: string, url: string|null, date: string, dateText: string, image: Markup|string, categories: list<array{id: string, title: string, slug: string}>, tags: list<array{key: string, label: string, slug: string}>, draft: bool, online: bool}
      */
     public function teaser(ArticleView $article, string $language, bool $image = true): array
     {
@@ -46,7 +46,8 @@ final readonly class ArticleRendering
             'target' => ArticleStore::target($article->id),
             'title' => $article->title,
             'teaser' => $article->teaser,
-            'url' => $this->url($article, $language),
+            // An article that was never published has no address yet (decision 0412).
+            'url' => $article->online ? $this->url($article, $language) : null,
             'date' => $article->date->format(DateTimeInterface::ATOM),
             'dateText' => self::date($article->date, $language),
             'image' => $image ? $this->image($article, '3:2', self::TEASER_SIZES, false) : '',
@@ -57,6 +58,8 @@ final readonly class ArticleRendering
             ], $article->categories),
             // Internal ones never (decision 0239).
             'tags' => $this->tags->visible($article->tags, $article->language),
+            'draft' => $article->draft,
+            'online' => $article->online,
         ];
     }
 
