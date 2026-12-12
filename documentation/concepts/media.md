@@ -5,7 +5,11 @@
 Images, videos and documents live in the media library of the backend,
 with folders, tags, alternative text, copyright and an optional label
 for images made by AI. Fields of the types `image`, `video` and `file`
-choose from it.
+choose from it. In the editing mode an image field without an image
+shows a grey placeholder in the size its place recommends; a file
+dropped on an image, video or file field is uploaded and becomes its
+medium, several files dropped on one entry of a list become entries of
+their own.
 
 An image field gives a responsive `<picture>` in the sizes the layout
 needs. An image labelled as made by AI is wrapped in

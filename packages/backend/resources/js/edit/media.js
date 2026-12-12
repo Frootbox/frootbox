@@ -245,6 +245,37 @@ export class MediaPicker {
         }
     }
 
+    /**
+     * One file dropped on a field (decision 0420): uploaded in parts and
+     * made a medium, or the one with the same file (decision 0146). The
+     * medium, or null after a failure the bar reports; progress(percent)
+     * follows the upload.
+     */
+    async receive(file, progress = () => {}) {
+        const sent = await sendInParts(this.bar.config.uploads, file, {
+            headers: { 'X-CSRF-Token': this.bar.config.csrf ?? '' },
+            partBytes: this.bar.config.uploadPart,
+            failed: this.labels.failed,
+            progress: (done, total) => progress(Math.round((done / Math.max(1, total)) * 100)),
+        });
+
+        if (!sent.ok) {
+            this.bar.message = { tone: 'danger', text: `${file.name}: ${sent.problem.errors?.[0]?.message ?? sent.problem.detail}` };
+
+            return null;
+        }
+
+        const created = await this.bar.run('media.create', { upload: sent.data.upload });
+
+        if (!created.ok) {
+            return null;
+        }
+
+        this.bar.mediaChosen(created.data);
+
+        return created.data;
+    }
+
     /** How many other places use the medium, besides this page in this language. */
     async elsewhere(id) {
         let body = null;

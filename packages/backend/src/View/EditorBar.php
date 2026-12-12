@@ -74,6 +74,10 @@ final readonly class EditorBar
         . 'fb-missing{display:block;padding:1rem;border:1px dashed currentColor;opacity:.7}'
         . '[data-fb-hidden]{opacity:.45}'
         . '[data-fb-field][contenteditable]{cursor:text}'
+        // A file dragged over an image, video or file field, and the field while it uploads (decision 0420).
+        . '[data-fb-field][data-fb-empty]{cursor:pointer}'
+        . '[data-fb-field][data-fb-dropping] :is(img,video){outline:3px solid Highlight;outline-offset:-3px}'
+        . '[data-fb-field][data-fb-uploading] :is(img,video){opacity:.5}'
         . '[data-fb-field]:empty::before{content:attr(data-fb-label);opacity:.5}'
         . '[data-fb-field][data-fb-placeholder]:empty::before{content:attr(data-fb-placeholder)}'
         . '.ProseMirror{white-space:pre-wrap;overflow-wrap:break-word}'
@@ -758,6 +762,10 @@ final readonly class EditorBar
             'mediaLibrary' => $t('Media'),
             'upload' => $t('Upload'),
             'uploading' => $t('Uploading {done} of {total} … {percent} %'),
+            // Files dropped on a field (decision 0420).
+            'dropImagesOnly' => $t('Only images go here.'),
+            'dropVideosOnly' => $t('Only videos as MP4 or WebM go here.'),
+            'dropDocumentsOnly' => $t('Only documents go here.'),
             'noMedia' => $t('No images yet. Upload the first one.'),
             'noMediaFound' => $t('Nothing found'),
             'alreadyInLibrary' => $t('“{name}” is already in the media library. The image there is used.'),

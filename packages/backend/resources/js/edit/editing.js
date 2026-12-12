@@ -7,14 +7,34 @@
  * browser and is offered again after loading the page (decision 0330). A field marked
  * data-fb-refresh rebuilds the page once it is saved and left, because other parts of
  * the block depend on its value, e.g. a video that shows once its address is entered.
+ *
+ * A file dropped on an image, video or file field is uploaded and becomes its
+ * medium (decision 0420); further files dropped on the field of a list entry
+ * become entries of their own after it.
  */
 
 import { follow, linkOf } from './field-tools.js';
 import { Unsaved } from './unsaved.js';
 import { linkHref, linkValue } from './links.js';
+import { DOCUMENT_TYPES, VIDEO_TYPES } from '../ui/parts.js';
 
 const PLAIN = ['headline', 'text'];
+/** Fields that take a file dropped on them (decision 0420). */
+const DROPPABLE = ['image', 'video', 'file'];
 const DELAY = 1000;
+
+/** Whether a dropped file is one the field takes: images as the library does, videos and documents by their types. */
+function accepts(type, file) {
+    if (type === 'image') {
+        return file.type.startsWith('image/') || /\.(heic|heif|svg)$/i.test(file.name);
+    }
+
+    if (type === 'video') {
+        return VIDEO_TYPES.includes(file.type);
+    }
+
+    return DOCUMENT_TYPES.some((extension) => file.name.toLowerCase().endsWith(extension));
+}
 
 /** The stored value of a marked field, from data-fb-value. */
 export function storedValue(element) {
@@ -145,6 +165,10 @@ export class Editing {
         this.onClick = (event) => this.click(event);
         this.onPointer = (event) => { this.pointer = { left: event.clientX, top: event.clientY, at: Date.now() }; };
         this.onLeave = (event) => this.leave(event);
+        this.onDrag = (event) => this.drag(event);
+        this.onDrop = (event) => this.drop(event);
+        // The field a file is dragged over.
+        this.dropping = null;
     }
 
     start() {
@@ -160,6 +184,10 @@ export class Editing {
         document.addEventListener('keydown', this.onKey, true);
         document.addEventListener('click', this.onClick, true);
         document.addEventListener('pointerdown', this.onPointer, true);
+        document.addEventListener('dragenter', this.onDrag, true);
+        document.addEventListener('dragover', this.onDrag, true);
+        document.addEventListener('dragleave', this.onDrag, true);
+        document.addEventListener('drop', this.onDrop, true);
         addEventListener('beforeunload', this.onLeave);
         this.offer();
     }
@@ -171,6 +199,10 @@ export class Editing {
         document.removeEventListener('keydown', this.onKey, true);
         document.removeEventListener('click', this.onClick, true);
         document.removeEventListener('pointerdown', this.onPointer, true);
+        document.removeEventListener('dragenter', this.onDrag, true);
+        document.removeEventListener('dragover', this.onDrag, true);
+        document.removeEventListener('dragleave', this.onDrag, true);
+        document.removeEventListener('drop', this.onDrop, true);
         removeEventListener('beforeunload', this.onLeave);
     }
 
@@ -384,6 +416,131 @@ export class Editing {
         }
     }
 
+    /** The field a dragged file would land on: an image, video or file field, a part such as the caption counts as the field. */
+    dropTarget(event) {
+        const element = this.field(event.target);
+
+        if (!element || !DROPPABLE.includes(element.dataset.fbType)) {
+            return null;
+        }
+
+        return element.dataset.fbPart === undefined ? element : this.twins(element).find((twin) => twin.dataset.fbPart === undefined) ?? element;
+    }
+
+    drag(event) {
+        if (!event.dataTransfer?.types?.includes('Files')) {
+            return;
+        }
+
+        // A file that misses a field would open in the browser and lose the page.
+        event.preventDefault();
+        const target = event.type === 'dragleave' ? null : this.dropTarget(event);
+
+        if (event.type === 'dragleave' && this.dropping && event.relatedTarget instanceof Node && this.dropping.contains(event.relatedTarget)) {
+            return;
+        }
+
+        event.dataTransfer.dropEffect = target ? 'copy' : 'none';
+
+        if (this.dropping && this.dropping !== target) {
+            delete this.dropping.dataset.fbDropping;
+            this.dropping = null;
+        }
+
+        if (target) {
+            target.dataset.fbDropping = '';
+            this.dropping = target;
+        }
+    }
+
+    async drop(event) {
+        if (!event.dataTransfer?.types?.includes('Files')) {
+            return;
+        }
+
+        event.preventDefault();
+        const target = this.dropTarget(event);
+        const files = [...event.dataTransfer.files];
+
+        if (this.dropping) {
+            delete this.dropping.dataset.fbDropping;
+            this.dropping = null;
+        }
+
+        if (target && files.length > 0) {
+            await this.receive(target, files);
+        }
+    }
+
+    /**
+     * Files dropped on a field (decision 0420): the first becomes the medium
+     * of the field, a caption stays. On the field of a list entry further
+     * files become entries of their own after it, with the file in the same
+     * field, e.g. several photos on one picture of a gallery.
+     */
+    async receive(element, files) {
+        const type = element.dataset.fbType;
+        const labels = this.bar.labels;
+        const fitting = files.filter((file) => accepts(type, file));
+
+        if (fitting.length === 0) {
+            this.bar.message = { tone: 'danger', text: { image: labels.dropImagesOnly, video: labels.dropVideosOnly }[type] ?? labels.dropDocumentsOnly };
+
+            return;
+        }
+
+        const ofPage = element.dataset.fbSite === undefined && element.dataset.fbObject === undefined;
+        const entry = ofPage ? /^(?<list>.+)\/(?<index>\d+)\/(?<name>[^/]+)$/.exec(element.dataset.fbField) : null;
+        const uploads = entry ? fitting : fitting.slice(0, 1);
+        const media = [];
+        element.dataset.fbUploading = '';
+
+        for (const [index, file] of uploads.entries()) {
+            const text = (percent) => labels.uploading.replace('{done}', String(index + 1)).replace('{total}', String(uploads.length)).replace('{percent}', String(percent));
+            this.bar.message = { tone: 'info', text: text(0) };
+            const medium = await this.bar.media.receive(file, (percent) => { this.bar.message = { tone: 'info', text: text(percent) }; });
+
+            if (medium) {
+                media.push(medium);
+            }
+        }
+
+        delete element.dataset.fbUploading;
+
+        if (media.length === 0) {
+            return;
+        }
+
+        const previous = this.savedValue(element);
+        const caption = type === 'image' && typeof previous?.caption === 'string' && previous.caption !== '' ? { caption: previous.caption } : {};
+        await this.save(element, { media: media[0].id, ...caption });
+
+        if (media.length === 1 || !entry) {
+            return;
+        }
+
+        const block = element.closest('[data-fb-block]')?.dataset.fbBlock ?? null;
+
+        for (const [offset, medium] of media.slice(1).entries()) {
+            const added = await this.bar.run('page.add-list-entry', {
+                id: this.bar.config.page.id,
+                language: this.bar.config.language,
+                block,
+                path: entry.groups.list,
+                index: Number(entry.groups.index) + 1 + offset,
+                fields: { [entry.groups.name]: { media: medium.id } },
+            });
+
+            if (!added.ok) {
+                break;
+            }
+
+            this.bar.changed(added.data?.entry ?? null);
+        }
+
+        await this.bar.refresh();
+    }
+
     leave(event) {
         const pending = this.timers.size > 0;
         this.flushAll();
@@ -500,6 +657,10 @@ export class Editing {
                 twin.innerHTML = data.parts?.[twin.dataset.fbPart] ?? '';
             } else if (['link', 'image', 'video', 'icon', 'file', 'html'].includes(twin.dataset.fbType)) {
                 twin.innerHTML = data.html;
+
+                if (data.value !== null) {
+                    delete twin.dataset.fbEmpty;
+                }
             } else if (restored) {
                 this.show(twin, data);
             }
@@ -520,6 +681,9 @@ export class Editing {
         if (element.dataset.fbRefresh !== undefined) {
             this.dueRefresh.add(element);
             await this.refreshIfDue(element);
+        } else if (element.dataset.fbType === 'image' && data.value === null) {
+            // An image removed gets its placeholder back from the page (decision 0420).
+            await this.bar.refresh();
         }
 
         return true;

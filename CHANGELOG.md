@@ -25,6 +25,11 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core, Backend: An image field without an image shows a placeholder
+  in the editing mode, a grey picture in the size the place recommends
+  with a hint. Files dropped on an image, video or file field are
+  uploaded and become its medium; several photos dropped on one picture
+  of a gallery become entries of their own.
 - Backend: A menu "More" next to "New page" with "Print a checklist of
   the sitemap": every page as a line to tick off, with address and
   status, on paper or as a PDF. New building block `ui.dropdown()`

@@ -15,7 +15,7 @@ class BaseGallery extends HTMLElement {
     this.dataset.ready = '';
     this.stage = this.dialog.querySelector('.base-gallery__stage');
     this.count = this.dialog.querySelector('.base-gallery__count');
-    this.figures = [...this.querySelectorAll('.base-gallery__figure')].filter((figure) => figure.querySelector('img'));
+    this.figures = [...this.querySelectorAll('.base-gallery__figure')].filter((figure) => figure.querySelector('img:not([data-fb-placeholder-image])'));
 
     this.figures.forEach((figure, index) => {
       const picture = figure.querySelector('picture') ?? figure.querySelector('img');

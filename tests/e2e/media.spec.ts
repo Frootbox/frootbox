@@ -180,6 +180,75 @@ test('uploads an image, sets its focus and shows it on a published page', async 
     expect((await action(page, 'page.delete', { id })).status).toBe(200);
 });
 
+test('takes a photo dropped on the placeholder of an image, several on a gallery', async ({ page }) => {
+    await signIn(page, '/cms/pages');
+    const start = await page.locator('#page-tree .fb-tree__item').first().getAttribute('data-id');
+    const slug = `ablegen-${unique()}`;
+    const created = await action(page, 'page.create', {
+        layout: 'frootbox/theme-base/Page',
+        parentId: start,
+        translations: { de: { title: 'Ablegen', slug, content: { fields: { title: 'Ablegen' }, areas: { main: [
+            { block: 'frootbox/theme-base/Section', areas: { first: [
+                { block: 'frootbox/theme-base/Image' },
+                { block: 'frootbox/theme-base/Gallery', fields: { items: [{}, {}] } },
+            ] } },
+        ] } } } },
+    });
+    expect(created.status).toBe(200);
+    const id: string = created.body.data.id;
+    await page.goto(`/cms/pages/${id}`);
+    await page.getByRole('button', { name: 'Auf der Website bearbeiten' }).click();
+    await expect(page).toHaveURL(`/${slug}`);
+    await expect(page.locator('h1[data-fb-field="title"]')).toHaveAttribute('contenteditable', 'plaintext-only');
+
+    // An image not chosen yet shows a placeholder in the size of its place (decision 0420).
+    const field = page.locator('.base-image [data-fb-type="image"]:not([data-fb-part])');
+    await expect(field).toHaveAttribute('data-fb-empty', '');
+    const placeholder = field.locator('img[data-fb-placeholder-image]');
+    await expect(placeholder).toBeVisible();
+    expect(await placeholder.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+    /** Drops files on an element, as the browser does from the desktop. */
+    const dropOn = async (target: typeof field, files: { name: string; mimeType: string; buffer: Buffer }[]) => {
+        const transfer = await page.evaluateHandle((items) => {
+            const data = new DataTransfer();
+
+            for (const item of items) {
+                data.items.add(new File([Uint8Array.from(atob(item.base64), (char) => char.charCodeAt(0))], item.name, { type: item.mimeType }));
+            }
+
+            return data;
+        }, files.map((file) => ({ name: file.name, mimeType: file.mimeType, base64: file.buffer.toString('base64') })));
+        await target.dispatchEvent('dragover', { dataTransfer: transfer });
+        await expect(target).toHaveAttribute('data-fb-dropping', '');
+        await target.dispatchEvent('drop', { dataTransfer: transfer });
+    };
+
+    const name = `tropfen-${unique()}`;
+    const savedField = page.waitForResponse((response) => response.url().endsWith('/page.update-field') && response.ok());
+    await dropOn(field, [await photo(page, `${name}.jpg`)]);
+    await savedField;
+    await expect(field).not.toHaveAttribute('data-fb-empty');
+    await expect(field.locator('img')).toHaveAttribute('src', /\/media\//);
+    await expect(field.locator('img[data-fb-placeholder-image]')).toHaveCount(0);
+
+    // A text file is not an image.
+    await dropOn(field, [{ name: 'notiz.txt', mimeType: 'text/plain', buffer: Buffer.from('Hallo') }]);
+    await expect(page.locator('fb-editor-bar').getByText('Hierher passen nur Bilder.')).toBeVisible();
+
+    // Several photos on one picture of the gallery: the first fills it, the others become entries after it.
+    const gallery = page.locator('.base-gallery');
+    await expect(gallery.locator('.base-gallery__item')).toHaveCount(2);
+    const first = gallery.locator('.base-gallery__item').first().locator('[data-fb-type="image"]:not([data-fb-part])');
+    await dropOn(first, [await photo(page, `${name}-a.jpg`), await photo(page, `${name}-b.jpg`), await photo(page, `${name}-c.jpg`)]);
+    await expect(page.locator('.base-gallery .base-gallery__item')).toHaveCount(4);
+    await expect(page.locator('.base-gallery .base-gallery__item img:not([data-fb-placeholder-image])')).toHaveCount(3);
+    await expect(page.locator('.base-gallery .base-gallery__item').nth(3).locator('img[data-fb-placeholder-image]')).toHaveCount(1);
+
+    await page.goto(`/cms/pages/${id}`);
+    expect((await action(page, 'page.delete', { id })).status).toBe(200);
+});
+
 test('labels an image made with AI and shows a badge to visitors', async ({ page, browser }) => {
     const name = `kunst-${unique()}`;
     await signIn(page, '/cms/media');
