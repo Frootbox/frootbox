@@ -3,7 +3,7 @@ description: A heading with formatted text below, for the running text of a page
 group: text
 keywords: [Article, Paragraph, Running text, Columns, Imprint]
 fields:
-  title: { type: headline, label: Heading, optional: true, placeholder: "What is this part about?" }
+  title: { type: headline, label: Heading, optional: true, placeholder: "What is this part about?", parts: [eyebrow, subline] }
   body: { type: richtext, label: Text }
   link: { type: link, label: Link below, optional: true, description: "Leads on, e.g. to an offer" }
 # Content for the design page (decision 0206).

@@ -58,6 +58,8 @@ A document from the media library to download, with an optional text of its own:
 
 A line of text for a heading. The template sets the tag: `<h2>{{ field('title') }}</h2>`. An editor may break it by hand with Shift+Enter: the break becomes `<br>`, and a space where the heading is read as plain text, as in the search or the outline of the page.
 
+With "parts: [eyebrow, subline]" the field offers a line above and a line below the heading. The value is then {"text": "…", "eyebrow": "…", "subline": "…"} with the empty parts left out, or still a string when only the heading itself is filled. heading() gives all three as an `<hgroup>`; `{{ field('title', 'eyebrow') }}` gives one part for own markup.
+
 ## `html`
 
 Raw HTML, shown as entered: a privacy policy from a generator, the embed code of a service. Nothing is cleaned or wrapped, so scripts and frames in it run for every visitor without consent. That is why a change needs the permission "html.edit"; everyone else sees the field and may move its block.

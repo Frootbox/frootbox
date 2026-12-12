@@ -20,6 +20,18 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: A `headline` field with `parts: [eyebrow, subline]` offers a
+  line above and a line below the heading. The value is then
+  `{text, eyebrow, subline}` with empty parts left out, or still a
+  string when only the heading is filled. `heading()` gives the three as
+  `<hgroup class="heading-group">`, `field('title', 'eyebrow')` one part
+  for own markup, `HeadlineType::text()` the heading from either form.
+- Backend: The eyebrow and subline of a heading are edited on the
+  website like the heading itself, and in the panel of the block and the
+  forms of the backend with an input each.
+- Theme Base: "Text with heading" and the widget "Heading" offer an
+  eyebrow and a subline; `.heading-group` styles them once for every
+  block.
 - Core: `page.hide-block` hides a block from the website or shows it
   again. A hidden block carries `"hidden": true` in the content and
   keeps everything inside it; visitors, the search and the jump marks

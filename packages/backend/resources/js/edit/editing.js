@@ -73,12 +73,56 @@ function plainValue(element) {
     const single = element.dataset.fbType === 'headline';
     let text = writtenText(element).replace(/ /g, ' ').replace(/\n+$/, '');
 
-    if (single) {
+    if (single && element.dataset.fbPart !== undefined) {
+        // The eyebrow and subline of a heading are one line (decision 0415).
+        text = text.replace(/\s*\n\s*/g, ' ').trim();
+    } else if (single) {
         // A heading keeps breaks set by hand (decision 0398), never an empty line.
         text = text.replace(/[^\S\n]*\n\s*/g, '\n').replace(/^\n+|\n+$/g, '');
     }
 
     return text === '' ? null : text;
+}
+
+/** The names of the parts a headline offers, e.g. ["eyebrow", "subline"] (decision 0415). */
+function headlineParts(element) {
+    return element.dataset.fbType === 'headline' ? (element.dataset.fbParts ?? '').split(' ').filter(Boolean) : [];
+}
+
+/**
+ * The value of a headline with parts from its elements on the page
+ * (decision 0415): the heading itself and the parts that hold text, as
+ * a string when only the heading is filled, null when nothing is.
+ */
+function headlineValue(twins, parts) {
+    let text = null;
+    const value = {};
+
+    for (const twin of twins) {
+        const part = twin.dataset.fbPart;
+        const typed = plainValue(twin);
+
+        if (part === undefined) {
+            text = typed;
+        } else if (typed !== null && parts.includes(part)) {
+            value[part] = typed;
+        }
+    }
+
+    if (Object.keys(value).length === 0) {
+        return text;
+    }
+
+    return text === null ? value : { text, ...value };
+}
+
+/** What an element of a plain field shows for a value: for a part of a headline that part. */
+function shownText(element, value) {
+    if (value && typeof value === 'object') {
+        return value[element.dataset.fbPart ?? 'text'] ?? '';
+    }
+
+    return element.dataset.fbPart !== undefined ? '' : value ?? '';
 }
 
 export class Editing {
@@ -248,8 +292,15 @@ export class Editing {
                 element.replaceChildren();
             }
 
-            this.later(element, () => plainValue(element));
+            this.later(element, () => this.read(element));
         }
+    }
+
+    /** The value of a plain field as typed, a headline with parts from all its elements. */
+    read(element) {
+        const parts = headlineParts(element);
+
+        return parts.length > 0 ? headlineValue(this.twins(element), parts) : plainValue(element);
     }
 
     key(event) {
@@ -265,11 +316,15 @@ export class Editing {
             if (event.key === 'Escape') {
                 event.preventDefault();
                 this.cancel(element);
-                element.innerText = this.savedValue(element) ?? '';
+                element.innerText = shownText(element, this.savedValue(element));
                 element.blur();
-            } else if (event.key === 'Enter' && type === 'headline' && !event.shiftKey) {
+            } else if (event.key === 'Enter' && type === 'headline' && (!event.shiftKey || element.dataset.fbPart !== undefined)) {
+                // Enter ends a heading, Shift+Enter breaks it by hand (decision 0398), its parts never break (decision 0415).
                 event.preventDefault();
-                element.blur();
+
+                if (!event.shiftKey) {
+                    element.blur();
+                }
             }
         } else if (type === 'link' && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault();
@@ -441,7 +496,7 @@ export class Editing {
                 twin.dataset.fbValue = JSON.stringify(data.value);
             }
 
-            if (twin.dataset.fbPart !== undefined) {
+            if (twin.dataset.fbPart !== undefined && !PLAIN.includes(twin.dataset.fbType)) {
                 twin.innerHTML = data.parts?.[twin.dataset.fbPart] ?? '';
             } else if (['link', 'image', 'video', 'icon', 'file', 'html'].includes(twin.dataset.fbType)) {
                 twin.innerHTML = data.html;
@@ -509,6 +564,16 @@ export class Editing {
 
     /** Empties a text, headline or rich text field from its button (decision 0346). */
     clear(element) {
+        const current = this.savedValue(element);
+
+        // On a part of a headline only that part goes (decision 0415).
+        if (element.dataset.fbPart !== undefined && current && typeof current === 'object') {
+            const { [element.dataset.fbPart]: gone, ...rest } = current;
+            const parts = Object.keys(rest).filter((key) => key !== 'text');
+
+            return this.save(element, parts.length === 0 ? rest.text ?? null : rest, true);
+        }
+
         return this.save(element, null, true);
     }
 
@@ -517,7 +582,7 @@ export class Editing {
         const editor = this.editors.get(element);
 
         if (PLAIN.includes(element.dataset.fbType)) {
-            element.innerText = data.value ?? '';
+            element.innerText = shownText(element, data.value);
         } else if (editor) {
             editor.commands.setContent(this.contents.get(element)(data.value), { emitUpdate: false });
         } else {

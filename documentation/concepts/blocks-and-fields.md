@@ -109,7 +109,9 @@ Drafts may be unfinished; required fields and `min` are checked when a
 page is published.
 
 In a seed file or an action a field takes its value as JSON: a string
-for `headline` and `text`, `{media: <id>, alt: …}` for `image`,
+for `headline` and `text` (a `headline` with `parts: [eyebrow, subline]`
+takes `{text: …, eyebrow: …, subline: …}` and `heading()` gives all
+three as an `<hgroup>`), `{media: <id>, alt: …}` for `image`,
 `{target: 'page:<id>', text: …}` for `link` (or `{url: …}`, or
 `{media: <id>}` for a file of the media library such as a PDF), a list
 of entries for `list`. The [field types](../reference/field-types.md) give the format

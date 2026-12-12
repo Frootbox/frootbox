@@ -16,7 +16,7 @@ options:
     choices: { auto: Automatic, large: Large, medium: Medium, small: Small }
     default: auto
 fields:
-  text: { type: headline, label: Heading }
+  text: { type: headline, label: Heading, parts: [eyebrow, subline] }
 # Content for the design page (decision 0206).
 examples:
   - fields:
@@ -24,6 +24,8 @@ examples:
   - options: { role: sub }
     fields:
       text: 'A subheading'
+  - fields:
+      text: { text: 'With eyebrow and subline', eyebrow: 'Our roastery', subline: 'A line below that says a little more' }
   - options: { size: large }
     fields:
       text: 'Set large'

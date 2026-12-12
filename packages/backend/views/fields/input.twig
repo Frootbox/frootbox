@@ -3,10 +3,16 @@
 {% set optional = optional ?? true %}
 {% set placeholder = placeholder ?? null %}
 {% if field.type in ['headline', 'text'] %}
+    {# A headline with parts holds its text in an object, the eyebrow and subline get inputs of their own (decision 0415). #}
+    {% set parts = field.type == 'headline' ? (field.settings.parts ?? []) : [] %}
+    {% set value = parts is not empty and field.value is iterable ? (field.value.text ?? '') : (field.value ?? '') %}
     {# A heading broken by hand (decision 0398) needs a text area: a line of input would drop the break. #}
-    {% set broken = field.type == 'headline' and "\n" in (field.value ?? '') %}
+    {% set broken = field.type == 'headline' and "\n" in value %}
     {% set multiline = broken or (field.type == 'text' and field.settings.multiline ?? false) %}
-    {{ ui.field({label: label, name: name, id: at, value: field.value ?? '', optional: optional, hint: hint, disabled: disabled, multiline: multiline, placeholder: placeholder, attrs: text|merge({'data-empty': 'null', maxlength: field.settings.maxLength ?? null, rows: multiline ? (broken ? 2 : 3) : null})}) }}
+    {{ ui.field({label: label, name: parts is empty ? name : name ~ '.text', id: at, value: value, optional: optional, hint: hint, disabled: disabled, multiline: multiline, placeholder: placeholder, attrs: text|merge({'data-empty': 'null', maxlength: field.settings.maxLength ?? null, rows: multiline ? (broken ? 2 : 3) : null})}) }}
+    {% for part in parts %}
+        {{ ui.field({label: t(part == 'eyebrow' ? 'Eyebrow' : 'Subline'), name: name ~ '.' ~ part, id: at ~ '-' ~ part, value: field.value is iterable ? (field.value[part] ?? '') : '', optional: true, disabled: disabled, attrs: text|merge({'data-empty': 'null', maxlength: 200})}) }}
+    {% endfor %}
 {% elseif field.type == 'richtext' %}
     {{ ui.richtext({label: label, name: name, id: at, value: field.value, optional: optional, hint: hint, disabled: disabled, lang: text.lang ?? null, dir: text.dir ?? null}) }}
 {% elseif field.type == 'image' %}

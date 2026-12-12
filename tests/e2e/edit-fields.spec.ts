@@ -304,6 +304,58 @@ test('empties an optional text from its label', async ({ page }) => {
     await removePage(page, id);
 });
 
+test('edits the eyebrow and subline of a heading in place', async ({ page, request }) => {
+    const slug = `dreiklang-${unique()}`;
+    const id = await openPage(page, slug, `Dreiklang ${Math.floor(Math.random() * 1000)}`);
+    const bar = page.locator('fb-editor-bar');
+
+    // Text with heading offers both parts (decision 0415); empty, they show their name as a placeholder.
+    const group = page.locator('.base-prose hgroup.heading-group');
+    const eyebrow = group.locator('[data-fb-part="eyebrow"]');
+    const subline = group.locator('[data-fb-part="subline"]');
+    await expect(eyebrow).toHaveAttribute('contenteditable', 'plaintext-only');
+    await expect(eyebrow).toHaveText('');
+
+    // Typed in place like the heading; the value becomes an object around the heading.
+    await eyebrow.click();
+    let save = saved(page);
+    await page.keyboard.type('Unser Handwerk');
+    await page.keyboard.press('Enter');
+    expect((await save).request().postDataJSON().value).toEqual({ text: 'Rösten', eyebrow: 'Unser Handwerk' });
+
+    await subline.click();
+    save = saved(page);
+    await page.keyboard.type('Langsam und mit Zeit');
+    // A part never breaks, Shift+Enter does nothing here.
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.type(' seit 1999');
+    await page.keyboard.press('Enter');
+    const value = (await save).request().postDataJSON().value;
+    expect(value).toEqual({ text: 'Rösten', eyebrow: 'Unser Handwerk', subline: 'Langsam und mit Zeit seit 1999' });
+
+    // After loading again all three stand in the group, the heading keeps its level.
+    await page.reload();
+    await expect(group.locator('h2[data-fb-field="title"]')).toHaveText('Rösten');
+    await expect(eyebrow).toHaveText('Unser Handwerk');
+    await expect(subline).toHaveText('Langsam und mit Zeit seit 1999');
+
+    // Emptying a part from its label leaves the rest.
+    await eyebrow.hover();
+    save = saved(page);
+    await bar.getByRole('toolbar', { name: 'Feld Überschrift' }).getByRole('button', { name: 'Feld leeren' }).click();
+    expect((await save).request().postDataJSON().value).toEqual({ text: 'Rösten', subline: 'Langsam und mit Zeit seit 1999' });
+    await expect(eyebrow).toHaveText('');
+
+    // Guests get the group without the empty part.
+    await bar.getByRole('button', { name: 'Veröffentlichen' }).click();
+    await expect(bar.getByRole('status')).toHaveText('Die Seite ist veröffentlicht.');
+    const html = await (await request.get(`/${slug}`)).text();
+    expect(html).toContain('<hgroup class="heading-group"><h2 class="base-prose__title">Rösten</h2><p class="heading-group__subline">Langsam und mit Zeit seit 1999</p></hgroup>');
+    expect(html).not.toContain('heading-group__eyebrow');
+
+    await removePage(page, id);
+});
+
 test('shows the lines of a text with several lines once', async ({ page }) => {
     const slug = `zeilen-${unique()}`;
     const id = await openPage(page, slug, `Zeilen ${Math.floor(Math.random() * 1000)}`);

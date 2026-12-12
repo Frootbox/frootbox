@@ -103,10 +103,36 @@ function writeRestore(key, value) {
     }
 }
 
+/**
+ * The value of a headline with parts after one input changed (decision
+ * 0415): the heading itself with text (null keeps it), or one part. Empty
+ * parts go; with none left the value is the text alone.
+ */
+export function headlineValue(text, current, part, partText) {
+    const object = current && typeof current === 'object' ? { ...current } : { text: typeof current === 'string' ? current : null };
+
+    if (text !== null || part === null) {
+        object.text = text;
+    }
+
+    if (part !== null) {
+        object[part] = partText;
+    }
+
+    const parts = Object.fromEntries(Object.entries(object).filter(([key, item]) => key !== 'text' && typeof item === 'string' && item.trim() !== ''));
+
+    if (Object.keys(parts).length === 0) {
+        return object.text ?? null;
+    }
+
+    return object.text === null || object.text === undefined ? parts : { text: object.text, ...parts };
+}
+
 /** How a list entry is named in the panel: its first text, else its number. */
 function entryLabel(entry, fields, number, labels) {
     for (const field of fields) {
-        const value = entry?.[field.name];
+        // A headline with parts holds its text in an object (decision 0415).
+        const value = field.type === 'headline' && entry?.[field.name] && typeof entry[field.name] === 'object' ? entry[field.name].text : entry?.[field.name];
 
         if ((field.type === 'headline' || field.type === 'text') && typeof value === 'string' && value.trim() !== '') {
             return value.replace(/\s*\n\s*/g, ' ');
@@ -1706,9 +1732,12 @@ export class Arranging {
                     <span>${value ? (chosen?.label ?? value) : this.labels.noIcon}</span>${chosen ? unsafeSVG(chosen.svg) : icon('symbol')}</button></div>`;
         }
 
+        // A headline with parts holds its text in an object (decision 0415).
+        const parts = field.type === 'headline' && Array.isArray(field.settings?.parts) ? field.settings.parts : [];
+        const text = parts.length > 0 && value && typeof value === 'object' ? value.text ?? null : value;
         const save = (event) => {
-            const text = event.target.value.trim() === '' ? null : event.target.value;
-            this.setField(data, path, value, text);
+            const typed = event.target.value.trim() === '' ? null : event.target.value;
+            this.setField(data, path, value, parts.length > 0 ? headlineValue(typed, value, null, null) : typed);
         };
 
         // Enter ends a heading; Shift+Enter breaks it by hand (decision 0398).
@@ -1718,10 +1747,14 @@ export class Arranging {
         return html`<label>${field.label}
             ${field.type === 'text'
                 ? html`<textarea rows="3" .value=${value ?? ''} placeholder=${field.placeholder || nothing} @change=${save}></textarea>`
-                : typeof value === 'string' && value.includes('\n')
-                    ? html`<textarea rows="2" .value=${value} placeholder=${field.placeholder || nothing} @change=${save} @keydown=${end}></textarea>`
-                    : html`<input type="text" .value=${value ?? ''} placeholder=${field.placeholder || nothing} @change=${save} @keydown=${end}>`}
-        </label>`;
+                : typeof text === 'string' && text.includes('\n')
+                    ? html`<textarea rows="2" .value=${text} placeholder=${field.placeholder || nothing} @change=${save} @keydown=${end}></textarea>`
+                    : html`<input type="text" .value=${text ?? ''} placeholder=${field.placeholder || nothing} @change=${save} @keydown=${end}>`}
+        </label>
+        ${parts.map((part) => html`<label class="part">${this.labels[part] ?? part}
+            <input type="text" .value=${value && typeof value === 'object' ? value[part] ?? '' : ''} @keydown=${end}
+                @change=${(event) => this.setField(data, path, value, headlineValue(null, value, part, event.target.value.trim() === '' ? null : event.target.value.trim()))}>
+        </label>`)}`;
     }
 
     listView(data, list) {

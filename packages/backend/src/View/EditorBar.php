@@ -186,7 +186,8 @@ final readonly class EditorBar
     {
         $css = '';
 
-        foreach (['caption' => 'Caption', 'copyright' => 'Copyright'] as $part => $label) {
+        // The caption and copyright of an image (decision 0203), the eyebrow and subline of a heading (decision 0415).
+        foreach (['caption' => 'Caption', 'copyright' => 'Copyright', 'eyebrow' => 'Eyebrow', 'subline' => 'Subline'] as $part => $label) {
             $css .= \sprintf('[data-fb-field][data-fb-part="%s"]:empty::before{content:"%s"}', $part, addcslashes($this->translator->get($label), '"\\'));
         }
 
@@ -791,6 +792,8 @@ final readonly class EditorBar
             'focusPosition' => $t('{x} % from the left, {y} % from the top'),
             'focusPointHint' => $t('Click where the image stays in view when a place cuts it. Saved in the media library, it counts at every place that uses the image.'),
             'clearField' => $t('Empty the field'),
+            'eyebrow' => $t('Eyebrow'),
+            'subline' => $t('Subline'),
             'textSize' => $t('Text size'),
             'normalSize' => $t('Normal size'),
             'imageChosen' => $t('Change the image'),
