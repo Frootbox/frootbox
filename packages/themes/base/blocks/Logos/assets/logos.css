@@ -3,5 +3,6 @@
 .base-logos__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-m) var(--space-l); margin: 0; padding: 0; list-style: none; }
 .base-logos__item { flex: 0 0 auto; }
 .base-logos__item :is(picture, img) { display: block; }
-.base-logos__item img { inline-size: auto; max-inline-size: 10rem; block-size: 3rem; object-fit: contain; }
+/* A logo is as wide as the step at most and three tenths as high, e.g. 8rem by 2.4rem (decision 0417). */
+.base-logos__item img { inline-size: auto; max-inline-size: var(--thumb, 8rem); block-size: calc(var(--thumb, 8rem) * 0.3); object-fit: contain; }
 .base-logos__link { display: block; border-radius: var(--radius); }

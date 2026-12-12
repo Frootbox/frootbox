@@ -74,7 +74,7 @@ of `Default` when there is none, and in the header of every other view.
 | `examples` | list | ✓ | ✓ |  | Content for the design page, see [examples](#examples). |
 | `query` | list of texts | ✓ | ✓ |  | The query parameters the block reads, camelCase, e.g. `[page, category]`. The page cache keeps a copy per value; a block with results per input, such as a search, calls `Delivery::withoutCache()`. |
 | `object` | map by name |  | ✓ | ✓ | Further fields of the objects the view shows, see [object fields](#object-fields). |
-| `sizes` | map by name |  |  | ✓ | Only in a variant: its own `sizes` for image fields of the block, by the name of the field, an image in a list as `items.image`, e.g. `{ image: 100vw }` for a view across the whole width. The other settings of the field stay. |
+| `sizes` | map by name |  |  | ✓ | Only in a variant: its own `sizes` for image fields of the block, by the name of the field, an image in a list as `items.image`, e.g. `{ image: 100vw }` for a view across the whole width. The other settings of the field stay. `sizes` may name tokens as `var(--thumb)` or `var(--width)`; the core puts their values in before the browser sees them. |
 
 ## Options
 
@@ -99,6 +99,7 @@ options:
 | `source` | text | For `choice`: a query that gives the choices instead, e.g. `frootbox/forms/form.choices`. It returns a list of `{value, label}`. |
 | `min` | number | For `number`: the smallest value. |
 | `max` | number | For `number`: the largest value. |
+| `scale` | text | For `choice` without `choices`: a scale of tokens of the theme, e.g. `thumb` for `thumb-s` to `thumb-xl`. The choices are its steps `s`, `m`, `l` and `xl` (Small to Extra large), `default` one of them, by default `m`. The core writes a class per step, e.g. `.thumb-l{--thumb:var(--thumb-l)}`, so the view sets `thumb-{{ options.size }}` on its root and its CSS works with `var(--thumb)`; `var(--thumb)` in `sizes` of an image field becomes the chosen step. |
 
 ## Fields
 

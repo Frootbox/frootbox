@@ -18,8 +18,27 @@ backend's own templates, styles and scripts are not part of it.
 
 ## [Unreleased]
 
+### Fixed
+
+- Core: The `sizes` a view gives its image fields held in the editing
+  mode too; the translation of the labels dropped them.
+
 ### Added
 
+- Core: A view option with `scale: thumb` offers the steps of a scale
+  of tokens of the theme (`thumb-s` to `thumb-xl`) as "Small" to
+  "Extra large" without choices of its own. The core writes a class
+  per step, `.thumb-l{--thumb:var(--thumb-l)}`, so a block sets
+  `thumb-{{ options.size }}` on its root and its CSS works with
+  `var(--thumb)`. `sizes` of an image field may name `var(--thumb)` or
+  any token; the core puts the chosen step and the values of the
+  tokens in before the browser sees it, also for the recommended size
+  and in `block.list`. `OptionSummary` carries `scale`.
+- Theme Base: The tokens `thumb-s`, `thumb-m`, `thumb-l` and `thumb-xl`
+  (8, 12, 18 and 24 rem) for the width of images in a row or a grid.
+  The gallery and the logos offer "Size of the images" and "Size of the
+  logos"; their grid, height and `sizes` follow the chosen step. A
+  child theme changes the sizes of a website with the tokens.
 - Core: An image field recommends the size an image should have, so an
   agency prepares it to fit and nothing is left to cut: the ratio from
   `ratio` and the width from `sizes` at a viewport of 1440 CSS pixels

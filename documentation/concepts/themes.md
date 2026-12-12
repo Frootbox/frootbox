@@ -46,6 +46,25 @@ Every token becomes a CSS custom property: `color.primary` is
 label; those an admin can change in the edit mode without code. A child
 sets values with the short form.
 
+### Scales
+
+Some tokens come in steps `s`, `m`, `l` and `xl`, such as `thumb-s` to
+`thumb-xl` of the base theme (8 to 24 rem): the width of images in a
+row or a grid. A view option with `scale: thumb` offers the steps to
+editors, "Small" to "Extra large", and the core writes a class per
+step, `.thumb-l{--thumb:var(--thumb-l)}`, so the CSS of a block works
+with `var(--thumb)`. `sizes` of an image field may name `var(--thumb)`
+too; the core puts the chosen step and the value of the token in before
+the browser sees it. A child theme sets the steps once and every block
+with the option follows:
+
+```yaml
+theme:
+  tokens:
+    thumb-s: 9rem
+    thumb-l: 20rem
+```
+
 ## Fields of the website
 
 Content that is the same on every page, like the name, the address or

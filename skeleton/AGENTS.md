@@ -139,6 +139,14 @@ custom properties such as `var(--color-primary)`.
   with `name: false`. Style them there, not with own classes in content.
   A plain `text` field offers them with `sizes: true` in the block; keep
   such a field alone in its element, so the class lands there.
+- Images in a row or a grid (gallery, logos) take their width from the
+  scale `thumb-s` to `thumb-xl`; editors choose the step at the block.
+  To change the sizes of a website, set the tokens in the child theme,
+  e.g. `thumb-s: 9rem`, instead of CSS against the classes of the base
+  theme. A block of your own offers the steps with an option
+  `{ type: choice, scale: thumb }`, sets `thumb-{{ options.size }}` on
+  its root, works with `var(--thumb)` in its CSS and may put
+  `var(--thumb)` into `sizes` of its image field.
 - The widths of the preview by screen size in the editor bar come from
   `theme: preview: { tablet: 1024, phone: 360 }` in pixels, 240 to
   2000; without them 820 and 390. A child theme replaces a width.
