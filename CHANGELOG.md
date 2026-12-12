@@ -159,6 +159,11 @@ backend's own templates, styles and scripts are not part of it.
   block pads itself for its neighbours any more, full-width blocks sit
   against one another, `base-flush` sits a block against the one before.
   A child theme changes the room only with the token `space`.
+- Theme Base: every rich text gets its rhythm from `base.css`: room between
+  paragraphs, lists, quotes and tables and around headings in the text,
+  at zero specificity, so a block of any theme needs nothing for it. A
+  heading of rank 1 in rich text is `size-xl` now, one step below the
+  heading of its block.
 - Theme Base: the gallery takes a text above the images and shows them,
   on request, whole instead of as square tiles (option "Shape of the
   images").
