@@ -278,7 +278,8 @@ test('marks unsaved changes and asks before they get lost', async ({ page }) => 
     await createPage(page, title);
     const form = detail(page).locator('fb-form[action="page.update"]').first();
     const save = form.getByRole('button', { name: 'Speichern' });
-    const visibility = detail(page).locator('fb-form[action="page.update"]').nth(1);
+    // The form with the search engine setting; the layout form stands between it and the first (decision 0395).
+    const visibility = detail(page).locator('fb-form[action="page.update"]', { has: page.locator('#page-search-engines') });
 
     await expect(save).toHaveClass(/fb-button--tonal/);
     await form.getByLabel('Titel', { exact: true }).fill(`${title} neu`);

@@ -234,7 +234,8 @@ test('copies and deletes blocks and edits list entries', async ({ page }) => {
     await panel.getByRole('button', { name: 'Eintrag entfernen: Eins?' }).click();
     await expect(faq.locator('summary')).toHaveText(['Zwei?']);
 
-    // An option, then undo takes it back.
+    // An option on the tab "Gestaltung", then undo takes it back.
+    await panel.getByRole('tab', { name: 'Gestaltung' }).click();
     await panel.getByRole('checkbox', { name: 'Ersten Eintrag öffnen' }).check();
     await expect(faq.locator('details').first()).toHaveAttribute('open', '');
     await panel.getByRole('button', { name: 'Schließen' }).click();

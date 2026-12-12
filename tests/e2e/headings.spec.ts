@@ -59,7 +59,7 @@ test('gives headings the level of their place and shows the outline', async ({ p
     await body.getByText('Jede Sorte hat ihr Profil.').click();
     const toolbar = bar.getByRole('toolbar', { name: 'Formatierung' });
     const style = toolbar.getByRole('combobox', { name: 'Textart' });
-    await expect(style).toHaveValue('0');
+    await expect(style).toHaveValue('size:');
     const saved = page.waitForResponse((response) => response.url().endsWith('/page.update-field') && response.ok());
     await style.selectOption({ label: 'Unterüberschrift' });
     await expect(body.locator('h4[data-rank="2"]')).toHaveText('Jede Sorte hat ihr Profil.');
@@ -67,10 +67,10 @@ test('gives headings the level of their place and shows the outline', async ({ p
     await expect(body.locator('p')).toHaveText('Jede Sorte hat ihr Profil.');
     await page.keyboard.press('ControlOrMeta+Alt+3');
     await expect(body.locator('h4[data-rank="3"]')).toHaveText('Jede Sorte hat ihr Profil.');
-    await expect(style).toHaveValue('3');
+    await expect(style).toHaveValue('heading:3');
     // Without "Langsam" before it, it keeps the level after the block title.
     await page.keyboard.press('ArrowUp');
-    await expect(style).toHaveValue('1');
+    await expect(style).toHaveValue('heading:1');
     await page.keyboard.press('ControlOrMeta+Alt+0');
     await expect(body.locator('p')).toHaveText('Langsam');
     await expect(body.locator('h3[data-rank="3"]')).toHaveText('Jede Sorte hat ihr Profil.');

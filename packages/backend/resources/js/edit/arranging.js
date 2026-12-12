@@ -115,6 +115,9 @@ function entryLabel(entry, fields, number, labels) {
     return labels.entry.replace('{number}', String(number));
 }
 
+/** The room the buttons of a block take above its top end. */
+const TOOLS_HEIGHT = 48;
+
 export const arrangingStyles = css`
     .block-tools {
         position: absolute;
@@ -566,8 +569,10 @@ export class Arranging {
         }
 
         const rect = element.getBoundingClientRect();
+        // The bar at the bottom would cover the buttons of a block that starts behind it.
+        const barTop = this.bar.renderRoot.querySelector('.bar')?.getBoundingClientRect().top ?? innerHeight;
 
-        if (rect.bottom < 0 || rect.top > innerHeight) {
+        if (rect.bottom < 0 || rect.top > barTop - TOOLS_HEIGHT) {
             element.scrollIntoView({ block: 'center' });
         }
 
@@ -725,7 +730,7 @@ export class Arranging {
         }
 
         const labels = this.labels;
-        const inside = rect.top < 48;
+        const inside = rect.top < TOOLS_HEIGHT;
         const top = inside ? Math.max(rect.top, 0) : rect.top;
         const end = endFromEnd(this.bar, rect);
         const parent = parentOf(block);
