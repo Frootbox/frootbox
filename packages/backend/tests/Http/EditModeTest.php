@@ -121,6 +121,9 @@ final class EditModeTest extends BackendTestCase
         self::assertSame('Block darunter einfügen', $config['labels']['insertBelow']);
         self::assertSame('„{block}“ löschen?', $config['labels']['removeConfirm']);
         self::assertSame('Gliederung', $config['labels']['outline'], 'The panel of decision 0129.');
+        self::assertSame('Aufbau', $config['labels']['structure'], 'The panel of decision 0410.');
+        self::assertSame('Inhalt', $config['labels']['contentTab'], 'The tabs of the block panel (decision 0410).');
+        self::assertSame('Gestaltung', $config['labels']['appearance']);
         self::assertSame('Unterüberschrift', $config['labels']['subheading'], 'Ranks, not levels (decision 0129).');
         self::assertStringContainsString('.ProseMirror{', $editing);
         self::assertStringContainsString('[data-fb-field]:empty::before{content:attr(data-fb-label)', $editing, 'Empty fields show their label.');

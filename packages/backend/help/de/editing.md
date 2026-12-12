@@ -24,6 +24,13 @@ wer das Recht dazu hat.
 Eine Seite besteht aus Blöcken wie Teaser, Galerie oder Zitat. Mit dem
 Plus zwischen Blöcken fügst Du einen hinzu, mit dem Griff verschiebst
 Du ihn, über sein Menü kopierst oder entfernst Du ihn.
+Die Einstellungen eines Blocks haben zwei Reiter: **Inhalt** mit seinen
+Feldern und Listen, **Gestaltung** mit Variante und Optionen.
+**Aufbau** unter „Mehr“ zeigt alle Bereiche und Blöcke der Seite als
+Baum. Ein Klick geht zum Block, Enter auf einem Bereich fügt dort einen
+Block ein, Alt mit den Pfeiltasten verschiebt einen Block: nach oben
+und unten, nach rechts in den Block darüber, nach links aus seinem
+Block heraus.
 
 ## Überschriften
 

@@ -20,6 +20,13 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Backend: The settings of a block on the website have the tabs "Block
+  content" (fields, lists) and "Styling" (variant, options); a block with
+  only one of them keeps a single view. The panel "Page structure" under
+  "More" shows the areas and blocks of the page as a tree: a click goes
+  to the block, Enter on an area inserts a block there, Alt with the
+  arrow keys moves a block up, down, into the block above and out of its
+  block, so every place is reachable without a mouse.
 - Core: `seed` runs on another installation with `--url`, over its REST
   API with a Bearer token (`--token`, `FROOTBOX_API_TOKEN`, or asked
   for): actions, queries and `upload` steps as the API takes them, the

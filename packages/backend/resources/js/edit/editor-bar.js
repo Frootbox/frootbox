@@ -12,6 +12,7 @@ import { icon } from './icons.js';
 import { IconPicker, iconPickerStyles } from './icon-picker.js';
 import { MediaPicker, mediaStyles } from './media.js';
 import { OutlinePanel, outlineStyles } from './outline.js';
+import { StructurePanel, structureStyles } from './structure.js';
 import { NavigationPanel, navigationStyles } from './navigation.js';
 import { PAGE_HASH, PagePanel, pageStyles } from './page.js';
 import { placesOf } from './problems.js';
@@ -737,7 +738,7 @@ export class EditorBar extends LitElement {
         @media (prefers-reduced-motion: reduce) {
             * { transition: none !important; animation: none !important; }
         }
-    `, arrangingStyles, mediaStyles, iconPickerStyles, designStyles, shareStyles, commentStyles, outlineStyles, pageStyles, navigationStyles];
+    `, arrangingStyles, mediaStyles, iconPickerStyles, designStyles, shareStyles, commentStyles, outlineStyles, structureStyles, pageStyles, navigationStyles];
 
     constructor() {
         super();
@@ -783,6 +784,7 @@ export class EditorBar extends LitElement {
         this.share = new SharePreview(this);
         this.comments = new CommentsPanel(this);
         this.outline = new OutlinePanel(this);
+        this.structure = new StructurePanel(this);
         this.pagePanel = new PagePanel(this);
         this.navigationPanel = new NavigationPanel(this);
         this.frame = 0;
@@ -965,7 +967,7 @@ export class EditorBar extends LitElement {
 
         const arranging = this.arranging;
 
-        return html`${this.outlines()}${this.config.editing ? this.comments.pins() : nothing}${this.comments.pickHint()}${arranging?.tools() ?? nothing}${arranging?.entryTools() ?? nothing}${this.toolbarView()}${arranging?.panelView() ?? nothing}${this.design.view()}${this.pagePanel.view()}${this.navigationPanel.view()}${this.comments.view()}${this.outline.view()}${this.collapsed ? this.round() : this.bar()}${arranging?.pickerDialog() ?? nothing}${this.linkDialog()}${this.htmlDialog()}${this.media.dialog()}${this.icons.dialog()}${this.share.dialog()}`;
+        return html`${this.outlines()}${this.config.editing ? this.comments.pins() : nothing}${this.comments.pickHint()}${arranging?.tools() ?? nothing}${arranging?.entryTools() ?? nothing}${this.toolbarView()}${arranging?.panelView() ?? nothing}${this.design.view()}${this.pagePanel.view()}${this.navigationPanel.view()}${this.comments.view()}${this.outline.view()}${this.structure.view()}${this.collapsed ? this.round() : this.bar()}${arranging?.pickerDialog() ?? nothing}${this.linkDialog()}${this.htmlDialog()}${this.media.dialog()}${this.icons.dialog()}${this.share.dialog()}`;
     }
 
     round() {
@@ -1234,6 +1236,8 @@ export class EditorBar extends LitElement {
                 @click=${() => this.choose(() => { this.showAll = !this.showAll; })}>${icon('places')}${labels.showAll}</button>` : nothing,
             editing && page ? html`<button type="button" role="menuitem"
                 @click=${() => this.choose(() => this.outline.show())}>${icon('outline')}${labels.outline}</button>` : nothing,
+            editing && page ? html`<button type="button" role="menuitem"
+                @click=${() => this.choose(() => this.structure.show())}>${icon('structure')}${labels.structure}</button>` : nothing,
             // On a phone the panel "Page" is here instead of in the bar (decision 0347).
             this.pagePanel.available ? html`<button type="button" role="menuitem" class="narrow-only"
                 @click=${() => this.choose(() => this.pagePanel.show())}>${icon('file')}${labels.pageTitle}</button>` : nothing,

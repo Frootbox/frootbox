@@ -338,3 +338,79 @@ test('gives a new block its start entries with placeholders', async ({ page, bro
 
     await removePage(page, id);
 });
+
+// The tabs of the block panel and the panel "Aufbau" (decision 0410): the
+// areas and blocks of the page as a tree, a click goes to the block, Alt
+// with the arrow keys moves it, also into a column and out again.
+test('shows the page structure and moves blocks from the tree', async ({ page }) => {
+    const slug = `aufbau-${unique()}`;
+    const id = await openPage(page, slug, [
+        { block: 'frootbox/theme-base/Hero', fields: { title: 'Willkommen' } },
+        { block: 'frootbox/theme-base/Section', areas: { first: [{ block: 'frootbox/theme-base/Quote', fields: { quote: 'Langsam.' } }] } },
+        { block: 'frootbox/theme-base/TextWithHeading', fields: { title: 'Brühen', body: text('Wir brühen frisch.') } },
+    ]);
+    const bar = page.locator('fb-editor-bar');
+    const hero = page.locator('[data-fb-name="frootbox/theme-base/Hero"]');
+    const quote = page.locator('[data-fb-name="frootbox/theme-base/Quote"]');
+    const topLevel = () => page.evaluate(() => [...document.querySelectorAll('[data-fb-block][data-fb-area="main"]')]
+        .filter((block) => !block.parentElement?.closest('[data-fb-block]')).map((block) => block.getAttribute('data-fb-title')));
+
+    // The settings of a block with fields and options have two tabs.
+    await hero.click();
+    await bar.getByRole('toolbar', { name: 'Block Hero' }).getByRole('button', { name: 'Einstellungen des Blocks' }).click();
+    const panel = bar.getByRole('region', { name: 'Einstellungen: Hero' });
+    const tabs = panel.getByRole('tablist');
+    await expect(tabs.getByRole('tab')).toHaveText(['Inhalt', 'Gestaltung']);
+    await expect(tabs.getByRole('tab', { name: 'Inhalt' })).toHaveAttribute('aria-selected', 'true');
+    await expect(panel.getByRole('tabpanel')).toContainText('Überschrift');
+    await tabs.getByRole('tab', { name: 'Gestaltung' }).click();
+    await expect(panel.getByRole('tabpanel').locator('legend').first()).toHaveText('Variante');
+    // Arrow keys switch back.
+    await page.keyboard.press('ArrowLeft');
+    await expect(tabs.getByRole('tab', { name: 'Inhalt' })).toHaveAttribute('aria-selected', 'true');
+    await expect(tabs.getByRole('tab', { name: 'Inhalt' })).toBeFocused();
+    await page.keyboard.press('Escape');
+
+    // The panel "Aufbau" from the menu "More" lists areas and blocks as a tree.
+    await bar.getByRole('button', { name: 'Mehr' }).click();
+    await bar.getByRole('menu', { name: 'Mehr' }).getByRole('group', { name: 'Diese Seite' }).getByRole('menuitem', { name: 'Aufbau' }).click();
+    const structure = bar.getByRole('region', { name: 'Aufbau' });
+    const rows = structure.getByRole('treeitem');
+    const blocks = structure.locator('[role="treeitem"].block');
+    await expect(blocks).toHaveText(['Hero', 'Abschnitt', 'Zitat', 'Text mit Überschrift']);
+    // The areas of the layout and of the section, in their order; the layout may have more.
+    await expect(structure.locator('[role="treeitem"].area')).toContainText([/Main/, /Erste Spalte/, /Zweite Spalte/, /Dritte Spalte/]);
+    await expect(blocks.nth(2)).toHaveAttribute('aria-level', '4');
+
+    // A click goes to the block and marks it in the tree.
+    await structure.getByRole('treeitem', { name: 'Zitat' }).click();
+    await expect(quote).toBeFocused();
+    await expect(quote).toBeInViewport();
+    await expect(structure.locator('[role="treeitem"][aria-current="true"]')).toHaveText('Zitat');
+
+    // Alt with the arrow keys moves it: out of the section, below it, then up above the section.
+    await structure.getByRole('treeitem', { name: 'Zitat' }).focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+    await expect(structure.getByRole('status')).toHaveText('„Zitat“ liegt jetzt in „Main“, Stelle 3 von 4.');
+    expect(await topLevel()).toEqual(['Hero', 'Abschnitt', 'Zitat', 'Text mit Überschrift']);
+    await expect(bar.getByRole('region', { name: 'Aufbau' }).getByRole('treeitem', { name: 'Zitat' })).toBeFocused();
+    await page.keyboard.press('Alt+ArrowUp');
+    await expect(bar.getByRole('region', { name: 'Aufbau' }).getByRole('status')).toHaveText('„Zitat“ liegt jetzt in „Main“, Stelle 2 von 4.');
+    // Right takes it into the block above only if that one has an area for it: the hero has none.
+    await page.keyboard.press('Alt+ArrowRight');
+    await page.waitForTimeout(300);
+    expect(await topLevel()).toEqual(['Hero', 'Zitat', 'Abschnitt', 'Text mit Überschrift']);
+    await page.keyboard.press('Alt+ArrowDown');
+    await expect(bar.getByRole('region', { name: 'Aufbau' }).getByRole('status')).toHaveText('„Zitat“ liegt jetzt in „Main“, Stelle 3 von 4.');
+    await page.keyboard.press('Alt+ArrowRight');
+    await expect(bar.getByRole('region', { name: 'Aufbau' }).getByRole('status')).toHaveText('„Zitat“ liegt jetzt in „Erste Spalte“, Stelle 1 von 1.');
+    expect(await topLevel()).toEqual(['Hero', 'Abschnitt', 'Text mit Überschrift']);
+
+    // Enter on an area opens the dialog to insert a block there.
+    await bar.getByRole('region', { name: 'Aufbau' }).getByRole('treeitem', { name: 'Bereich „Zweite Spalte“' }).click();
+    const picker = bar.getByRole('dialog', { name: 'Block einfügen' });
+    await expect(picker).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    await removePage(page, id);
+});

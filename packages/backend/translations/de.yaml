@@ -1953,3 +1953,12 @@ Link to a file: Auf eine Datei verlinken
 "Everything is published.": "Alles ist veröffentlicht."
 "Text size": "Textgröße"
 "Normal size": "Normale Größe"
+Block content: Inhalt
+Styling: Gestaltung
+Page structure: Aufbau
+"The areas and blocks of the page. A click goes to the block. Alt with the arrow keys moves it: up and down, right into the block above, left out of its block.": Die Bereiche und Blöcke der Seite. Ein Klick geht zum Block. Alt mit den Pfeiltasten verschiebt ihn, nach oben und unten, nach rechts in den Block darüber, nach links aus seinem Block heraus.
+The structure could not be read.: Der Aufbau konnte nicht gelesen werden.
+This page has no blocks yet.: Diese Seite hat noch keine Blöcke.
+Area "{area}": Bereich „{area}“
+Insert a block into "{area}": Block in „{area}“ einfügen
+'"{block}" is in "{area}" now, place {position} of {count}.': „{block}“ liegt jetzt in „{area}“, Stelle {position} von {count}.

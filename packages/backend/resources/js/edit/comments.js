@@ -75,6 +75,7 @@ export class CommentsPanel {
         this.bar.pagePanel?.hide();
         this.bar.navigationPanel?.hide();
         this.bar.outline?.hide();
+        this.bar.structure?.hide();
         this.bar.arranging?.panel && this.bar.arranging.closePanel();
         this.state = { current, composing: null, confirming: null, error: null, busy: false };
         this.bar.requestUpdate();

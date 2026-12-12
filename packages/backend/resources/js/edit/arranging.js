@@ -314,6 +314,36 @@ export const arrangingStyles = css`
         text-transform: uppercase;
     }
 
+    .panel .tabs {
+        display: flex;
+        gap: var(--fb-space-1);
+        margin-block-end: calc(-1 * var(--fb-space-2));
+        padding: var(--fb-space-1);
+        border-radius: var(--fb-radius-md);
+        background: var(--fb-surface-2);
+    }
+
+    .panel .tabs [role="tab"] {
+        flex: 1;
+        min-block-size: var(--fb-size-control-sm);
+        padding: var(--fb-space-1) var(--fb-space-3);
+        border: 0;
+        border-radius: var(--fb-radius-sm);
+        background: none;
+        color: var(--fb-text-muted);
+        font: inherit;
+        font-weight: var(--fb-weight-semibold);
+        cursor: pointer;
+    }
+
+    .panel .tabs [role="tab"]:hover { color: var(--fb-text); }
+
+    .panel .tabs [role="tab"][aria-selected="true"] { background: var(--fb-surface); color: var(--fb-text); box-shadow: var(--fb-shadow-sm); }
+
+    .panel .tabs [role="tab"]:focus-visible { outline: var(--fb-size-focus) solid var(--fb-focus); outline-offset: calc(-1 * var(--fb-size-focus)); }
+
+    .panel .tab-panel { display: grid; gap: var(--fb-space-5); }
+
     .panel label { display: grid; gap: var(--fb-space-1); font-weight: var(--fb-weight-semibold); }
     .panel label.check { display: flex; align-items: flex-start; gap: var(--fb-space-2); }
 
@@ -922,9 +952,15 @@ export class Arranging {
 
         this.bar.changed(result.data?.entry ?? null);
         writeRestore(this.restoreKey, { block: focus(result.data ?? {}), panel, field });
-        await this.bar.refresh();
+        // The panel "Page structure" stays open over the swap (decision 0410).
+        const structure = this.bar.structure?.state !== null && this.bar.structure?.state !== undefined;
+        const next = await this.bar.refresh();
 
-        return true;
+        if (structure) {
+            await next?.structure?.show(null);
+        }
+
+        return next ?? true;
     }
 
     async query(name, params = null) {
@@ -1111,7 +1147,8 @@ export class Arranging {
         this.bar.navigationPanel?.hide();
         this.bar.comments?.hide();
         this.bar.outline?.hide();
-        this.panel = { id, title: element.dataset.fbTitle ?? '', loading: true, busy: false };
+        this.bar.structure?.hide();
+        this.panel = { id, title: element.dataset.fbTitle ?? '', tab: 'content', loading: true, busy: false };
         this.bar.requestUpdate();
 
         const [, page] = await Promise.all([this.describe(), this.pageData()]);
@@ -1137,6 +1174,7 @@ export class Arranging {
         this.bar.navigationPanel?.hide();
         this.bar.comments?.hide();
         this.bar.outline?.hide();
+        this.bar.structure?.hide();
         this.panel = { id, title: element.dataset.fbTitle ?? '', mode: 'history', loading: true, busy: false };
         this.bar.requestUpdate();
 
@@ -1239,6 +1277,11 @@ export class Arranging {
         </section>`;
     }
 
+    /**
+     * The settings of a block behind two tabs (decision 0410): "Content"
+     * with fields and lists, "Appearance" with variant and options. A
+     * block with only one of them gets no tabs.
+     */
     settings(data, summary) {
         const labels = this.labels;
         const variantName = data.variant ?? 'Default';
@@ -1247,12 +1290,14 @@ export class Arranging {
         const fields = summary.fields.filter((field) => PANEL_FIELDS.includes(field.type));
         const lists = summary.fields.filter((field) => field.type === 'list');
         const withPreviews = summary.variants.some((item) => item.preview);
+        const hasAppearance = summary.variants.length > 1 || options.length > 0;
+        const hasContent = fields.length > 0 || lists.length > 0;
 
-        if (summary.variants.length <= 1 && options.length === 0 && fields.length === 0 && lists.length === 0) {
+        if (!hasAppearance && !hasContent) {
             return html`<p class="hint">${labels.noSettings}</p>`;
         }
 
-        return html`
+        const appearance = html`
             ${summary.variants.length > 1 ? html`<fieldset>
                 <legend>${labels.variant}</legend>
                 ${summary.variants.map((item) => html`<label class="choice">
@@ -1265,12 +1310,51 @@ export class Arranging {
             ${options.length > 0 ? html`<fieldset>
                 <legend>${labels.options}</legend>
                 ${options.map((option) => this.optionInput(data, option))}
-            </fieldset>` : nothing}
+            </fieldset>` : nothing}`;
+        const content = html`
             ${fields.length > 0 ? html`<fieldset>
-                <legend>${labels.content}</legend>
+                ${hasAppearance ? nothing : html`<legend>${labels.content}</legend>`}
                 ${fields.map((field) => this.fieldInput(data, field, field.name, data.fields?.[field.name] ?? null))}
             </fieldset>` : nothing}
             ${lists.map((list) => this.listView(data, list))}`;
+
+        if (!hasAppearance || !hasContent) {
+            return hasContent ? content : appearance;
+        }
+
+        const tab = this.panel?.tab === 'appearance' ? 'appearance' : 'content';
+        const tabs = [['content', labels.contentTab], ['appearance', labels.appearance]];
+
+        return html`<div class="tabs" role="tablist" aria-label=${labels.settingsOf.replace('{block}', this.panel?.title ?? '')}
+                @keydown=${(event) => this.tabsKey(event, tabs.map(([name]) => name), tab)}>
+                ${tabs.map(([name, label]) => html`<button type="button" role="tab" id=${`fb-panel-tab-${name}`} aria-selected=${name === tab ? 'true' : 'false'}
+                    aria-controls=${`fb-panel-${name}`} tabindex=${name === tab ? '0' : '-1'} @click=${() => this.showTab(name)}>${label}</button>`)}
+            </div>
+            <div class="tab-panel" role="tabpanel" id=${`fb-panel-${tab}`} aria-labelledby=${`fb-panel-tab-${tab}`}>
+                ${tab === 'content' ? content : appearance}
+            </div>`;
+    }
+
+    showTab(name) {
+        if (this.panel && this.panel.tab !== name) {
+            this.panel = { ...this.panel, tab: name };
+            this.bar.requestUpdate();
+        }
+    }
+
+    /** Arrow keys switch the tab and move the focus with it, Home and End jump. */
+    tabsKey(event, names, current) {
+        const index = names.indexOf(current);
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        const target = step ? names[(index + step + names.length) % names.length] : { Home: names[0], End: names.at(-1) }[event.key];
+
+        if (!target) {
+            return;
+        }
+
+        event.preventDefault();
+        this.showTab(target);
+        this.bar.updateComplete.then(() => this.bar.renderRoot.querySelector(`#fb-panel-tab-${target}`)?.focus());
     }
 
     optionInput(data, option) {

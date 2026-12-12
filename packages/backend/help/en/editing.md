@@ -25,6 +25,12 @@ with the permission to edit raw HTML can change it.
 A page consists of blocks such as a teaser, a gallery or a quote. Use
 the plus between blocks to add one, the handle to move it, the menu of
 a block to copy or remove it.
+The settings of a block have two tabs: **Block content** with its
+fields and lists, **Styling** with variant and options.
+**Page structure** under "More" shows every area and block of the page
+as a tree. A click goes to the block, Enter on an area inserts a block
+there, Alt with the arrow keys moves a block: up and down, right into
+the block above, left out of its block.
 
 ## Headings
 
