@@ -101,6 +101,7 @@ export class NavigationPanel {
         this.bar.comments?.hide();
         this.bar.outline?.hide();
         this.bar.structure?.hide();
+        this.bar.elements?.hide();
         this.bar.pagePanel?.hide();
         const chosen = this.definition(name ?? this.state?.name)?.name ?? this.config.list[0].name;
         this.state = { name: chosen, loading: true, details: null, form: null, busy: false, error: null };

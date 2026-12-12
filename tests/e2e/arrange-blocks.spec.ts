@@ -122,9 +122,10 @@ test('adds, moves and sets up blocks on the website', async ({ page, browser }, 
     await textBlock.focus();
     await page.keyboard.press('Alt+F10');
     const tools = bar.getByRole('toolbar', { name: 'Block Text mit Überschrift' });
-    await expect(tools.getByRole('button', { name: 'Nach oben' })).toBeFocused();
+    // The handle to drag comes first (decision 0410), the arrow keys walk on.
+    await expect(tools.getByRole('button', { name: 'Verschieben' })).toBeFocused();
     await page.keyboard.press('ArrowRight');
-    await expect(tools.getByRole('button', { name: 'Block kopieren' })).toBeFocused();
+    await expect(tools.getByRole('button', { name: 'Nach oben' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(textBlock).toBeFocused();
 
@@ -412,6 +413,92 @@ test('shows the page structure and moves blocks from the tree', async ({ page })
     const picker = bar.getByRole('dialog', { name: 'Block einfügen' });
     await expect(picker).toBeVisible();
     await page.keyboard.press('Escape');
+
+    await removePage(page, id);
+});
+
+/** Drags with the mouse in steps, so the pointer moves and the places get read. */
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }): Promise<void> {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x, from.y + 12, { steps: 3 });
+    await page.mouse.move(to.x, to.y, { steps: 12 });
+    await page.mouse.up();
+}
+
+async function center(locator: ReturnType<Page['locator']>): Promise<{ x: number; y: number }> {
+    const box = await locator.boundingBox();
+    expect(box).not.toBeNull();
+
+    return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 };
+}
+
+// Dragging with the pointer (decision 0410): the handle at a block takes it
+// to a line between blocks or into an empty area, a row of the panel
+// "Aufbau" moves the block as well, and a card of the panel "Blöcke" adds a
+// new block where it is dropped; Enter on a card adds it below the chosen block.
+test('drags blocks on the page, in the tree and from the panel of blocks', async ({ page }) => {
+    const slug = `ziehen-${unique()}`;
+    const id = await openPage(page, slug, [
+        { block: 'frootbox/theme-base/Hero', fields: { title: 'Willkommen' } },
+        { block: 'frootbox/theme-base/TextWithHeading', fields: { title: 'Rösten', body: text('Wir rösten langsam.') } },
+        { block: 'frootbox/theme-base/Section', areas: { first: [{ block: 'frootbox/theme-base/Quote', fields: { quote: 'Langsam.' } }] } },
+    ]);
+    const bar = page.locator('fb-editor-bar');
+    const hero = page.locator('[data-fb-name="frootbox/theme-base/Hero"]');
+    const textBlock = page.locator('[data-fb-name="frootbox/theme-base/TextWithHeading"]');
+    const section = page.locator('[data-fb-name="frootbox/theme-base/Section"]');
+    const topLevel = () => page.evaluate(() => [...document.querySelectorAll('[data-fb-block][data-fb-area="main"]')]
+        .filter((block) => !block.parentElement?.closest('[data-fb-block]')).map((block) => block.getAttribute('data-fb-title')));
+
+    // The handle at the text block: dragged above the hero, the text comes first.
+    await textBlock.hover();
+    const handle = bar.getByRole('toolbar', { name: 'Block Text mit Überschrift' }).getByRole('button', { name: 'Verschieben' });
+    await expect(handle).toBeVisible();
+    const heroBox = (await hero.boundingBox())!;
+    await drag(page, await center(handle), { x: heroBox.x + heroBox.width / 2, y: heroBox.y + 2 });
+    await expect.poll(topLevel).toEqual(['Text mit Überschrift', 'Hero', 'Abschnitt']);
+    await expect(textBlock).toBeFocused();
+
+    // Dragged to the lower edge of the quote, it goes into the first column of the section, after the quote.
+    await textBlock.hover();
+    const quote = page.locator('[data-fb-name="frootbox/theme-base/Quote"]');
+    const quoteBox = (await quote.boundingBox())!;
+    await drag(page, await center(handle), { x: quoteBox.x + quoteBox.width / 2, y: quoteBox.y + quoteBox.height - 2 });
+    await expect.poll(topLevel).toEqual(['Hero', 'Abschnitt']);
+    await expect(section.locator('[data-fb-area="first"][data-fb-block]')).toHaveCount(2);
+    await expect(section.locator('[data-fb-area="first"][data-fb-block]').last()).toHaveAttribute('data-fb-title', 'Text mit Überschrift');
+
+    // A row of the panel "Aufbau": the quote dragged below the hero leaves the section.
+    await bar.getByRole('button', { name: 'Mehr' }).click();
+    await bar.getByRole('menu', { name: 'Mehr' }).getByRole('group', { name: 'Diese Seite' }).getByRole('menuitem', { name: 'Aufbau' }).click();
+    const structure = bar.getByRole('region', { name: 'Aufbau' });
+    const heroRow = structure.getByRole('treeitem', { name: 'Hero' });
+    const heroRowBox = (await heroRow.boundingBox())!;
+    await drag(page, await center(structure.getByRole('treeitem', { name: 'Zitat' })), { x: heroRowBox.x + 30, y: heroRowBox.y + heroRowBox.height - 1 });
+    await expect(bar.getByRole('region', { name: 'Aufbau' }).getByRole('status')).toHaveText('„Zitat“ liegt jetzt in „Main“, Stelle 2 von 3.');
+    expect(await topLevel()).toEqual(['Hero', 'Zitat', 'Abschnitt']);
+
+    // The panel "Blöcke" lists what fits on the page; a card dragged between hero and quote adds a block there.
+    await bar.getByRole('button', { name: 'Mehr' }).click();
+    await bar.getByRole('menu', { name: 'Mehr' }).getByRole('group', { name: 'Diese Seite' }).getByRole('menuitem', { name: 'Blöcke' }).click();
+    const elements = bar.getByRole('region', { name: 'Blöcke' });
+    await elements.getByLabel('Suchen').fill('Hinweis');
+    const card = elements.locator('.elements-cards button', { hasText: 'Hinweis' });
+    await expect(card).toBeVisible();
+    const heroBox2 = (await hero.boundingBox())!;
+    await drag(page, await center(card), { x: heroBox2.x + heroBox2.width / 2, y: heroBox2.y + heroBox2.height - 2 });
+    await expect.poll(topLevel).toEqual(['Hero', 'Hinweis', 'Zitat', 'Abschnitt']);
+    await expect(page.locator('[data-fb-name="frootbox/theme-base/Notice"]')).toBeFocused();
+    // The panel keeps its search over the swap.
+    await expect(bar.getByRole('region', { name: 'Blöcke' }).getByLabel('Suchen')).toHaveValue('Hinweis');
+
+    // Enter on a card adds the block below the chosen one: the quote.
+    await page.locator('[data-fb-name="frootbox/theme-base/Quote"]').click();
+    await bar.getByRole('region', { name: 'Blöcke' }).getByLabel('Suchen').fill('Zitat');
+    await bar.getByRole('region', { name: 'Blöcke' }).locator('.elements-cards button', { hasText: 'Zitat' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(topLevel).toEqual(['Hero', 'Hinweis', 'Zitat', 'Zitat', 'Abschnitt']);
 
     await removePage(page, id);
 });

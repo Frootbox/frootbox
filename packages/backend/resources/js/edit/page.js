@@ -51,6 +51,7 @@ export class PagePanel {
         this.bar.comments?.hide();
         this.bar.outline?.hide();
         this.bar.structure?.hide();
+        this.bar.elements?.hide();
         this.bar.navigationPanel?.hide();
         this.state = { loading: true, details: null, values: null, errors, busy: false };
         this.bar.requestUpdate();

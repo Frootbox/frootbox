@@ -98,3 +98,14 @@ fb-form[busy] {
 .fb-search-form > .fb-field {
     flex: 1 1 var(--fb-size-narrow);
 }
+
+/* A filter form in the body of a card (the lists of articles, jobs, tags, media): the button at the foot
+   of the fields, not centred against label and input, and a search field as wide as the form of the search screen. */
+.fb-card__body[role="search"] {
+    align-items: end;
+}
+
+.fb-card__body[role="search"] > .fb-field:has(> .fb-input[type="search"]) {
+    flex: 1 1 var(--fb-size-narrow);
+    max-inline-size: var(--fb-size-form);
+}

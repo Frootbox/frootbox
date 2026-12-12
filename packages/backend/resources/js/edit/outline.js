@@ -27,6 +27,7 @@ export class OutlinePanel {
         this.bar.navigationPanel?.hide();
         this.bar.comments?.hide();
         this.bar.structure?.hide();
+        this.bar.elements?.hide();
         this.bar.arranging?.panel && this.bar.arranging.closePanel();
         this.state = { loading: true, headings: [], error: false };
         this.bar.requestUpdate();

@@ -3,6 +3,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { endFromEnd } from './edges.js';
 import { entryAt, fieldsOf, markEntries, ownerOf, sideBySide } from './entries.js';
 import { icon } from './icons.js';
+import { lineAt } from './dragging.js';
 import { linkHref, linkValue } from './links.js';
 
 /**
@@ -36,7 +37,7 @@ const GROUP_ICONS = { header: 'header', heading: 'heading', text: 'text', media:
  * page, a picture, or else the symbol of its group. Previews are
  * decoration; the title stays text.
  */
-function preview(url, group) {
+export function preview(url, group) {
     if (!url) {
         return html`<span class="preview none">${icon(GROUP_ICONS[group] ?? 'block')}</span>`;
     }
@@ -321,6 +322,8 @@ export const arrangingStyles = css`
         text-transform: uppercase;
     }
 
+    .block-tools button.drag { cursor: grab; touch-action: none; }
+
     .panel .tabs {
         display: flex;
         gap: var(--fb-space-1);
@@ -586,7 +589,7 @@ export class Arranging {
 
     /** Follows pointer and focus on the page; the bar itself changes nothing. */
     select(target) {
-        if (!(target instanceof Element) || target === this.bar || this.picker) {
+        if (!(target instanceof Element) || target === this.bar || this.picker || this.bar.drag?.active) {
             return;
         }
 
@@ -750,6 +753,8 @@ export class Arranging {
             // The view of a plugin stays at its place and goes with the plugin of the page (decision 0232).
             ? html`${button('settings', labels.blockSettings, () => this.openPanel(block))}`
             : html`
+                <button type="button" class="drag" aria-label=${labels.dragBlock} title=${labels.dragBlockHint} ?disabled=${this.busy}
+                    @pointerdown=${(event) => this.startDrag(event, block)} @click=${() => this.bar.structure?.show(block.dataset.fbBlock)}>${icon('drag')}</button>
                 ${parent ? button('parent', labels.parentBlock, () => this.selectParent(parent)) : nothing}
                 ${button('up', labels.moveUp, () => this.move(block, siblings, index - 1), index <= 0)}
                 ${button('down', labels.moveDown, () => this.move(block, siblings, index + 1), index >= siblings.length - 1)}
@@ -923,6 +928,128 @@ export class Arranging {
         }, () => block.dataset.fbBlock);
     }
 
+    /**
+     * Every area the page shows, of the layout and of each block, with
+     * what layout.list or block.list say about it and the blocks in it
+     * (decision 0410). The page knows its areas only by the blocks and
+     * the <fb-area> placeholders in them.
+     */
+    areasOnPage() {
+        const layout = this.layouts?.find((item) => item.name === this.bar.config.page?.layout) ?? null;
+        const found = [];
+        const visit = (parent, summary) => {
+            const scope = parent ?? document;
+            const blocks = [...scope.querySelectorAll(BLOCK)].filter((block) => parentOf(block) === parent);
+            const empties = [...scope.querySelectorAll('fb-area[data-fb-area]')].filter((area) => parentOf(area) === parent);
+            const names = [...new Set([...(summary?.areas ?? []).map((area) => area.name), ...[...blocks, ...empties].map((element) => element.dataset.fbArea)])].filter(Boolean);
+
+            for (const name of names) {
+                const info = summary?.areas?.find((area) => area.name === name) ?? null;
+                found.push({
+                    parent,
+                    parentName: parent?.dataset.fbName ?? null,
+                    area: name,
+                    label: info?.label || empties.find((empty) => empty.dataset.fbArea === name)?.dataset.fbLabel || name,
+                    allow: info?.allow ?? null,
+                    max: info?.max ?? null,
+                    empty: empties.find((empty) => empty.dataset.fbArea === name) ?? null,
+                    blocks: blocks.filter((block) => block.dataset.fbArea === name),
+                });
+            }
+
+            for (const block of blocks) {
+                visit(block, this.blocks?.find((item) => item.name === block.dataset.fbName) ?? null);
+            }
+        };
+
+        visit(null, layout);
+
+        return found;
+    }
+
+    /** Whether a block may go into an area, as far as the page knows; the core checks again. */
+    fitsArea(moving, area) {
+        const count = area.blocks.filter((block) => block !== moving.element).length;
+
+        if (area.max !== null && count >= area.max) {
+            return false;
+        }
+
+        if (moving.element && (area.parent === moving.element || moving.element.contains(area.parent))) {
+            return false;
+        }
+
+        return area.allow ? area.allow.includes(moving.name) : !moving.widget;
+    }
+
+    /**
+     * The places a block can go while it is dragged (decision 0410): the
+     * edges between the blocks of each area that takes it and every empty
+     * area, as rectangles in the viewport with the input of page.add-block
+     * or page.move-block. moving: { name, widget, element } with element
+     * null for a new block.
+     */
+    dropPlaces(moving) {
+        const places = [];
+
+        for (const area of this.areasOnPage()) {
+            if (!this.fitsArea(moving, area)) {
+                continue;
+            }
+
+            const target = (after) => ({ parent: area.parent?.dataset.fbBlock ?? null, parentName: area.parentName, area: area.area, after });
+            const shown = area.blocks.map((block) => ({ block, rect: block.getBoundingClientRect() })).filter(({ rect }) => rect.width > 0 && rect.height > 0);
+
+            if (shown.length === 0) {
+                // An empty area is a place only where the view shows its placeholder.
+                const rect = area.empty?.getBoundingClientRect();
+
+                if (rect && rect.width > 0) {
+                    places.push({ ...lineAt(rect, 'top'), box: true, rect: { left: rect.left, top: rect.top, width: rect.width, height: Math.max(rect.height, 24), right: rect.right, bottom: rect.top + Math.max(rect.height, 24) }, target: target(null) });
+                }
+
+                continue;
+            }
+
+            // Blocks side by side, e.g. columns, get a line across between them.
+            const row = shown.length > 1 && shown[1].rect.top < shown[0].rect.bottom - 1 && Math.abs(shown[1].rect.top - shown[0].rect.top) < shown[0].rect.height;
+            const rtl = getComputedStyle(shown[0].block).direction === 'rtl';
+            const start = row ? (rtl ? 'right' : 'left') : 'top';
+            const end = row ? (rtl ? 'left' : 'right') : 'bottom';
+            const ids = shown.map(({ block }) => block);
+            const at = ids.indexOf(moving.element);
+
+            // Before the first block, unless the moving block is that one.
+            if (at !== 0) {
+                places.push({ ...lineAt(shown[0].rect, start), target: target(null) });
+            }
+
+            shown.forEach(({ block, rect }, index) => {
+                // Not after itself, and not after the block before it: both leave it where it is.
+                if (block === moving.element || index === at - 1) {
+                    return;
+                }
+
+                places.push({ ...lineAt(rect, end), target: target(block.dataset.fbBlock) });
+            });
+        }
+
+        return places;
+    }
+
+    /** The handle at the block: dragging it moves the block to one of the places (decision 0410). */
+    startDrag(event, block) {
+        const id = block.dataset.fbBlock;
+        const moving = { name: block.dataset.fbName ?? '', widget: this.blocks?.find((item) => item.name === block.dataset.fbName)?.widget === true, element: block };
+
+        this.describe().then(() => this.bar.requestUpdate());
+        this.bar.drag?.start(event, {
+            label: block.dataset.fbTitle ?? '',
+            places: () => this.dropPlaces(moving),
+            drop: (target) => this.change('page.move-block', { block: id, parent: target.parent, area: target.area, after: target.after }, () => id),
+        });
+    }
+
     async copy(block) {
         await this.change('page.copy-block', { block: block.dataset.fbBlock }, (data) => data.block);
     }
@@ -961,12 +1088,12 @@ export class Arranging {
 
         this.bar.changed(result.data?.entry ?? null);
         writeRestore(this.restoreKey, { block: focus(result.data ?? {}), panel, field });
-        // The panel "Page structure" stays open over the swap (decision 0410).
-        const structure = this.bar.structure?.state !== null && this.bar.structure?.state !== undefined;
+        // The panels "Page structure" and "Blocks" stay open over the swap (decision 0410).
+        const open = ['structure', 'elements'].filter((name) => this.bar[name]?.state).map((name) => [name, this.bar[name].state]);
         const next = await this.bar.refresh();
 
-        if (structure) {
-            await next?.structure?.show(null);
+        for (const [name, kept] of open) {
+            await next?.[name]?.show(null, kept);
         }
 
         return next ?? true;
@@ -1157,6 +1284,7 @@ export class Arranging {
         this.bar.comments?.hide();
         this.bar.outline?.hide();
         this.bar.structure?.hide();
+        this.bar.elements?.hide();
         this.panel = { id, title: element.dataset.fbTitle ?? '', tab: 'content', loading: true, busy: false };
         this.bar.requestUpdate();
 
@@ -1184,6 +1312,7 @@ export class Arranging {
         this.bar.comments?.hide();
         this.bar.outline?.hide();
         this.bar.structure?.hide();
+        this.bar.elements?.hide();
         this.panel = { id, title: element.dataset.fbTitle ?? '', mode: 'history', loading: true, busy: false };
         this.bar.requestUpdate();
 

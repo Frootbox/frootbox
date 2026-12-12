@@ -4,6 +4,7 @@
 
 import { css, html, nothing } from 'lit';
 import { icon } from './icons.js';
+import { lineAt } from './dragging.js';
 
 const BLOCK = '[data-fb-block]';
 const ROW = '[role="treeitem"]';
@@ -55,6 +56,7 @@ export class StructurePanel {
         this.bar.navigationPanel?.hide();
         this.bar.comments?.hide();
         this.bar.outline?.hide();
+        this.bar.elements?.hide();
         this.arranging.panel && this.arranging.closePanel();
         this.state = { loading: true, status: '' };
         this.bar.requestUpdate();
@@ -236,6 +238,82 @@ export class StructurePanel {
         panel.rowOf(node.id)?.focus();
     }
 
+    areaRowOf(area) {
+        return this.bar.renderRoot.querySelector(`.structure-tree ${ROW}[data-area="${CSS.escape(area.name)}"][data-parent="${CSS.escape(area.parent?.dataset.fbBlock ?? '')}"]`);
+    }
+
+    /**
+     * The places a block can go in the tree (decision 0410): the edges
+     * between the rows of each area that takes it and the row of each
+     * empty one, as rectangles in the viewport, within the panel.
+     */
+    treePlaces(node) {
+        const places = [];
+        const body = this.bar.renderRoot.querySelector('.structure-body')?.getBoundingClientRect();
+        const inside = (rect) => body && rect.bottom > body.top && rect.top < body.bottom;
+        const visit = (areas) => {
+            for (const area of areas) {
+                const own = area.parent === node.element || node.element.contains(area.parent);
+
+                if (!own && this.fits(node, area)) {
+                    const target = (after) => ({ parent: area.parent, area: area.name, after });
+                    const rows = area.blocks.map((child) => ({ child, rect: this.rowOf(child.id)?.getBoundingClientRect() })).filter(({ rect }) => rect && inside(rect));
+
+                    if (area.blocks.length === 0) {
+                        const rect = this.areaRowOf(area)?.getBoundingClientRect();
+
+                        if (rect && inside(rect)) {
+                            places.push({ box: true, rect, horizontal: true, target: target(null) });
+                        }
+                    } else {
+                        const at = area.blocks.indexOf(node);
+
+                        if (at !== 0 && rows[0]?.child === area.blocks[0]) {
+                            places.push({ ...lineAt(rows[0].rect, 'top'), target: target(null) });
+                        }
+
+                        for (const { child, rect } of rows) {
+                            const index = area.blocks.indexOf(child);
+
+                            if (child === node || index === at - 1) {
+                                continue;
+                            }
+
+                            // Below the last row of the child's own subtree, so the line sits where the next block starts.
+                            const last = [...(this.rowOf(child.id)?.closest('li')?.querySelectorAll(ROW) ?? [])].at(-1);
+                            const bottom = last?.getBoundingClientRect() ?? rect;
+                            places.push({ ...lineAt({ left: rect.left, right: rect.right, width: rect.width, top: bottom.top, bottom: bottom.bottom, height: bottom.height }, 'bottom'), target: target(child.id) });
+                        }
+                    }
+                }
+
+                for (const child of area.blocks) {
+                    if (child !== node) {
+                        visit(child.areas);
+                    }
+                }
+            }
+        };
+
+        visit(this.tree());
+
+        return places;
+    }
+
+    /** A row pressed: dragging it moves the block, in the tree and on the page alike. */
+    startDrag(event, node) {
+        if (node.fixed || this.arranging?.busy) {
+            return;
+        }
+
+        this.bar.drag?.start(event, {
+            label: node.title,
+            places: () => this.treePlaces(node),
+            drop: (target) => this.move(node, target),
+            scroller: () => this.bar.renderRoot.querySelector('.structure-body'),
+        });
+    }
+
     /** Where Alt with an arrow key takes a block, null if nowhere. */
     moveTarget(key, place) {
         const { node, area, index } = place;
@@ -369,7 +447,7 @@ export class StructurePanel {
 
         return html`<li role="none">
             <button type="button" class="row area" role="treeitem" aria-level=${level} aria-expanded="true"
-                tabindex=${focusable === 'first' ? '0' : '-1'} style="--depth: ${level - 1}"
+                tabindex=${focusable === 'first' ? '0' : '-1'} style="--depth: ${level - 1}" data-area=${area.name} data-parent=${area.parent?.dataset.fbBlock ?? ''}
                 aria-label=${labels.structureArea.replace('{area}', area.label)} title=${labels.structureInsert.replace('{area}', area.label)}
                 @click=${() => this.insert(area)}>
                 <span class="row-label">${area.label}</span>${icon('plus')}
@@ -387,7 +465,7 @@ export class StructurePanel {
             <button type="button" class="row block ${marked ? 'current' : ''} ${node.missing ? 'missing' : ''}" role="treeitem" aria-level=${level}
                 aria-expanded=${node.areas.length > 0 ? 'true' : nothing} aria-current=${marked ? 'true' : nothing}
                 tabindex=${focusable === node.id ? '0' : '-1'} data-id=${node.id} style="--depth: ${level - 1}"
-                @click=${() => this.jump(node)}>
+                @pointerdown=${(event) => this.startDrag(event, node)} @click=${() => this.jump(node)}>
                 ${icon(node.areas.length > 0 ? 'columns' : 'block')}<span class="row-label">${node.title}</span>
             </button>
             ${node.areas.length > 0 ? html`<ul role="group">
@@ -445,7 +523,7 @@ export const structureStyles = css`
 
     .structure-tree .row.area:is(:hover, :focus-visible) svg { opacity: 1; }
 
-    .structure-tree .row.block { font-weight: var(--fb-weight-semibold); }
+    .structure-tree .row.block { font-weight: var(--fb-weight-semibold); cursor: grab; }
 
     .structure-tree .row.missing { color: var(--fb-danger-text); }
 

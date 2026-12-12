@@ -27,6 +27,13 @@ backend's own templates, styles and scripts are not part of it.
   to the block, Enter on an area inserts a block there, Alt with the
   arrow keys moves a block up, down, into the block above and out of its
   block, so every place is reachable without a mouse.
+- Backend: Blocks on the website are dragged with the pointer: by the
+  handle among the buttons of a block or by its row in "Page structure"
+  to a line between blocks or into an empty area, with the page or the
+  panel scrolling near its edge. The panel "Blocks" under "More" lists
+  every block that fits on the page with groups, search and previews; a
+  card dragged onto the page adds the block there, Enter or a click adds
+  it below the chosen block.
 - Core: `seed` runs on another installation with `--url`, over its REST
   API with a Bearer token (`--token`, `FROOTBOX_API_TOKEN`, or asked
   for): actions, queries and `upload` steps as the API takes them, the

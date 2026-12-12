@@ -1962,3 +1962,8 @@ This page has no blocks yet.: Diese Seite hat noch keine Blöcke.
 Area "{area}": Bereich „{area}“
 Insert a block into "{area}": Block in „{area}“ einfügen
 '"{block}" is in "{area}" now, place {position} of {count}.': „{block}“ liegt jetzt in „{area}“, Stelle {position} von {count}.
+Move: Verschieben
+"Drag to move the block; Enter opens the page structure": Ziehen verschiebt den Block, Enter öffnet den Aufbau
+"Drag a block onto the page, or press Enter on it: it goes below the chosen block, else at the end of the page.": Zieh einen Block auf die Seite oder drück Enter auf ihm. Er kommt unter den gewählten Block, sonst ans Ende der Seite.
+No block fits on this page.: Auf diese Seite passt kein Block.
+This block fits nowhere on this page.: Dieser Block passt nirgends auf diese Seite.

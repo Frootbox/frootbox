@@ -30,7 +30,11 @@ Feldern und Listen, **Gestaltung** mit Variante und Optionen.
 Baum. Ein Klick geht zum Block, Enter auf einem Bereich fügt dort einen
 Block ein, Alt mit den Pfeiltasten verschiebt einen Block: nach oben
 und unten, nach rechts in den Block darüber, nach links aus seinem
-Block heraus.
+Block heraus. Mit der Maus oder dem Finger ziehst Du einen Block am
+Griff seiner Knöpfe oder an seiner Zeile im Aufbau an eine andere
+Stelle; die Linie zeigt, wo er landet. **Blöcke** unter „Mehr“ zeigt
+alle Blöcke, die auf die Seite passen: Zieh einen auf die Seite, oder
+drück Enter auf ihm, dann kommt er unter den gewählten Block.
 
 ## Überschriften
 

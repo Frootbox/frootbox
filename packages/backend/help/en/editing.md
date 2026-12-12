@@ -30,7 +30,11 @@ fields and lists, **Styling** with variant and options.
 **Page structure** under "More" shows every area and block of the page
 as a tree. A click goes to the block, Enter on an area inserts a block
 there, Alt with the arrow keys moves a block: up and down, right into
-the block above, left out of its block.
+the block above, left out of its block. With the mouse or a finger you
+drag a block by the handle among its buttons or by its row in the page
+structure to another place; the line shows where it lands. **Blocks**
+under "More" lists every block that fits on the page: drag one onto the
+page, or press Enter on it, and it goes below the chosen block.
 
 ## Headings
 
