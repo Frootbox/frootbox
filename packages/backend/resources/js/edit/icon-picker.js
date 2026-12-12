@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
-import { sendInParts } from '../ui/parts.js';
+import { pickFiles, sendInParts } from '../ui/parts.js';
 
 const PER_PAGE = 120;
 const SEARCH_DELAY = 300;
@@ -126,11 +126,7 @@ export class IconPicker {
 
     /** An SVG from the computer: into the media library, then chosen. */
     pickFile() {
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = SVG_TYPES.join(',');
-        input.addEventListener('change', () => input.files?.[0] && this.upload(input.files[0]));
-        input.click();
+        pickFiles({ accept: SVG_TYPES }, (files) => files[0] && this.upload(files[0]));
     }
 
     async upload(file) {

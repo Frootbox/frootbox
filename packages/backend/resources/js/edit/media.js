@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
-import { DOCUMENT_TYPES, IMAGE_TYPES, VIDEO_TYPES, sendInParts } from '../ui/parts.js';
+import { DOCUMENT_TYPES, IMAGE_TYPES, VIDEO_TYPES, pickFiles, sendInParts } from '../ui/parts.js';
 import '../ui/focus.js';
 import { icon } from './icons.js';
 
@@ -313,12 +313,8 @@ export class MediaPicker {
     }
 
     choose() {
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.multiple = true;
-        input.accept = ({ video: VIDEO_TYPES, document: DOCUMENT_TYPES }[this.listKind()] ?? IMAGE_TYPES).join(',');
-        input.addEventListener('change', () => this.upload([...(input.files ?? [])]));
-        input.click();
+        const accept = { video: VIDEO_TYPES, document: DOCUMENT_TYPES }[this.listKind()] ?? IMAGE_TYPES;
+        pickFiles({ multiple: true, accept }, (files) => this.upload(files));
     }
 
     async apply() {

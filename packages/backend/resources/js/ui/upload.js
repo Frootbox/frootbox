@@ -1,6 +1,6 @@
 import { LitElement } from 'lit';
 import { refresh as refreshParts, runAction } from './action.js';
-import { DOCUMENT_TYPES, IMAGE_TYPES, VIDEO_TYPES, sendInParts } from './parts.js';
+import { DOCUMENT_TYPES, IMAGE_TYPES, VIDEO_TYPES, pickFiles, sendInParts } from './parts.js';
 import { showToast } from './toast.js';
 
 export { DOCUMENT_TYPES, IMAGE_TYPES, VIDEO_TYPES };
@@ -151,12 +151,7 @@ export class Upload extends LitElement {
             return;
         }
 
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.multiple = !this.replace && !this.source;
-        input.accept = this.types().join(',');
-        input.addEventListener('change', () => this.upload([...(input.files ?? [])]));
-        input.click();
+        pickFiles({ multiple: !this.replace && !this.source, accept: this.types() }, (files) => this.upload(files));
     }
 
     types() {
