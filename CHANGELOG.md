@@ -45,7 +45,8 @@ backend's own templates, styles and scripts are not part of it.
   below it; an address listed under `replace` also changes links;
   entries of type `Telephone` become phone entries; entries of another
   language stay out.
-- Theme Base: the slider takes up to 30 images.
+- Theme Base: the slider takes up to 30 images. A view may add dots for
+  the slides (`[data-carousel-dots]`), one button per slide.
 - Core: themes name text sizes under `text-sizes`, with values from
   their tokens; editors give a paragraph of rich text one of them under
   **Text style** in the toolbar. The field type `richtext` limits them

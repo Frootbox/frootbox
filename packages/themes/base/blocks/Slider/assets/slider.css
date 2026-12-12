@@ -37,3 +37,16 @@
 .base-slider__button:disabled { opacity: 0.4; cursor: default; }
 /* The arrows point the way the images run. */
 .base-slider__button:dir(rtl) svg { scale: -1 1; }
+/* Dots for the slides, one button each; carousel.js fills [data-carousel-dots] and marks the current one. */
+.base-slider__dots { display: flex; justify-content: center; gap: var(--space-3xs); }
+.base-slider__dots[hidden] { display: none; }
+.base-slider__dots button {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  padding: 0;
+  border: var(--border);
+  border-color: var(--color-muted);
+  border-radius: 50%;
+  background: var(--color-bg);
+}
+.base-slider__dots button[aria-current] { background: var(--color-text); border-color: var(--color-text); }

@@ -4,7 +4,9 @@
  * [data-carousel-track], shows [data-carousel-controls] and moves by one
  * width per click of [data-carousel-previous] or [data-carousel-next].
  * Without this script the row can still be swiped and scrolled. It never
- * moves on by itself (WCAG 2.2.2).
+ * moves on by itself (WCAG 2.2.2). A [data-carousel-dots] element gets
+ * one button per slide, the current one marked with aria-current; its
+ * data-label names a slide, {number} stands for its number.
  */
 class BaseCarousel extends HTMLElement {
   connectedCallback() {
@@ -23,7 +25,33 @@ class BaseCarousel extends HTMLElement {
     this.track.addEventListener('scroll', () => this.queue(), { passive: true });
     new ResizeObserver(() => this.queue()).observe(this.track);
     controls.hidden = false;
+    this.dots = this.buildDots();
     this.update();
+  }
+
+  buildDots() {
+    const container = this.querySelector('[data-carousel-dots]');
+
+    if (!container) {
+      return [];
+    }
+
+    const label = container.dataset.label || '{number}';
+    const dots = [...this.track.children].map((slide, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', label.replace('{number}', String(index + 1)));
+      dot.addEventListener('click', () => {
+        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        slide.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'nearest', inline: 'start' });
+      });
+      container.append(dot);
+
+      return dot;
+    });
+    container.hidden = false;
+
+    return dots;
   }
 
   move(step) {
@@ -50,6 +78,9 @@ class BaseCarousel extends HTMLElement {
 
     if (this.previous) this.previous.disabled = position <= 1;
     if (this.next) this.next.disabled = position >= end - 1;
+
+    const current = this.track.clientWidth ? Math.round(position / this.track.clientWidth) : 0;
+    this.dots.forEach((dot, index) => dot.toggleAttribute('aria-current', index === current));
   }
 }
 
