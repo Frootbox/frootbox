@@ -159,6 +159,9 @@ backend's own templates, styles and scripts are not part of it.
   block pads itself for its neighbours any more, full-width blocks sit
   against one another, `base-flush` sits a block against the one before.
   A child theme changes the room only with the token `space`.
+- Theme Base: the logos arrange in a row (as before) or in a grid of
+  three to six fixed columns, chosen by the options "Arrangement" and
+  "Columns of the grid"; on a narrow screen half as many columns.
 - Theme Base: the image band takes an optional link, e.g. to a catalogue;
   the whole image is the link. Migrate Frootbox 1: a mapping reads the
   link set at an image in Frootbox 1 as `image.link`.

@@ -1,6 +1,6 @@
 {# frootbox
 title: Logos
-description: A row of logos, e.g. of partners, customers or awards, each with a link if you like. The description of a logo in the media names the company or award. Not for photos, use the gallery for that.
+description: A row or a grid of logos, e.g. of partners, customers or awards, each with a link if you like. The description of a logo in the media names the company or award. Not for photos, use the gallery for that.
 group: teaser
 keywords: [Partners, Customers, Sponsors, Brands, Awards, References]
 options:
@@ -9,6 +9,16 @@ options:
     label: Size of the logos
     scale: thumb
     default: s
+  arrangement:
+    type: choice
+    label: Arrangement
+    choices: { row: "In a row, as many as fit", grid: "In a grid of fixed columns" }
+    default: row
+  columns:
+    type: choice
+    label: Columns of the grid
+    choices: { four: Four, three: Three, five: Five, six: Six }
+    default: four
 fields:
   title: { type: headline, label: Heading, optional: true, maxLength: 100, placeholder: "Who works with us" }
   items:
@@ -30,8 +40,18 @@ examples:
         - { image: { sample: examples/beans.jpg, alt: 'Elbe Bakery' }, link: { url: 'https://example.org/' } }
         - { image: { sample: examples/tasting.jpg, alt: 'Green Leaf Farms' } }
         - { image: { sample: examples/roastery.jpg, alt: 'Copper Mill' } }
+  - options: { arrangement: grid, columns: three }
+    fields:
+      title: 'Our brands'
+      items:
+        - { image: { sample: examples/harbour.jpg, alt: 'Northwind Trading' } }
+        - { image: { sample: examples/square.jpg, alt: 'Blue Harbour' } }
+        - { image: { sample: examples/beans.jpg, alt: 'Elbe Bakery' } }
+        - { image: { sample: examples/tasting.jpg, alt: 'Green Leaf Farms' } }
+        - { image: { sample: examples/roastery.jpg, alt: 'Copper Mill' } }
+        - { image: { sample: examples/square.jpg, alt: 'Harbour Lights' } }
 #}
-<div class="base-logos thumb-{{ options.size }}">
+<div class="base-logos base-logos--{{ options.arrangement }} base-logos--{{ options.columns }} thumb-{{ options.size }}">
   {{ heading('title', 0, {class: 'base-logos__title'}) }}
   <ul class="base-logos__list">
     {% for item in field('items') %}

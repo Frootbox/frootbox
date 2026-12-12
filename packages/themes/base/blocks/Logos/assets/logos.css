@@ -6,3 +6,11 @@
 /* A logo is as wide as the step at most and three tenths as high, e.g. 8rem by 2.4rem (decision 0417). */
 .base-logos__item img { inline-size: auto; max-inline-size: var(--thumb, 8rem); block-size: calc(var(--thumb, 8rem) * 0.3); object-fit: contain; }
 .base-logos__link { display: block; border-radius: var(--radius); }
+/* In a grid every logo has its cell of a fixed count of columns, centred, half as many on a narrow screen. */
+.base-logos--three { --base-logos-columns: 3; }
+.base-logos--four { --base-logos-columns: 4; }
+.base-logos--five { --base-logos-columns: 5; }
+.base-logos--six { --base-logos-columns: 6; }
+.base-logos--grid .base-logos__list { display: grid; grid-template-columns: repeat(max(2, round(down, var(--base-logos-columns) / 2)), minmax(0, 1fr)); justify-items: center; }
+@media (width >= 48rem) { .base-logos--grid .base-logos__list { grid-template-columns: repeat(var(--base-logos-columns), minmax(0, 1fr)); } }
+.base-logos--grid .base-logos__item { max-inline-size: 100%; }
