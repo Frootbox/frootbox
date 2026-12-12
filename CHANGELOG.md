@@ -159,6 +159,9 @@ backend's own templates, styles and scripts are not part of it.
   block pads itself for its neighbours any more, full-width blocks sit
   against one another, `base-flush` sits a block against the one before.
   A child theme changes the room only with the token `space`.
+- Theme Base: the gallery takes a text above the images and shows them,
+  on request, whole instead of as square tiles (option "Shape of the
+  images").
 - Theme Base: the heading of "Image with text" is optional; a block that
   only adds an image and a text below a heading no longer insists on one.
 - Theme Base: the logos arrange in a row (as before) or in a grid of

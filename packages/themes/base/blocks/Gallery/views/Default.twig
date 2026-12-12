@@ -9,8 +9,14 @@ options:
     label: Size of the images
     scale: thumb
     default: m
+  shape:
+    type: choice
+    label: Shape of the images
+    choices: { square: "Square tiles, cut at the focus", whole: "Whole images, as they are" }
+    default: square
 fields:
   title: { type: headline, label: Heading, optional: true, maxLength: 100, placeholder: "Impressions" }
+  intro: { type: richtext, label: Text above the images, optional: true, placeholder: "A sentence or two above the images" }
   items:
     type: list
     label: Images
@@ -30,9 +36,19 @@ examples:
         - { image: { sample: examples/tasting.jpg, alt: 'Blue circle on a green gradient' } }
         - { image: { sample: examples/portrait.jpg, alt: 'Yellow light on pink and violet, upright' } }
         - { image: { sample: examples/square.jpg, alt: 'Orange circle on turquoise' } }
+  - options: { shape: whole, size: s }
+    fields:
+      title: 'Our promise'
+      intro: { type: doc, content: [{ type: paragraph, content: [{ type: text, text: 'Every bean is roasted by hand and tasted before it leaves the house.' }] }] }
+      items:
+        - { image: { sample: examples/portrait.jpg, alt: 'Yellow light on pink and violet, upright' } }
+        - { image: { sample: examples/harbour.jpg, alt: 'Orange circle of light on deep blue' } }
+        - { image: { sample: examples/square.jpg, alt: 'Orange circle on turquoise' } }
+        - { image: { sample: examples/beans.jpg, alt: 'Warm gradient from brown to cream' } }
 #}
-<base-gallery class="base-gallery thumb-{{ options.size }}">
+<base-gallery class="base-gallery base-gallery--{{ options.shape }} thumb-{{ options.size }}">
   {{ heading('title', 0, {class: 'base-gallery__title'}) }}
+  <div class="base-gallery__intro">{{ field('intro') }}</div>
   <ul class="base-gallery__list">
     {% for item in field('items') %}
       <li class="base-gallery__item">
