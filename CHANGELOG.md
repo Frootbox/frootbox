@@ -20,6 +20,21 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: A plugin that implements `Plugin\Editable` is edited at its
+  block on the website: `editing()` names the button for a new object
+  and the screens of the backend with the forms, `entries()` lists the
+  objects of a space. The actions follow the convention
+  `<type>.create`, `.publish`, `.unpublish`, `.discard` and `.delete`.
+- Backend: At the block of such a plugin a button creates a new object,
+  the settings of the block get a tab with its entries and what one may
+  do with them. The forms of the backend open in a dialog on the page;
+  a screen in a frame leaves out its sidebar, and every form it saves
+  tells the editor bar, which reloads the page when the dialog closes.
+- Jobs: Editors create, change, publish and delete jobs at the block.
+  While editing, the list shows drafts with a badge, the page of a job
+  shows its draft, and "Publish" in the editor bar publishes them with
+  the page.
+
 - Backend: The settings of a block on the website have the tabs "Block
   content" (fields, lists) and "Styling" (variant, options); a block with
   only one of them keeps a single view. The panel "Page structure" under

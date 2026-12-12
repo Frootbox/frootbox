@@ -1971,3 +1971,10 @@ Show the page as wide as a tablet or a phone, and edit it there: Zeig die Seite 
 "%width% pixels wide": "%width% Pixel breit"
 Leave the preview: Vorschau beenden
 The page in the preview: Die Seite in der Vorschau
+
+# The objects of a plugin at its block (decision 0412)
+Offline: Offline
+Without a title: Ohne Titel
+Nothing here yet.: Hier ist noch nichts.
+"Delete “{title}”? Its versions stay.": "„{title}“ löschen? Die Versionen bleiben."
+Changes are saved in the form. Closing reloads the page.: Änderungen speichert das Formular. Schließen lädt die Seite neu.

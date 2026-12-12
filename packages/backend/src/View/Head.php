@@ -50,6 +50,12 @@ final readonly class Head
      */
     private const string FILL_SCRIPT = 'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fb-fill][data-fb-commandfor]");if(!b||customElements.get("fb-form"))return;customElements.whenDefined("fb-form").then(function(){setTimeout(function(){if(b.isConnected)b.click()})})},true);';
 
+    /**
+     * A screen in a frame, e.g. the form of a job in a dialog of the
+     * editor bar (decision 0412), leaves out the sidebar and the help bar.
+     */
+    private const string EMBED_SCRIPT = 'if(window.parent!==window)document.documentElement.classList.add("fb-embedded");';
+
     /** Sets the appearance chosen in the browser before anything is drawn. */
     private const string THEME_SCRIPT = 'try{var t=localStorage.getItem("fb-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}';
 
@@ -77,7 +83,7 @@ final readonly class Head
             null === $actions ? '' : '<meta name="fb-actions" content="' . Html::escape($actions) . '">',
             // Uploads go in parts of this size, under the limits of the server (decision 0177).
             null === $csrf ? '' : '<meta name="fb-upload-part" content="' . UploadReceiver::partBytes() . '">',
-            '<script>' . self::THEME_SCRIPT . self::FORM_SCRIPT . self::FILL_SCRIPT . '</script>',
+            '<script>' . self::THEME_SCRIPT . self::EMBED_SCRIPT . self::FORM_SCRIPT . self::FILL_SCRIPT . '</script>',
             '<style>' . $assets->layerOrder() . '</style>',
             '<style>@layer tokens{' . $this->design->css() . '}</style>',
             $this->tags->styles($assets),

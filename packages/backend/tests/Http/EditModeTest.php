@@ -148,6 +148,8 @@ final class EditModeTest extends BackendTestCase
             'backend' => '/cms/pages/' . $this->about,
             'draftUrl' => '/ueber-uns',
             'visitorUrl' => '/ueber-uns',
+            // No plugin on this page (decision 0412).
+            'plugin' => null,
         ], array_diff_key($page, ['settings' => true]));
 
         // The panel "Page" (decision 0347).

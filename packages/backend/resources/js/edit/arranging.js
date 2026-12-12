@@ -467,6 +467,18 @@ export const arrangingStyles = css`
     .panel .change .old { color: var(--fb-danger-text); text-decoration: line-through; }
     .panel .change .new { color: var(--fb-success-text); }
     .panel .history-link { justify-self: start; border-color: var(--fb-border); }
+
+    /* The objects of a plugin at its block (decision 0412). */
+    .panel .objects-new { justify-self: start; display: inline-flex; align-items: center; gap: var(--fb-space-2); }
+    .panel .objects-new svg { inline-size: 1rem; block-size: 1rem; }
+    .panel .objects { display: grid; gap: var(--fb-space-3); margin: 0; padding: 0; list-style: none; }
+    .panel .object { display: grid; gap: var(--fb-space-2); padding-block-end: var(--fb-space-3); border-block-end: var(--fb-size-border) solid var(--fb-border); }
+    .panel .object-title { margin: 0; font-weight: var(--fb-weight-semibold); }
+    .panel .object-title a { color: inherit; }
+    .panel .object-badge { display: inline-block; padding: 0 var(--fb-space-2); border-radius: var(--fb-radius-full); background: var(--fb-surface-2); color: var(--fb-text-muted); font-size: var(--fb-text-xs); font-weight: var(--fb-weight-regular); }
+    .panel .object-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--fb-space-1); }
+    .panel .object-actions .note { flex-basis: 100%; font-size: var(--fb-text-sm); }
+    .panel .object-actions button { min-block-size: calc(var(--fb-size-control) * 0.8); padding-inline: var(--fb-space-2); font-size: var(--fb-text-sm); }
 `;
 
 export class Arranging {
@@ -750,8 +762,10 @@ export class Arranging {
                 <button type="button" class="danger solid" ?disabled=${this.busy} @click=${() => this.remove(block)}>${labels.removeYes}</button>
                 <button type="button" @click=${() => this.confirm(false)}>${labels.cancel}</button>`
             : block.hasAttribute('data-fb-fixed')
-            // The view of a plugin stays at its place and goes with the plugin of the page (decision 0232).
-            ? html`${button('settings', labels.blockSettings, () => this.openPanel(block))}`
+            // The view of a plugin stays at its place and goes with the plugin of the page (decision 0232);
+            // its objects are created right here (decision 0412).
+            ? html`${this.pluginOf(block)?.create ? button('plus', this.pluginOf(block).create, () => this.createEntry()) : nothing}
+                ${button('settings', labels.blockSettings, () => this.openPanel(block))}`
             : html`
                 <button type="button" class="drag" aria-label=${labels.dragBlock} title=${labels.dragBlockHint} ?disabled=${this.busy}
                     @pointerdown=${(event) => this.startDrag(event, block)} @click=${() => this.bar.structure?.show(block.dataset.fbBlock)}>${icon('drag')}</button>
@@ -1430,8 +1444,10 @@ export class Arranging {
         const withPreviews = summary.variants.some((item) => item.preview);
         const hasAppearance = summary.variants.length > 1 || options.length > 0;
         const hasContent = fields.length > 0 || lists.length > 0;
+        // The objects of the plugin whose view this block is (decision 0412).
+        const plugin = this.bar.config.plugin?.block === summary.name ? this.bar.config.plugin : null;
 
-        if (!hasAppearance && !hasContent) {
+        if (!hasAppearance && !hasContent && !plugin) {
             return html`<p class="hint">${labels.noSettings}</p>`;
         }
 
@@ -1456,12 +1472,17 @@ export class Arranging {
             </fieldset>` : nothing}
             ${lists.map((list) => this.listView(data, list))}`;
 
-        if (!hasAppearance || !hasContent) {
-            return hasContent ? content : appearance;
+        const tabs = [
+            ...(plugin ? [['entries', plugin.label]] : []),
+            ...(hasContent ? [['content', labels.contentTab]] : []),
+            ...(hasAppearance ? [['appearance', labels.appearance]] : []),
+        ];
+
+        if (tabs.length === 1) {
+            return plugin ? this.entriesView(plugin) : hasContent ? content : appearance;
         }
 
-        const tab = this.panel?.tab === 'appearance' ? 'appearance' : 'content';
-        const tabs = [['content', labels.contentTab], ['appearance', labels.appearance]];
+        const tab = tabs.some(([name]) => name === this.panel?.tab) ? this.panel.tab : tabs[0][0];
 
         return html`<div class="tabs" role="tablist" aria-label=${labels.settingsOf.replace('{block}', this.panel?.title ?? '')}
                 @keydown=${(event) => this.tabsKey(event, tabs.map(([name]) => name), tab)}>
@@ -1469,8 +1490,88 @@ export class Arranging {
                     aria-controls=${`fb-panel-${name}`} tabindex=${name === tab ? '0' : '-1'} @click=${() => this.showTab(name)}>${label}</button>`)}
             </div>
             <div class="tab-panel" role="tabpanel" id=${`fb-panel-${tab}`} aria-labelledby=${`fb-panel-tab-${tab}`}>
-                ${tab === 'content' ? content : appearance}
+                ${tab === 'entries' ? this.entriesView(plugin) : tab === 'content' ? content : appearance}
             </div>`;
+    }
+
+    /** The plugin whose view a block is, null for any other block (decision 0412). */
+    pluginOf(block) {
+        const plugin = this.bar.config.plugin;
+
+        return plugin && block?.dataset.fbName === plugin.block ? plugin : null;
+    }
+
+    /** The form of the backend for a new object of the plugin, in a dialog (decision 0412). */
+    createEntry() {
+        const plugin = this.bar.config.plugin;
+
+        if (plugin?.create) {
+            this.bar.openEmbed(plugin.new, plugin.create);
+        }
+    }
+
+    /**
+     * The objects of the plugin the page shows (decision 0412): each
+     * with its state and what the person may do with it. Changes go
+     * through the actions of the module and reload the page, like a
+     * change to the structure of the page (decision 0123).
+     */
+    entriesView(plugin) {
+        const labels = this.labels;
+        const state = (entry) => !entry.published ? labels.entryDraft : entry.draft ? labels.entryChanged : null;
+        const confirming = this.panel?.confirmDelete ?? null;
+        const small = (label, action, tone = '') => html`<button type="button" class=${tone} ?disabled=${this.panel?.busy} @click=${action}>${label}</button>`;
+
+        return html`
+            ${plugin.create ? html`<button type="button" class="objects-new" @click=${() => this.createEntry()}>${icon('plus')}${plugin.create}</button>` : nothing}
+            ${plugin.entries.length === 0
+                ? html`<p class="hint">${labels.noEntries}</p>`
+                : html`<ul class="objects">${plugin.entries.map((entry) => html`<li class="object">
+                    <p class="object-title">
+                        ${entry.url ? html`<a href=${entry.url}>${entry.title || labels.entryUntitled}</a>` : html`<span>${entry.title || labels.entryUntitled}</span>`}
+                        ${state(entry) ? html` <span class="object-badge">${state(entry)}</span>` : nothing}
+                    </p>
+                    ${confirming === entry.id
+                        ? html`<div class="object-actions">
+                            <span class="note">${labels.entryDeleteConfirm.replace('{title}', entry.title || labels.entryUntitled)}</span>
+                            ${small(labels.entryDelete, () => this.entryAction(`${plugin.type}.delete`, { id: entry.id }), 'danger solid')}
+                            ${small(labels.cancel, () => this.confirmDelete(null))}
+                        </div>`
+                        : html`<div class="object-actions">
+                            ${small(labels.entryEdit, () => this.bar.openEmbed(entry.edit, entry.title || labels.entryUntitled))}
+                            ${entry.publish ? small(labels.entryPublish, () => this.entryAction(`${plugin.type}.publish`, { ids: [entry.id] }), 'primary') : nothing}
+                            ${entry.unpublish ? small(labels.entryUnpublish, () => this.entryAction(`${plugin.type}.unpublish`, { id: entry.id })) : nothing}
+                            ${entry.discard ? small(labels.entryDiscard, () => this.entryAction(`${plugin.type}.discard`, { id: entry.id })) : nothing}
+                            ${entry.delete ? small(labels.entryDelete, () => this.confirmDelete(entry.id), 'danger') : nothing}
+                        </div>`}
+                </li>`)}</ul>`}`;
+    }
+
+    confirmDelete(id) {
+        if (this.panel) {
+            this.panel = { ...this.panel, confirmDelete: id };
+            this.bar.requestUpdate();
+        }
+    }
+
+    async entryAction(name, input) {
+        if (!this.panel) {
+            return;
+        }
+
+        this.panel = { ...this.panel, busy: true, confirmDelete: null };
+        this.bar.requestUpdate();
+        const response = await this.bar.action(name, input);
+
+        if (!response?.ok) {
+            this.panel = { ...this.panel, busy: false };
+            this.bar.requestUpdate();
+            this.bar.fail(response);
+
+            return;
+        }
+
+        location.reload();
     }
 
     showTab(name) {

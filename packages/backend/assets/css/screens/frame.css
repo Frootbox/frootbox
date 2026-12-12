@@ -164,3 +164,13 @@
     flex-direction: column;
     gap: var(--fb-space-2);
 }
+
+/* In a frame, e.g. the form of a job in a dialog of the editor bar: the content alone. */
+.fb-embedded .fb-sidebar,
+.fb-embedded .fb-main__bar {
+    display: none;
+}
+
+.fb-embedded .fb-main {
+    padding: var(--fb-space-5) var(--fb-space-4) var(--fb-space-8);
+}

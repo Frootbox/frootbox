@@ -72,7 +72,7 @@ A source of the global search. Its name comes from #[AsSearchSource]; an extensi
 
 ## `plugin(string $class)`
 
-A type of objects that pages show in spaces, e.g. news articles.
+A type of objects that pages show in spaces, e.g. news articles. A plugin that also implements Plugin\Editable is edited at its block on the website.
 
 ## `scheduled(string $class)`
 

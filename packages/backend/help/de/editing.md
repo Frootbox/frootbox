@@ -83,3 +83,15 @@ Punkte** anlegst. Alle Navigationen findest Du auch unter **Mehr**.
 Die Uhr an einem Block öffnet seinen Verlauf: wer welches Feld wann
 geändert hat, mit dem alten und dem neuen Text. Den ganzen Verlauf der
 Seite findest Du im Backend.
+
+## Stellen und andere Einträge am Block
+
+Zeigt eine Seite die Stellen, Nachrichten oder andere Einträge eines
+Moduls, pflegst Du sie direkt dort. Am Block steht ein Knopf wie **Neue
+Stelle**, in den Einstellungen des Blocks ein Reiter mit allen
+Einträgen: bearbeiten, veröffentlichen, offline nehmen, Entwurf
+verwerfen oder löschen. Das Formular öffnet sich in einem Fenster über
+der Seite; schließt Du es, zeigt die Seite den neuen Stand. Entwürfe
+siehst Du in der Liste mit einer Marke, Besucher sehen sie erst nach
+**Veröffentlichen**, das die Entwürfe der Einträge mit der Seite online
+stellt.

@@ -198,6 +198,7 @@ export class EditorBar extends LitElement {
         undo: { state: true },
         link: { state: true },
         htmlEdit: { state: true },
+        embed: { state: true },
         toolbar: { state: true },
         menu: { state: true },
         flash: { state: true },
@@ -680,6 +681,44 @@ export class EditorBar extends LitElement {
         /* Raw HTML in a text area with a fixed-width font (decision 0403). */
         dialog.html { inline-size: min(calc(100vw - 2 * var(--fb-space-4)), var(--fb-size-dialog-wide, 48rem)); }
 
+        /* A screen of the backend in a frame, e.g. the form of a job (decision 0412). */
+        dialog.embed {
+            inline-size: min(calc(100vw - 2 * var(--fb-space-4)), 64rem);
+            block-size: min(calc(100dvh - 2 * var(--fb-space-4)), 60rem);
+            padding: 0;
+            overflow: hidden;
+        }
+
+        dialog.embed[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+
+        dialog.embed header {
+            display: flex;
+            align-items: center;
+            gap: var(--fb-space-3);
+            padding: var(--fb-space-3) var(--fb-space-3) var(--fb-space-3) var(--fb-space-5);
+            border-block-end: var(--fb-size-border) solid var(--fb-border);
+        }
+
+        dialog.embed header h2 { flex: 1; }
+        dialog.embed header .hint { flex: 2; margin: 0; }
+
+        dialog.embed header button {
+            display: inline-grid;
+            place-items: center;
+            inline-size: var(--fb-size-control);
+            block-size: var(--fb-size-control);
+            padding: 0;
+            border: 0;
+            border-radius: var(--fb-radius-md);
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        dialog.embed header button:hover { background: var(--fb-surface-2); }
+        dialog.embed header button svg { inline-size: 1.25rem; block-size: 1.25rem; }
+        dialog.embed iframe { inline-size: 100%; block-size: 100%; border: 0; background: var(--fb-surface); }
+
         dialog.html textarea {
             min-block-size: 14rem;
             padding: var(--fb-space-2) var(--fb-space-3);
@@ -756,6 +795,7 @@ export class EditorBar extends LitElement {
         this.undo = [];
         this.link = null;
         this.htmlEdit = null;
+        this.embed = null;
         this.toolbar = null;
         this.menu = false;
         this.flash = false;
@@ -766,6 +806,12 @@ export class EditorBar extends LitElement {
         this.problemsText = '';
         // Changes from before the server never confirmed (decision 0330).
         this.unsaved = [];
+        // A screen of the backend in the dialog says that a form was saved (decision 0412).
+        this.onMessage = (event) => {
+            if (event.origin === location.origin && event.data?.type === 'fb-form-success' && this.embed) {
+                this.embed = { ...this.embed, changed: true };
+            }
+        };
         this.onOutside = (event) => {
             const path = event.composedPath();
 
@@ -839,6 +885,7 @@ export class EditorBar extends LitElement {
         this.raise();
         document.addEventListener('pointerdown', this.onOutside, true);
         document.addEventListener('toggle', this.onToggle, true);
+        addEventListener('message', this.onMessage);
         const theme = read(THEME);
 
         if (theme === 'light' || theme === 'dark') {
@@ -909,6 +956,7 @@ export class EditorBar extends LitElement {
         super.disconnectedCallback();
         document.removeEventListener('pointerdown', this.onOutside, true);
         document.removeEventListener('toggle', this.onToggle, true);
+        removeEventListener('message', this.onMessage);
         this.editing?.stop();
         this.arranging?.stop();
         this.comments.stopPicking();
@@ -981,7 +1029,7 @@ export class EditorBar extends LitElement {
             return this.preview.view();
         }
 
-        return html`${this.outlines()}${this.config.editing ? this.comments.pins() : nothing}${this.comments.pickHint()}${arranging?.tools() ?? nothing}${arranging?.entryTools() ?? nothing}${this.toolbarView()}${arranging?.panelView() ?? nothing}${this.design.view()}${this.pagePanel.view()}${this.navigationPanel.view()}${this.comments.view()}${this.outline.view()}${this.structure.view()}${this.elements.view()}${this.collapsed ? this.round() : this.bar()}${arranging?.pickerDialog() ?? nothing}${this.linkDialog()}${this.htmlDialog()}${this.media.dialog()}${this.icons.dialog()}${this.share.dialog()}${this.drag.view()}`;
+        return html`${this.outlines()}${this.config.editing ? this.comments.pins() : nothing}${this.comments.pickHint()}${arranging?.tools() ?? nothing}${arranging?.entryTools() ?? nothing}${this.toolbarView()}${arranging?.panelView() ?? nothing}${this.design.view()}${this.pagePanel.view()}${this.navigationPanel.view()}${this.comments.view()}${this.outline.view()}${this.structure.view()}${this.elements.view()}${this.collapsed ? this.round() : this.bar()}${arranging?.pickerDialog() ?? nothing}${this.linkDialog()}${this.htmlDialog()}${this.embedDialog()}${this.media.dialog()}${this.icons.dialog()}${this.share.dialog()}${this.drag.view()}`;
     }
 
     round() {
@@ -2238,6 +2286,49 @@ export class EditorBar extends LitElement {
         this.htmlEdit = null;
         then?.();
         edit?.done?.();
+    }
+
+    /**
+     * A screen of the backend in a dialog, e.g. the form of a new job
+     * (decision 0412). The screen sees that it is in a frame and leaves
+     * out its sidebar; every form it saves reports to the bar, and
+     * closing after a change reloads the page with the new state.
+     */
+    openEmbed(url, title) {
+        this.embed = { url, title, changed: false };
+        this.updateComplete.then(() => {
+            this.renderRoot.querySelector('dialog.embed')?.showModal();
+            this.renderRoot.querySelector('dialog.embed iframe')?.focus();
+        });
+    }
+
+    embedDialog() {
+        const embed = this.embed;
+
+        if (!embed) {
+            return nothing;
+        }
+
+        const labels = this.labels;
+
+        return html`<dialog class="embed" aria-labelledby="fb-embed-title" @cancel=${(event) => { event.preventDefault(); this.closeEmbed(); }}>
+            <header>
+                <h2 id="fb-embed-title">${embed.title}</h2>
+                <p class="hint">${labels.formDialog}</p>
+                <button type="button" aria-label=${labels.close} title=${labels.close} @click=${() => this.closeEmbed()}>${icon('close')}</button>
+            </header>
+            <iframe src=${embed.url} title=${embed.title}></iframe>
+        </dialog>`;
+    }
+
+    closeEmbed() {
+        const embed = this.embed;
+        this.renderRoot.querySelector('dialog.embed')?.close();
+        this.embed = null;
+
+        if (embed?.changed) {
+            location.reload();
+        }
     }
 
     applyLink(page, query, file = null) {

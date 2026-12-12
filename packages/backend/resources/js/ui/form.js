@@ -447,6 +447,11 @@ export class Form extends LitElement {
             return;
         }
 
+        // A screen in a frame tells the window above, e.g. the editor bar, that something changed.
+        if (window.parent !== window) {
+            window.parent.postMessage({ type: 'fb-form-success', action: this.getAttribute('action') }, window.location.origin);
+        }
+
         if (this.next) {
             try {
                 if (this.done) {

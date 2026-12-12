@@ -86,3 +86,60 @@ test('an editor creates and publishes a job', async ({ page }) => {
     await page.goto('/cms/vacancies');
     expect((await action(page, 'frootbox/jobs/job.delete', { id })).status).toBe(200);
 });
+
+test('an editor creates a job at the block', async ({ page }) => {
+    const title = `Spülkraft ${Date.now()}`;
+    await signIn(page, '/cms');
+    await page.goto('/jobs');
+    const bar = page.locator('fb-editor-bar');
+    const toggle = bar.getByRole('switch', { name: 'Bearbeiten' });
+    if ((await toggle.getAttribute('aria-checked')) !== 'true') {
+        await toggle.click();
+    }
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    const block = page.locator('[data-fb-name="frootbox/jobs/JobList"]');
+    await expect(block).toHaveAttribute('data-fb-fixed', '');
+
+    // The form of the backend in a dialog, without its sidebar (decision 0412).
+    await block.hover();
+    await bar.getByRole('toolbar', { name: 'Block Stellenangebote' }).getByRole('button', { name: 'Neue Stelle' }).click();
+    const dialog = bar.getByRole('dialog', { name: 'Neue Stelle' });
+    await expect(dialog).toBeVisible();
+    const frame = page.frameLocator('iframe[title="Neue Stelle"]');
+    await expect(frame.getByRole('heading', { level: 1 })).toHaveText('Neue Stelle');
+    await expect(frame.locator('.fb-sidebar')).toBeHidden();
+    await frame.getByLabel('Titel').fill(title);
+    await frame.getByLabel('Minijob').check();
+    await frame.getByRole('button', { name: 'Als Entwurf speichern' }).click();
+    await expect(frame.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(frame.locator('.fb-sidebar')).toBeHidden();
+
+    // Closing reloads the page: the draft is in the list, marked, without a link.
+    await dialog.getByRole('button', { name: 'Schließen' }).click();
+    const item = page.locator('.jobs-item--draft', { hasText: title });
+    await expect(item).toBeVisible();
+    await expect(item.locator('.jobs-item__badge')).toHaveText('Entwurf');
+    await expect(item.getByRole('link')).toHaveCount(0);
+    await expect(bar.locator('.state .visually-hidden')).toHaveText('Status: Änderungen offen');
+
+    // The tab with the entries in the block panel publishes it.
+    await block.hover();
+    await bar.getByRole('toolbar', { name: 'Block Stellenangebote' }).getByRole('button', { name: 'Einstellungen des Blocks' }).click();
+    const panel = bar.getByRole('region', { name: 'Einstellungen: Stellenangebote' });
+    await panel.getByRole('tab', { name: 'Stellenangebote' }).click();
+    const entry = panel.locator('.object', { hasText: title });
+    await expect(entry.locator('.object-badge')).toHaveText('Entwurf');
+    await entry.getByRole('button', { name: 'Veröffentlichen' }).click();
+    await expect(page.locator('.jobs-item', { hasText: title }).getByRole('link', { name: title })).toBeVisible();
+    await expect(page.locator('.jobs-item--draft', { hasText: title })).toHaveCount(0);
+
+    // Gone again through the panel, after the question.
+    await block.hover();
+    await bar.getByRole('toolbar', { name: 'Block Stellenangebote' }).getByRole('button', { name: 'Einstellungen des Blocks' }).click();
+    await panel.getByRole('tab', { name: 'Stellenangebote' }).click();
+    const published = panel.locator('.object', { hasText: title });
+    await published.getByRole('button', { name: 'Löschen' }).click();
+    await expect(published).toContainText('löschen? Die Versionen bleiben.');
+    await published.getByRole('button', { name: 'Löschen' }).click();
+    await expect(page.locator('.jobs-item', { hasText: title })).toHaveCount(0);
+});

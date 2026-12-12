@@ -79,3 +79,13 @@ items**. All navigations are under **More** as well.
 The clock at a block opens its history: who changed which field when,
 with the old and the new text. The whole history of the page is in the
 backend.
+
+## Jobs and other entries at the block
+
+When a page shows the jobs, news or other entries of a module, you look
+after them right there. The block has a button such as **New job**, and
+the settings of the block have a tab with all entries: edit, publish,
+take offline, discard the draft or delete. The form opens in a window
+above the page; close it and the page shows the new state. Drafts show
+in the list with a badge, visitors see them after **Publish**, which
+puts the drafts of the entries online with the page.

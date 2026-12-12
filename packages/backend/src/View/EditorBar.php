@@ -35,12 +35,17 @@ use Frootbox\Core\Page\PageStatus;
 use Frootbox\Core\Page\RestrictedFields;
 use Frootbox\Core\Page\ShowPage;
 use Frootbox\Core\Page\ShowPageTree;
+use Frootbox\Core\Plugin\Editable;
+use Frootbox\Core\Plugin\PluginPlace;
+use Frootbox\Core\Plugin\Plugins;
+use Frootbox\Core\Plugin\SpaceScopes;
 use Frootbox\Core\Routing\Router;
 use Frootbox\Core\Site\ShowProtection;
 use Frootbox\Core\Site\ShowSite;
 use Frootbox\Core\Theme\TextSize;
 use Frootbox\Core\Theme\Theme;
 use Frootbox\Core\Theme\ThemeChain;
+use Frootbox\Core\Url\Urls;
 use Frootbox\Core\View\BuildingHead;
 use Frootbox\RichText\Html;
 
@@ -91,6 +96,8 @@ final readonly class EditorBar
         private Definitions $definitions,
         private ThemeChain $themes,
         private RestrictedFields $restricted,
+        private Plugins $plugins,
+        private Urls $urls,
     ) {}
 
     public function __invoke(BuildingHead $event): void
@@ -151,6 +158,8 @@ final readonly class EditorBar
             'media' => null === $id || null === $page ? null : $this->media($id),
             // Objects whose further fields the page marked (decision 0241).
             'objects' => null === $page ? [] : $this->objects(),
+            // The objects of the plugin the page shows, edited at its block (decision 0412).
+            'plugin' => null === $page ? null : $this->plugin($page['plugin'], $event->head->language),
             // The text sizes of the theme for paragraphs of rich text (decision 0397).
             'textSizes' => $this->textSizes(),
             // The widths of the preview by screen; "preview" are the preview links (decision 0410).
@@ -231,6 +240,57 @@ final readonly class EditorBar
             'visitorUrl' => $details->urls[$language] ?? null,
             // The panel "Page" (decision 0347).
             'settings' => $tree->has($id) ? $this->settings($id, $details, $tree, $host) : null,
+            // The space of a plugin the page shows (decision 0232).
+            'plugin' => ($details->draft ?? $details->published)?->plugin?->toArray(),
+        ];
+    }
+
+    /**
+     * The plugin whose objects are edited at its block (decision 0412):
+     * the words for a new one, the forms of the backend and the entries
+     * of the space with what the user may do with each. Null if the page
+     * shows no such plugin.
+     *
+     * @param mixed $place The space of the plugin as the page config has it
+     *
+     * @return array<string, mixed>|null
+     */
+    private function plugin(mixed $place, string $language): ?array
+    {
+        $place = PluginPlace::fromArray($place);
+        $plugin = null === $place ? null : $this->plugins->get($place->type);
+
+        if (null === $place || !$plugin instanceof Editable) {
+            return null;
+        }
+
+        $type = $place->type;
+        $editing = $plugin->editing();
+        $entries = [];
+
+        foreach ($plugin->entries($place->space, $language) as $entry) {
+            $entries[] = [
+                'id' => $entry->id,
+                'title' => $entry->title,
+                'draft' => $entry->draft,
+                'published' => $entry->published,
+                'url' => $entry->published ? $this->urls->href($type . ':' . $entry->id, $language) : null,
+                'edit' => $this->router->path($editing->editRoute, [$editing->parameter => $entry->id]),
+                'publish' => $entry->draft && $this->permissions->can($type . '.publish', ['ids' => [$entry->id]]),
+                'discard' => $entry->draft && $this->permissions->can($type . '.discard', ['id' => $entry->id]),
+                'unpublish' => $entry->published && $this->permissions->can($type . '.unpublish', ['id' => $entry->id]),
+                'delete' => $this->permissions->can($type . '.delete', ['id' => $entry->id]),
+            ];
+        }
+
+        return [
+            'type' => $type,
+            'space' => $place->space,
+            'label' => $this->translator->get($plugin->label()),
+            'block' => $plugin->block(),
+            'create' => $this->permissions->canWithin($type . '.create', (string) SpaceScopes::space($type, $place->space)) ? $this->translator->get($editing->create) : null,
+            'new' => $this->router->path($editing->newRoute) . '?space=' . rawurlencode($place->space),
+            'entries' => $entries,
         ];
     }
 
@@ -769,6 +829,20 @@ final readonly class EditorBar
             'moveDown' => $t('Move down'),
             'copyBlock' => $t('Copy the block'),
             'blockSettings' => $t('Settings of the block'),
+            // The entries of a plugin at its block (decision 0412).
+            'entryEdit' => $t('Edit'),
+            'entryPublish' => $t('Publish'),
+            'entryUnpublish' => $t('Take offline'),
+            'entryDiscard' => $t('Discard the draft'),
+            'entryDelete' => $t('Delete'),
+            'entryDeleteConfirm' => $t('Delete “{title}”? Its versions stay.'),
+            'entryDraft' => $t('Draft'),
+            'entryChanged' => $t('Pending changes'),
+            'entryOffline' => $t('Offline'),
+            'entryUntitled' => $t('Without a title'),
+            'noEntries' => $t('Nothing here yet.'),
+            'entryFailed' => $t('That did not work. Try again.'),
+            'formDialog' => $t('Changes are saved in the form. Closing reloads the page.'),
             'insertAbove' => $t('Insert a block at the top'),
             'insertBelow' => $t('Insert a block below'),
             'removeBlock' => $t('Delete the block'),
