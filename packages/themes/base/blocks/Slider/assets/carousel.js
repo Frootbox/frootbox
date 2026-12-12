@@ -1,8 +1,9 @@
 /*
  * <base-carousel>: buttons for a row that scrolls with scroll-snap
  * (decision 0167). Only behaviour, no look: it finds the row by
- * [data-carousel-track], shows [data-carousel-controls] and moves by one
- * width per click of [data-carousel-previous] or [data-carousel-next].
+ * [data-carousel-track], shows [data-carousel-controls] if there is one
+ * and moves by one width per click of [data-carousel-previous] or
+ * [data-carousel-next].
  * Without this script the row can still be swiped and scrolled. It never
  * moves on by itself (WCAG 2.2.2). A [data-carousel-dots] element gets
  * one button per slide, the current one marked with aria-current; its
@@ -13,7 +14,7 @@ class BaseCarousel extends HTMLElement {
     this.track = this.querySelector('[data-carousel-track]');
     const controls = this.querySelector('[data-carousel-controls]');
 
-    if (!this.track || !controls || this.dataset.ready) {
+    if (!this.track || this.dataset.ready) {
       return;
     }
 
@@ -24,7 +25,7 @@ class BaseCarousel extends HTMLElement {
     this.next?.addEventListener('click', () => this.move(1));
     this.track.addEventListener('scroll', () => this.queue(), { passive: true });
     new ResizeObserver(() => this.queue()).observe(this.track);
-    controls.hidden = false;
+    if (controls) controls.hidden = false;
     this.dots = this.buildDots();
     this.update();
   }

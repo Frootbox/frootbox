@@ -37,7 +37,10 @@
 .base-slider__button:disabled { opacity: 0.4; cursor: default; }
 /* The arrows point the way the images run. */
 .base-slider__button:dir(rtl) svg { scale: -1 1; }
-/* Dots for the slides, one button each; carousel.js fills [data-carousel-dots] and marks the current one. */
+/* Dots for the slides, one button each; carousel.js fills [data-carousel-dots] and marks the current one.
+   With the option "Dots on the image" they lie over the lower edge of the stage, white with a shadow so
+   they show on light and dark images alike. */
+.base-slider__stage { position: relative; }
 .base-slider__dots { display: flex; justify-content: center; gap: var(--space-3xs); }
 .base-slider__dots[hidden] { display: none; }
 .base-slider__dots button {
@@ -50,3 +53,20 @@
   background: var(--color-bg);
 }
 .base-slider__dots button[aria-current] { background: var(--color-text); border-color: var(--color-text); }
+.base-slider--dots .base-slider__dots:not([hidden]) {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--space-2xs);
+  gap: var(--space-2xs);
+  pointer-events: none;
+}
+.base-slider--dots .base-slider__dots button {
+  border-color: rgb(255 255 255 / 0.9);
+  background: rgb(255 255 255 / 0.5);
+  box-shadow: 0 0 3px rgb(0 0 0 / 0.5);
+  pointer-events: auto;
+}
+.base-slider--dots .base-slider__dots button[aria-current] { background: #fff; border-color: #fff; }
+/* A caption makes room for the dots below the text; without one the dots lie on the image. */
+.base-slider--dots .base-slider__caption { padding-block-end: calc(0.75rem + 2 * var(--space-2xs)); }
+.base-slider--dots .base-slider__caption:not(:has(> span:not(:empty), > small:not(:empty))) { display: none; }

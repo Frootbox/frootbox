@@ -25,6 +25,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Theme Base: The image slider has an option "Navigation": arrows below
+  the images as before, or dots on the lower edge of the image, one per
+  image, in place of the arrows. `carousel.js` works without the arrow
+  buttons.
 - Core, Backend: An image field without an image shows a placeholder
   in the editing mode, a grey picture in the size the place recommends
   with a hint. Files dropped on an image, video or file field are
