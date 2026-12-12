@@ -608,9 +608,10 @@ export const mediaStyles = css`
     dialog.media { inline-size: min(100% - var(--fb-space-8), var(--fb-size-content)); }
 
     /* Choosing and setting apart (decision 0203): side by side, stacked once narrow. */
-    .media-columns { display: flex; flex-wrap: wrap; gap: var(--fb-space-4); align-items: start; }
+    .media-columns { display: flex; flex-wrap: wrap; gap: var(--fb-space-4); align-items: stretch; }
 
-    .media-library { display: grid; flex: 999 1 0; gap: var(--fb-space-3); min-inline-size: 55%; }
+    /* The library takes the height of the column beside it, the grid fills what the tools leave. */
+    .media-library { display: flex; flex: 999 1 0; flex-direction: column; gap: var(--fb-space-3); min-inline-size: 55%; min-block-size: 0; }
 
     .media-place {
         display: grid;
@@ -699,8 +700,10 @@ export const mediaStyles = css`
     .media-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(calc(var(--fb-space-16) * 2), 1fr));
+        flex: 1 1 0;
         gap: var(--fb-space-3);
-        max-block-size: calc(var(--fb-space-16) * 6);
+        align-content: start;
+        min-block-size: calc(var(--fb-space-16) * 4);
         margin: 0;
         padding: var(--fb-space-1);
         overflow-y: auto;
