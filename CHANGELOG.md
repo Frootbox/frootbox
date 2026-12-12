@@ -20,6 +20,16 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: `seed` runs on another installation with `--url`, over its REST
+  API with a Bearer token (`--token`, `FROOTBOX_API_TOKEN`, or asked
+  for): actions, queries and `upload` steps as the API takes them, the
+  results the same as locally. There is no transaction over HTTP, so
+  when a step fails the actions before it are undone with `action.undo`
+  and whatever stays is named. New pages for a website that is
+  maintained live arrive as drafts, to publish there, without a copy.
+  The new query `page.find` gives the page at an address such as
+  `/karriere`, published or a draft, so a seed can build below pages
+  of another installation without knowing their ids.
 - Shop: guests order without an account where the shop allows it
   (`Channel::$guestOrders`): the checkout asks for name, email and the
   billing address and passes them to the provider. A product may be a
@@ -45,6 +55,11 @@ backend's own templates, styles and scripts are not part of it.
   below it; an address listed under `replace` also changes links;
   entries of type `Telephone` become phone entries; entries of another
   language stay out.
+- Theme Base: the room between the blocks of a page is one `row-gap` of
+  `--space` on `.base-page`, half of it at the top and the bottom; no
+  block pads itself for its neighbours any more, full-width blocks sit
+  against one another, `base-flush` sits a block against the one before.
+  A child theme changes the room only with the token `space`.
 - Theme Base: the slider takes up to 30 images. A view may add dots for
   the slides (`[data-carousel-dots]`), one button per slide.
 - Core: themes name text sizes under `text-sizes`, with values from

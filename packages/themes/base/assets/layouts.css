@@ -9,7 +9,8 @@
  *   base-cluster            in a row, wrapping; --s, --l
  *   base-page               the page in named widths: children take the
  *                           content width, base-narrow, base-wide and
- *                           base-full the others
+ *                           base-full the others; --space between them,
+ *                           base-flush sits against the block before
  *   base-grid               12 columns that follow the room they get, not the
  *                           screen: base-span-6, base-span-m-4, base-start-l-2
  *                           (s from 30rem, m from 48rem, l from 64rem)
@@ -80,8 +81,18 @@
 .base-page > .base-narrow { grid-column: narrow; }
 .base-page > .base-wide { grid-column: wide; }
 .base-page > .base-full { grid-column: full; }
-/* Room between blocks of the main area; full-width ones such as the section bring their own. */
-.base-page > :where(:not(.base-full)) { padding-block: calc(var(--space) / 2); }
+/*
+ * The room between blocks belongs to the page, not to the blocks: the same
+ * --space everywhere, half of it at the top and the bottom. No block pads
+ * itself for its neighbours, so no child theme can break it. Full-width
+ * blocks such as the section bring the padding inside their band and sit
+ * against one another, against the head at the top and the foot at the
+ * bottom. base-flush sits against the block before it.
+ */
+.base-page { row-gap: var(--space); padding-block: calc(var(--space) / 2); }
+.base-page > .base-full:first-child { margin-block-start: calc(-1 * var(--space) / 2); }
+.base-page > .base-full:last-child { margin-block-end: calc(-1 * var(--space) / 2); }
+.base-page > :is(.base-full + .base-full, .base-flush) { margin-block-start: calc(-1 * var(--space)); }
 
 .base-grid {
   container-type: inline-size;

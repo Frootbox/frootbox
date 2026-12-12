@@ -3,7 +3,6 @@
  * background it sits in the width of the content like other blocks, with
  * one it runs edge to edge and its content keeps that width.
  */
-.base-page-header { padding-block: 0; }
 .base-page-header__inner {
   display: flex;
   flex-direction: column;
