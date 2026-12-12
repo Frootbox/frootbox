@@ -56,6 +56,7 @@ php bin/frootbox blocks                         # blocks available to editors
 php bin/frootbox blocks:check                   # schemas, templates, previews
 php bin/frootbox extension:check                # names, migrations, licenses of extensions/*
 php bin/frootbox seed content.yaml              # pages and media from a file ("upload" step, then media.create)
+php bin/frootbox seed content.yaml --url https://www.example.com   # the same on another installation, over its REST API
 php bin/frootbox actions                        # every action and query
 php bin/frootbox cache:clear                    # live, after copying single files by hand
 php bin/frootbox about                          # version, environment, database

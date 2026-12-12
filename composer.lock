@@ -854,7 +854,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "76720eebe6552f2ee0a68e7030d2850e364c9102"
+                "reference": "c8b2cbe3bb74993c41d64f553e7e0d08bb1878ef"
             },
             "require": {
                 "doctrine/dbal": "^4.5",
@@ -884,6 +884,7 @@
                 "symfony/dotenv": "^8.1",
                 "symfony/http-client": "^8.1",
                 "symfony/mailer": "^8.1",
+                "symfony/mime": "^8.1",
                 "symfony/polyfill-intl-normalizer": "^1.33",
                 "symfony/yaml": "^8.1",
                 "twig/twig": "^3.30"
@@ -1465,7 +1466,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/modules/seo",
-                "reference": "5d798b7433017f34464342234e6e7cf9680c1674"
+                "reference": "97bd310c15cb3d147714ff11d8e2348873e719a9"
             },
             "require": {
                 "frootbox/core": "^0.1",
@@ -1499,7 +1500,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "SEO for the Frootbox CMS: sitemap, robots.txt, Open Graph, structured data and a check of every page",
+            "description": "SEO for the Frootbox CMS: sitemap, robots.txt, llms.txt, Open Graph, structured data and a check of every page",
             "homepage": "https://github.com/Frootbox/frootbox/tree/main/packages/modules/seo",
             "keywords": [
                 "cms",

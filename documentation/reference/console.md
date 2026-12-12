@@ -334,15 +334,17 @@ php bin/frootbox search:rebuild [options] [--] [<source>]
 
 ## `seed`
 
-Runs the actions of a YAML file, e.g. to create demo content
+Runs the actions of a YAML file, e.g. to create demo content, here or on another installation
 
 ```
-php bin/frootbox seed <file>...
+php bin/frootbox seed [options] [--] <file>...
 ```
 
 | Argument or option | Description |
 |---|---|
 | `file` | Path of the file, or vendor/package:path in an extension; several run as one, so a later one may use what an earlier one remembered with "as" |
+| `--url` | Run the steps on another installation over its REST API, e.g. https://www.example.com; files of "upload" steps stay local |
+| `--token` | API token of a user there (user:token); without it FROOTBOX_API_TOKEN from the environment, else asked for |
 
 ## `sessions:end`
 

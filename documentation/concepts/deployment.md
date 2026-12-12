@@ -48,6 +48,18 @@ Migrations only run forward. Read the Upgrade section of the
 [changelog](../../CHANGELOG.md) before a new second digit (`0.1` to
 `0.2`).
 
+An update brings code, never content: the database and the media of the
+live website stay as they are, so what editors did there is kept. New
+pages that were prepared locally go there as a seed file over the REST
+API, as drafts to publish on the live website:
+
+```bash
+FROOTBOX_API_TOKEN=… php bin/frootbox seed content/jobs.yaml --url https://www.example.com
+```
+
+See [the first page](../getting-started/installation.md#the-first-page)
+for seed files.
+
 ## Backups
 
 The database is backed up automatically before the first action of each

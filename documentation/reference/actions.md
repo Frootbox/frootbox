@@ -1057,6 +1057,17 @@ Action · public · cannot be undone
 | `id` | string |  |
 | `password` | string |  |
 
+### `page.find`
+
+Finds the page at an address as visitors see it, e.g. "/karriere" or "/en/careers": published, or a draft not yet published
+
+Query · right `page.tree`
+
+| Input | Type | Description |
+|---|---|---|
+| `path` | string |  |
+| `host` | string, optional |  |
+
 ### `page.history`
 
 Returns who changed a page when, through which channel and on which device, newest first, with each change by language, block and field and its old and new value. Filters by block, path and language; before pages through older entries

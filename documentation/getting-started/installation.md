@@ -126,6 +126,21 @@ php bin/frootbox seed content/start.yaml
 `php bin/frootbox blocks` lists the blocks and their variants,
 [the reference](../reference/actions.md) every action and its input.
 
+The same file can run on another installation, e.g. new pages for a
+website that is maintained live, prepared locally and sent there as
+drafts:
+
+```bash
+FROOTBOX_API_TOKEN=… php bin/frootbox seed content/jobs.yaml --url https://www.example.com
+```
+
+The steps then go through the [REST API](../concepts/actions-and-queries.md)
+of that website with a token from `php bin/frootbox user:token` there,
+with the rights of that user. Files of `upload` steps stay local, pages
+of the other website are found with `page.find` and their address,
+never by a local id. Leave out `page.publish` and publish there after a look
+at the drafts. If a step fails, the actions before it are undone.
+
 ## The project
 
 ```
