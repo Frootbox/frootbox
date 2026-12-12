@@ -4,7 +4,7 @@ group: media
 keywords: [Media, Picture, Photo, Teaser, Feature, Split]
 fields:
   image: { type: image, label: Image, ratio: "3:2", sizes: "(min-width: 72rem) 36rem, (min-width: 48rem) 50vw, 100vw" }
-  title: { type: headline, label: Heading, maxLength: 100, placeholder: "What the image shows" }
+  title: { type: headline, label: Heading, optional: true, maxLength: 100, placeholder: "What the image shows" }
   body: { type: richtext, label: Text }
   link: { type: link, label: Link, optional: true }
 # Content for the design page (decision 0206).
