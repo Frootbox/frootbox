@@ -35,6 +35,10 @@ drag a block by the handle among its buttons or by its row in the page
 structure to another place; the line shows where it lands. **Blocks**
 under "More" lists every block that fits on the page: drag one onto the
 page, or press Enter on it, and it goes below the chosen block.
+**Preview** under "More" shows the page as wide as a tablet or a phone,
+in a real window of that width with a bar of its own: edit there as
+usual, "Leave the preview" takes you back. If you come from a page
+builder, read [Coming from a page builder](page-builder.md).
 
 ## Headings
 

@@ -35,6 +35,11 @@ Griff seiner Knöpfe oder an seiner Zeile im Aufbau an eine andere
 Stelle; die Linie zeigt, wo er landet. **Blöcke** unter „Mehr“ zeigt
 alle Blöcke, die auf die Seite passen: Zieh einen auf die Seite, oder
 drück Enter auf ihm, dann kommt er unter den gewählten Block.
+**Vorschau** unter „Mehr“ zeigt die Seite so breit wie ein Tablet oder
+ein Smartphone, in einem echten Fenster dieser Breite mit eigener
+Leiste: Du bearbeitest dort wie gewohnt, „Vorschau beenden“ bringt Dich
+zurück. Kommst Du von einem Page-Builder, hilft [Umsteigen von einem
+Page-Builder](page-builder.md).
 
 ## Überschriften
 

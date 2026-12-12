@@ -153,6 +153,8 @@ final readonly class EditorBar
             'objects' => null === $page ? [] : $this->objects(),
             // The text sizes of the theme for paragraphs of rich text (decision 0397).
             'textSizes' => $this->textSizes(),
+            // The widths of the preview by screen; "preview" are the preview links (decision 0410).
+            'screens' => $this->themes->preview(),
             'labels' => $this->labels(),
         ];
 
@@ -595,6 +597,14 @@ final readonly class EditorBar
             'fieldTools' => $t('Field {field}'),
             // The panel "Page" (decision 0347).
             'page' => $t('Page'),
+            'preview' => $t('Preview'),
+            'previewHint' => $t('Show the page as wide as a tablet or a phone, and edit it there'),
+            'previewDesktop' => $t('Desktop'),
+            'previewTablet' => $t('Tablet'),
+            'previewPhone' => $t('Smartphone'),
+            'previewWidth' => $t('%width% pixels wide'),
+            'previewLeave' => $t('Leave the preview'),
+            'previewFrame' => $t('The page in the preview'),
             'pageTitle' => $t('Settings of the page'),
             'pageGeneral' => $t('General'),
             'pageName' => $t('Title'),

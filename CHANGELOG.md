@@ -34,6 +34,13 @@ backend's own templates, styles and scripts are not part of it.
   every block that fits on the page with groups, search and previews; a
   card dragged onto the page adds the block there, Enter or a click adds
   it below the chosen block.
+- Backend: "Preview" under "More" in the editor bar shows the page as
+  wide as a tablet or a phone in a frame of that width with a bar of its
+  own, so editing there goes as usual; the widths come from the theme
+  (`theme: preview:`), by default 820 and 390 pixels. The help page
+  "Coming from a page builder" maps the terms of page builders to the
+  blocks, panels and preview of the editor bar.
+- Core: A theme sizes the preview with `theme: preview: { tablet, phone }`.
 - Core: `seed` runs on another installation with `--url`, over its REST
   API with a Bearer token (`--token`, `FROOTBOX_API_TOKEN`, or asked
   for): actions, queries and `upload` steps as the API takes them, the

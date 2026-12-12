@@ -122,6 +122,8 @@ final class EditModeTest extends BackendTestCase
         self::assertSame('„{block}“ löschen?', $config['labels']['removeConfirm']);
         self::assertSame('Gliederung', $config['labels']['outline'], 'The panel of decision 0129.');
         self::assertSame('Aufbau', $config['labels']['structure'], 'The panel of decision 0410.');
+        self::assertSame(['tablet' => 820, 'phone' => 390], $config['screens'], 'The widths of the preview, decision 0410.');
+        self::assertSame('Vorschau beenden', $config['labels']['previewLeave']);
         self::assertSame('Inhalt', $config['labels']['contentTab'], 'The tabs of the block panel (decision 0410).');
         self::assertSame('Gestaltung', $config['labels']['appearance']);
         self::assertSame('Unterüberschrift', $config['labels']['subheading'], 'Ranks, not levels (decision 0129).');
@@ -326,7 +328,7 @@ final class EditModeTest extends BackendTestCase
     }
 
     /**
-     * @return array{editing: bool, marking: bool, csrf: ?string, actions: string, queries: string, language: string, toggle: string, account: string, logout: string, designPage: bool, tokens: string, labels: array<string, string|array<string, string>>, page: array<string, mixed>|null, design: array{publish: bool, discard: bool}|null, site: array{draft: bool, publish: bool, discard: bool}|null, media: array{drafts: list<array{id: string, name: string, elsewhere: int}>, publish: bool, discard: bool}|null, history: array{screen: string, names: array{actions: array<string, string>, channels: array<string, string>, statuses: array<string, string>, states: array<string, string>}}|null, navigations: array{list: list<array{name: string, title: string, depth: int, draft: bool, options: list<array<string, mixed>>}>, chain: list<string>, languages: array<string, string>, publish: bool, discard: bool, screen: string}|null}
+     * @return array{editing: bool, marking: bool, csrf: ?string, actions: string, queries: string, language: string, toggle: string, account: string, logout: string, designPage: bool, tokens: string, screens: array{tablet: int, phone: int}, labels: array<string, string|array<string, string>>, page: array<string, mixed>|null, design: array{publish: bool, discard: bool}|null, site: array{draft: bool, publish: bool, discard: bool}|null, media: array{drafts: list<array{id: string, name: string, elsewhere: int}>, publish: bool, discard: bool}|null, history: array{screen: string, names: array{actions: array<string, string>, channels: array<string, string>, statuses: array<string, string>, states: array<string, string>}}|null, navigations: array{list: list<array{name: string, title: string, depth: int, draft: bool, options: list<array<string, mixed>>}>, chain: list<string>, languages: array<string, string>, publish: bool, discard: bool, screen: string}|null}
      */
     private function bar(string $html): array
     {
@@ -334,7 +336,7 @@ final class EditModeTest extends BackendTestCase
         $config = json_decode($match[1], true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($config);
 
-        /** @var array{editing: bool, marking: bool, csrf: ?string, actions: string, queries: string, language: string, toggle: string, account: string, logout: string, designPage: bool, tokens: string, labels: array<string, string|array<string, string>>, page: array<string, mixed>|null, design: array{publish: bool, discard: bool}|null, site: array{draft: bool, publish: bool, discard: bool}|null, media: array{drafts: list<array{id: string, name: string, elsewhere: int}>, publish: bool, discard: bool}|null, history: array{screen: string, names: array{actions: array<string, string>, channels: array<string, string>, statuses: array<string, string>, states: array<string, string>}}|null, navigations: array{list: list<array{name: string, title: string, depth: int, draft: bool, options: list<array<string, mixed>>}>, chain: list<string>, languages: array<string, string>, publish: bool, discard: bool, screen: string}|null} $config */
+        /** @var array{editing: bool, marking: bool, csrf: ?string, actions: string, queries: string, language: string, toggle: string, account: string, logout: string, designPage: bool, tokens: string, screens: array{tablet: int, phone: int}, labels: array<string, string|array<string, string>>, page: array<string, mixed>|null, design: array{publish: bool, discard: bool}|null, site: array{draft: bool, publish: bool, discard: bool}|null, media: array{drafts: list<array{id: string, name: string, elsewhere: int}>, publish: bool, discard: bool}|null, history: array{screen: string, names: array{actions: array<string, string>, channels: array<string, string>, statuses: array<string, string>, states: array<string, string>}}|null, navigations: array{list: list<array{name: string, title: string, depth: int, draft: bool, options: list<array<string, mixed>>}>, chain: list<string>, languages: array<string, string>, publish: bool, discard: bool, screen: string}|null} $config */
         return $config;
     }
 

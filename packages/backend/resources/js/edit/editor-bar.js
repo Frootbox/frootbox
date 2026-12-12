@@ -15,6 +15,7 @@ import { OutlinePanel, outlineStyles } from './outline.js';
 import { StructurePanel, structureStyles } from './structure.js';
 import { ElementsPanel, elementsStyles } from './elements.js';
 import { Drag, draggingStyles } from './dragging.js';
+import { Preview, previewStyles } from './preview.js';
 import { NavigationPanel, navigationStyles } from './navigation.js';
 import { PAGE_HASH, PagePanel, pageStyles } from './page.js';
 import { placesOf } from './problems.js';
@@ -740,7 +741,7 @@ export class EditorBar extends LitElement {
         @media (prefers-reduced-motion: reduce) {
             * { transition: none !important; animation: none !important; }
         }
-    `, arrangingStyles, mediaStyles, iconPickerStyles, designStyles, shareStyles, commentStyles, outlineStyles, structureStyles, elementsStyles, draggingStyles, pageStyles, navigationStyles];
+    `, arrangingStyles, mediaStyles, iconPickerStyles, designStyles, shareStyles, commentStyles, outlineStyles, structureStyles, elementsStyles, draggingStyles, previewStyles, pageStyles, navigationStyles];
 
     constructor() {
         super();
@@ -789,6 +790,7 @@ export class EditorBar extends LitElement {
         this.structure = new StructurePanel(this);
         this.elements = new ElementsPanel(this);
         this.drag = new Drag(this);
+        this.preview = new Preview(this);
         this.pagePanel = new PagePanel(this);
         this.navigationPanel = new NavigationPanel(this);
         this.frame = 0;
@@ -876,6 +878,9 @@ export class EditorBar extends LitElement {
             history.replaceState(null, '', location.pathname + location.search);
             this.updateComplete.then(() => this.pagePanel.show());
         }
+
+        // The preview by screen size stays over a reload (decision 0410).
+        this.preview.start();
     }
 
     /**
@@ -970,6 +975,11 @@ export class EditorBar extends LitElement {
         }
 
         const arranging = this.arranging;
+
+        // The preview covers the window; the page in its frame has a bar of its own (decision 0410).
+        if (this.preview.state) {
+            return this.preview.view();
+        }
 
         return html`${this.outlines()}${this.config.editing ? this.comments.pins() : nothing}${this.comments.pickHint()}${arranging?.tools() ?? nothing}${arranging?.entryTools() ?? nothing}${this.toolbarView()}${arranging?.panelView() ?? nothing}${this.design.view()}${this.pagePanel.view()}${this.navigationPanel.view()}${this.comments.view()}${this.outline.view()}${this.structure.view()}${this.elements.view()}${this.collapsed ? this.round() : this.bar()}${arranging?.pickerDialog() ?? nothing}${this.linkDialog()}${this.htmlDialog()}${this.media.dialog()}${this.icons.dialog()}${this.share.dialog()}${this.drag.view()}`;
     }
@@ -1244,6 +1254,8 @@ export class EditorBar extends LitElement {
                 @click=${() => this.choose(() => this.structure.show())}>${icon('structure')}${labels.structure}</button>` : nothing,
             editing && page ? html`<button type="button" role="menuitem"
                 @click=${() => this.choose(() => this.elements.show())}>${icon('elements')}${labels.elements}</button>` : nothing,
+            this.preview.available ? html`<button type="button" role="menuitem" title=${labels.previewHint}
+                @click=${() => this.choose(() => this.preview.show())}>${icon('devices')}${labels.preview}</button>` : nothing,
             // On a phone the panel "Page" is here instead of in the bar (decision 0347).
             this.pagePanel.available ? html`<button type="button" role="menuitem" class="narrow-only"
                 @click=${() => this.choose(() => this.pagePanel.show())}>${icon('file')}${labels.pageTitle}</button>` : nothing,
@@ -1534,7 +1546,7 @@ export class EditorBar extends LitElement {
 
     point(target) {
         // The pointer on the bar, e.g. on the buttons of a tab, keeps the current place; a drag too.
-        if (target === this || this.drag?.active) {
+        if (target === this || this.drag?.active || this.preview?.state) {
             return;
         }
 

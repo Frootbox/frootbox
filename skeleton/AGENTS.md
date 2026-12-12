@@ -139,6 +139,9 @@ custom properties such as `var(--color-primary)`.
   with `name: false`. Style them there, not with own classes in content.
   A plain `text` field offers them with `sizes: true` in the block; keep
   such a field alone in its element, so the class lands there.
+- The widths of the preview by screen size in the editor bar come from
+  `theme: preview: { tablet: 1024, phone: 360 }` in pixels, 240 to
+  2000; without them 820 and 390. A child theme replaces a width.
 - The favicon comes from `theme: icon: assets/icon.png`, one square PNG
   of 512 pixels; the core makes every size and the tags. No favicon
   files or `<link rel="icon">` in templates.

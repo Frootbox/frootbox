@@ -502,3 +502,48 @@ test('drags blocks on the page, in the tree and from the panel of blocks', async
 
     await removePage(page, id);
 });
+
+// The preview by screen size (decision 0410): a shell with the screens and
+// an iframe with the same page in edit mode, as wide as the theme says,
+// with a bar of its own that offers no preview again; leaving returns to
+// the page the frame shows.
+test('shows the page as wide as a tablet or a phone with a bar of its own', async ({ page }) => {
+    const slug = `vorschau-${unique()}`;
+    const id = await openPage(page, slug, [{ block: 'frootbox/theme-base/Hero', fields: { title: 'Willkommen' } }]);
+    const bar = page.locator('fb-editor-bar');
+
+    await bar.getByRole('button', { name: 'Mehr' }).click();
+    await bar.getByRole('menu', { name: 'Mehr' }).getByRole('group', { name: 'Diese Seite' }).getByRole('menuitem', { name: 'Vorschau', exact: true }).click();
+    const shell = bar.getByRole('dialog', { name: 'Vorschau' });
+    const frame = shell.locator('iframe[title="Die Seite in der Vorschau"]');
+    await expect(frame).toBeVisible();
+    expect((await frame.boundingBox())!.width).toBe(820);
+    await expect(shell.getByRole('status')).toHaveText('820 Pixel breit');
+    await expect(shell.getByRole('button', { name: 'Tablet' })).toBeFocused();
+    await expect(page).toHaveURL(/#fb-preview-tablet$/);
+
+    // The page in the frame has a bar of its own, in edit mode, without the preview.
+    const inner = page.frameLocator('iframe[title="Die Seite in der Vorschau"]');
+    const innerBar = inner.locator('fb-editor-bar');
+    await expect(innerBar.getByRole('switch', { name: 'Bearbeiten' })).toHaveAttribute('aria-checked', 'true');
+    await innerBar.getByRole('button', { name: 'Mehr' }).click();
+    await expect(innerBar.getByRole('menu', { name: 'Mehr' }).getByRole('menuitem', { name: 'Aufbau' })).toBeVisible();
+    await expect(innerBar.getByRole('menu', { name: 'Mehr' }).getByRole('menuitem', { name: 'Vorschau', exact: true })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    // The phone keeps the same frame, the desktop takes the whole width.
+    await shell.getByRole('button', { name: 'Smartphone' }).click();
+    await expect.poll(async () => (await frame.boundingBox())!.width).toBe(390);
+    expect(await inner.locator('body').evaluate(() => window.innerWidth)).toBeLessThan(400);
+    await shell.getByRole('button', { name: 'Desktop' }).click();
+    await expect(shell.getByRole('status')).toHaveText('');
+    expect((await frame.boundingBox())!.width).toBe(page.viewportSize()!.width);
+
+    // Leaving goes back to the page without the hash.
+    await shell.getByRole('button', { name: 'Vorschau beenden' }).click();
+    await expect(page).toHaveURL(new RegExp(`/${slug}$`));
+    await expect(bar.getByRole('dialog', { name: 'Vorschau' })).toHaveCount(0);
+    await expect(bar.getByRole('switch', { name: 'Bearbeiten' })).toBeVisible();
+
+    await removePage(page, id);
+});

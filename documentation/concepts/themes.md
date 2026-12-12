@@ -123,6 +123,21 @@ or drops it with `false`. The core turns each size into a class,
 `<p class="text-size-lead">`, in the `theme` layer: it wins over the
 rules of blocks, and the CSS of a theme may still adjust it.
 
+## Preview by screen size
+
+Editors see the page as wide as a tablet or a phone from the editor bar,
+in a real window of that width, so media queries and `vw` units behave
+as they do for visitors. The widths come from the theme, in pixels from
+240 to 2000; without them the core takes 820 and 390. A child theme
+replaces a width of its parent.
+
+```yaml
+theme:
+  preview:
+    tablet: 1024
+    phone: 360
+```
+
 A block limits the sizes of a rich text field with `sizes: [lead]` or
 turns them off with `sizes: false`.
 
