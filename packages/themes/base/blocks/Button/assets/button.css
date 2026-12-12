@@ -1,4 +1,6 @@
 .base-button { margin: 0; }
+.base-button--centred { text-align: center; }
+.base-button--end { text-align: end; }
 .base-button a {
   display: inline-flex;
   align-items: center;

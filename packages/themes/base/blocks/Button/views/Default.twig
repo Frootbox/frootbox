@@ -10,14 +10,19 @@ options:
     label: Style
     choices: { primary: Filled, secondary: Outlined }
     default: primary
+  align:
+    type: choice
+    label: Alignment
+    choices: { start: Aligned to the start, centred: Centred, end: Aligned to the end }
+    default: start
 fields:
   link: { type: link, label: Link }
 # Content for the design page (decision 0206).
 examples:
   - fields:
       link: { url: 'https://example.org/', text: 'To the shop' }
-  - options: { style: secondary }
+  - options: { style: secondary, align: centred }
     fields:
       link: { url: 'https://example.org/', text: 'About us' }
 #}
-<p class="base-button base-button--{{ options.style }}">{{ field('link') }}</p>
+<p class="base-button base-button--{{ options.style }} base-button--{{ options.align }}">{{ field('link') }}</p>
