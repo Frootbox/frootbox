@@ -12,7 +12,7 @@ examples:
       title: 'Freshly roasted, every week'
       body: { type: doc, content: [{ type: paragraph, content: [{ type: text, text: 'Frootbox builds pages from blocks that are designed and ready. Each block adapts to the room it gets, not to the screen.' }] }, { type: paragraph, content: [{ type: text, text: 'Every block brings its own spacing, so a page stays calm even when editors add many of them. Headings get their level from where they stand.' }] }] }
       link: { url: 'https://example.org/', text: 'More about us' }
-  - options: { heading: false }
+  - options: { heading: false, align: centred }
     fields:
       body: { type: doc, content: [{ type: paragraph, content: [{ type: text, text: 'Without a heading the text follows straight on from the block above, e.g. below the title of the page.' }] }] }
   - variant: Wide

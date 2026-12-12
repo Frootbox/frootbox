@@ -10,6 +10,13 @@
 .base-prose__body [data-rank="2"] { font-size: var(--size-l); }
 .base-prose__body [data-rank="3"] { font-size: var(--size-m); }
 
+/* Alignment: heading, text and link together; a centred list keeps its
+   bullets with the text, and a quote loses the line at its start. */
+.base-prose--centred { text-align: center; }
+.base-prose--end { text-align: end; }
+.base-prose:is(.base-prose--centred, .base-prose--end) .base-prose__body :is(ul, ol) { padding-inline-start: 0; list-style-position: inside; }
+.base-prose--centred .base-prose__body blockquote { padding-inline-start: 0; border-inline-start: 0; }
+
 /* Wide in columns: the text runs on from column to column, each at least
    as wide as a line that still reads well, so narrow room gets fewer. */
 .base-prose--two .base-prose__body { columns: 2 18rem; column-gap: var(--space-xl); }
