@@ -25,6 +25,11 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: The field type `video` has a setting `silent`: the video is a
+  moving picture instead of a player, it starts by itself without
+  sound, repeats and has no controls, for a clip beside a text or
+  behind a stage. The block should pause it for people who ask for
+  less motion.
 - Theme Base: The image slider has an option "Navigation": arrows below
   the images as before, or dots on the lower edge of the image, one per
   image, in place of the arrows. `carousel.js` works without the arrow

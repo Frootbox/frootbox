@@ -175,3 +175,5 @@ A video from the media library with an optional image before it starts:
 ```
 
 `{{ field('video') }}` gives a `<video>` with controls and one `<source>` per file of the video, the most efficient codec first and H.264 last, each with its codec in the type, so a browser skips what it cannot play. The description of the medium names the player. Without a poster the browser loads the first data of the film to show its first picture.
+
+Settings: "silent" makes it a moving picture instead of a player: it starts by itself without sound, repeats and has no controls, for a clip beside a text or behind a stage. A block that uses it should pause the clip for people who ask their browser for less motion (prefers-reduced-motion), the HTML alone cannot.
