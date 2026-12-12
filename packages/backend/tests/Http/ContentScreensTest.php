@@ -113,7 +113,7 @@ final class ContentScreensTest extends BackendTestCase
     {
         $html = $this->html($this->request('GET', '/cms/pages', session: $this->session));
         self::assertStringContainsString('<fb-dropdown class="fb-dropdown"><button class="fb-button fb-button--outline fb-button--icon" type="button" title="Weiteres" popovertarget="pages-more" aria-haspopup="menu" aria-expanded="false" aria-controls="pages-more">', $html, 'A menu next to the primary button.');
-        self::assertStringContainsString('<a class="fb-dropdown__item" role="menuitem" href="/cms/pages/checklist" tabindex="-1" target="_blank" rel="noopener">', $html);
+        self::assertStringContainsString('<a class="fb-dropdown__item" role="menuitem" href="/cms/pages/checklist" tabindex="-1">', $html, 'In the same tab: Safari blocks a new one opened from a popover.');
 
         $checklist = $this->html($this->request('GET', '/cms/pages/checklist', session: $this->session));
         self::assertStringContainsString('<h1 class="fb-heading-1">Checkliste der Sitemap</h1>', $checklist);
