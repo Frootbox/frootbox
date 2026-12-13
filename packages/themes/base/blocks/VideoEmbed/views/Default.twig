@@ -1,21 +1,22 @@
 {# frootbox
 title: Video from YouTube or Vimeo
-description: A video at YouTube or Vimeo, with a heading above and a caption below it if you like. It loads only once the visitor agrees, because it comes from another provider. Enter the address of the video in the settings. For a video of your own, use the video widget.
+description: A video at YouTube or Vimeo, with a heading above (also with eyebrow and subline) and a caption below it if you like. It loads only once the visitor agrees, because it comes from another provider. Enter the address of the video in the settings. For a video of your own, use the video widget.
 group: media
 keywords: [Film, Clip, Movie, Player, YouTube, Vimeo, Embed]
 options:
   url: { type: text, label: Address of the video, description: 'The address at YouTube or Vimeo, e.g. "https://www.youtube.com/watch?v=…".' }
 fields:
-  title: { type: headline, label: Heading, optional: true, maxLength: 100, placeholder: "Our film" }
+  title: { type: headline, label: Heading, optional: true, maxLength: 100, placeholder: "Our film", parts: [eyebrow, subline] }
   caption: { type: text, label: Caption, optional: true, maxLength: 200 }
 # Content for the design page (decision 0206).
 examples:
   - options: { url: 'https://vimeo.com/76979871' }
     fields:
-      title: 'Our film'
+      title: { text: 'Our film', eyebrow: 'Behind the scenes', subline: 'A look at a day in the roastery' }
       caption: 'A video at Vimeo'
 #}
-{% set video = video_embed(options.url, {title: t('Video') ~ ((value('caption') ?: value('title')) ? ': ' ~ (value('caption') ?: value('title')))}) %}
+{% set name = value('title') is iterable ? value('title').text ?? '' : value('title') %}
+{% set video = video_embed(options.url, {title: t('Video') ~ ((value('caption') ?: name) ? ': ' ~ (value('caption') ?: name))}) %}
 <div class="base-video-embed">
   {{ heading('title', 0, {class: 'base-video-embed__title'}) }}
   <figure class="base-video-embed__figure">
