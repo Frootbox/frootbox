@@ -9,6 +9,11 @@ options:
     label: Navigation
     choices: { arrows: Arrows below the images, dots: Dots on the image }
     default: arrows
+  change:
+    type: choice
+    label: Change of image
+    choices: { slide: Slide to the side, fade: Crossfade }
+    default: slide
 fields:
   title: { type: headline, label: Heading, optional: true, maxLength: 100, placeholder: "A look inside" }
   items:
@@ -27,14 +32,14 @@ examples:
         - { image: { sample: examples/harbour.jpg, alt: 'Orange circle of light on deep blue', caption: 'The harbour at dawn' } }
         - { image: { sample: examples/roastery.jpg, alt: 'Golden light on dark red-brown', caption: 'The roaster at work' } }
         - { image: { sample: examples/tasting.jpg, alt: 'Blue circle on a green gradient', caption: 'At the tasting' } }
-  - options: { navigation: dots }
+  - options: { navigation: dots, change: fade }
     fields:
       items:
         - { image: { sample: examples/harbour.jpg, alt: 'Orange circle of light on deep blue' } }
         - { image: { sample: examples/roastery.jpg, alt: 'Golden light on dark red-brown' } }
         - { image: { sample: examples/tasting.jpg, alt: 'Blue circle on a green gradient' } }
 #}
-<base-carousel class="base-slider base-slider--{{ options.navigation }}">
+<base-carousel class="base-slider base-slider--{{ options.navigation }}"{% if options.change == 'fade' %} data-fade{% endif %}>
   {{ heading('title', 0, {class: 'base-slider__title'}) }}
   {# Without carousel.js the row can be swiped and scrolled with the arrow keys. #}
   <div class="base-slider__stage">

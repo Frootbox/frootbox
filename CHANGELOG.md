@@ -34,6 +34,11 @@ backend's own templates, styles and scripts are not part of it.
   the images as before, or dots on the lower edge of the image, one per
   image, in place of the arrows. `carousel.js` works without the arrow
   buttons.
+- Theme Base: The image slider has an option "Change of image": slide
+  to the side as before, or crossfade. `<base-carousel data-fade>` lays
+  the slides on top of each other, marks the current one with
+  `data-current`, makes the others inert and steps on a swipe or an
+  arrow key; without the script the row still scrolls.
 - Core, Backend: An image field without an image shows a placeholder
   in the editing mode, a grey picture in the size the place recommends
   with a hint. Files dropped on an image, video or file field are
