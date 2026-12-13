@@ -21,6 +21,17 @@
 .base-gallery--whole .base-gallery__list { align-items: start; }
 .base-gallery--whole .base-gallery__figure img { aspect-ratio: auto; object-fit: contain; }
 .base-gallery__caption { color: var(--color-muted); font-size: var(--size-s); }
+/* Beside a text: the text at the start, the images in one column at the end; on narrow room below it. */
+.base-gallery--end { container-type: inline-size; }
+.base-gallery__beside { display: grid; gap: var(--space-m); }
+.base-gallery__beside > * { min-inline-size: 0; }
+.base-gallery__text { display: flex; flex-direction: column; gap: var(--space-s); }
+.base-gallery--end .base-gallery__intro :is(p, ul, ol, blockquote) { margin-block: 0 0.75em; }
+.base-gallery--end .base-gallery__intro :is(ul, ol) { padding-inline-start: 1.25em; }
+.base-gallery--end .base-gallery__list { grid-template-columns: 1fr; align-content: start; }
+@container (min-width: 40rem) {
+  .base-gallery__beside { grid-template-columns: 1fr 1fr; gap: var(--space-xl); }
+}
 /* Only for a child theme that shows the copyright in its own view, the base theme does not (decision 0422). */
 .base-gallery__copyright { display: block; font-size: 0.875em; }
 .base-gallery__open { display: block; inline-size: 100%; padding: 0; border: 0; border-radius: calc(var(--radius) / 2); background: none; cursor: zoom-in; }

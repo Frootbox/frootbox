@@ -25,6 +25,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Theme Base: The gallery has a variant "Images at the end": the heading
+  and text at the start, the images in a column beside them, with the
+  same large view. The text of the gallery is now labelled "Text".
+
 - Core: The field type `video` has a setting `silent`: the video is a
   moving picture instead of a player, it starts by itself without
   sound, repeats and has no controls, for a clip beside a text or

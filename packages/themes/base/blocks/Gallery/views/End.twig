@@ -1,0 +1,49 @@
+{# frootbox
+title: Images at the end
+description: The heading and text at the start, the images in a column beside them, on the right in left-to-right languages. On narrow room the images follow the text.
+options:
+  shape:
+    type: choice
+    label: Shape of the images
+    choices: { square: "Square tiles, cut at the focus", whole: "Whole images, as they are" }
+    default: whole
+  gap:
+    type: choice
+    label: Space between the images
+    choices: { small: Small, medium: Medium, large: Large }
+    default: medium
+sizes:
+  items.image: "(min-width: 72rem) 36rem, (min-width: 48rem) 50vw, 100vw"
+#}
+<base-gallery class="base-gallery base-gallery--end base-gallery--{{ options.shape }} base-gallery--gap-{{ options.gap }}">
+  <div class="base-gallery__beside">
+    <div class="base-gallery__text">
+      {{ heading('title', 0, {class: 'base-gallery__title'}) }}
+      <div class="base-gallery__intro">{{ field('intro') }}</div>
+    </div>
+    <ul class="base-gallery__list">
+      {% for item in field('items') %}
+        <li class="base-gallery__item">
+          <figure class="base-gallery__figure">
+            {{ item.field('image') }}
+            <figcaption class="base-gallery__caption">{{ item.field('image', 'caption') }}</figcaption>
+          </figure>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {# Opened by gallery.js; without it the images stay in the grid. #}
+  <dialog class="base-gallery__dialog" aria-label="{{ t('Images') }}" data-larger="{{ t('Show larger') }}">
+    <div class="base-gallery__stage"></div>
+    <p class="base-gallery__count"></p>
+    <button type="button" class="base-gallery__button base-gallery__button--close" data-close aria-label="{{ t('Close') }}">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="base-gallery__button base-gallery__button--previous" data-previous aria-label="{{ t('Previous image') }}">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="base-gallery__button base-gallery__button--next" data-next aria-label="{{ t('Next image') }}">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </dialog>
+</base-gallery>

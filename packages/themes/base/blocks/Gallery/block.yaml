@@ -1,0 +1,45 @@
+title: Gallery
+description: Several images in an even grid, e.g. impressions of a place or an event, or in a column beside a text. A click shows an image large, with the others to browse. Not for a single image, use the image widget; to show images one after the other in a row use the image slider.
+group: media
+keywords: [Images, Photos, Pictures, Grid, Lightbox, Album]
+fields:
+  title: { type: headline, label: Heading, optional: true, maxLength: 100, placeholder: "Impressions" }
+  intro: { type: richtext, label: Text, optional: true, placeholder: "A few words about the images" }
+  items:
+    type: list
+    label: Images
+    min: 2
+    max: 120
+    start: 3
+    fields:
+      image: { type: image, label: Image, caption: true, sizes: "(min-width: 72rem) var(--thumb), (min-width: 30rem) 33vw, 50vw" }
+# Content for the design page (decision 0206).
+examples:
+  - variant: Default
+    fields:
+      title: Impressions
+      items:
+        - { image: { sample: examples/harbour.jpg, alt: 'Orange circle of light on deep blue', caption: 'The harbour at dawn' } }
+        - { image: { sample: examples/roastery.jpg, alt: 'Golden light on dark red-brown', caption: 'The roaster at work', copyright: 'Photo: Example Studio' } }
+        - { image: { sample: examples/beans.jpg, alt: 'Warm gradient from brown to cream', caption: 'Beans after roasting' } }
+        - { image: { sample: examples/tasting.jpg, alt: 'Blue circle on a green gradient' } }
+        - { image: { sample: examples/portrait.jpg, alt: 'Yellow light on pink and violet, upright' } }
+        - { image: { sample: examples/square.jpg, alt: 'Orange circle on turquoise' } }
+  - variant: Default
+    options: { shape: whole, size: s }
+    fields:
+      title: 'Our promise'
+      intro: { type: doc, content: [{ type: paragraph, content: [{ type: text, text: 'Every bean is roasted by hand and tasted before it leaves the house.' }] }] }
+      items:
+        - { image: { sample: examples/portrait.jpg, alt: 'Yellow light on pink and violet, upright' } }
+        - { image: { sample: examples/harbour.jpg, alt: 'Orange circle of light on deep blue' } }
+        - { image: { sample: examples/square.jpg, alt: 'Orange circle on turquoise' } }
+        - { image: { sample: examples/beans.jpg, alt: 'Warm gradient from brown to cream' } }
+  - variant: End
+    fields:
+      title: 'Roasted next door'
+      intro: { type: doc, content: [{ type: paragraph, content: [{ type: text, text: 'We take our time with every roast:' }] }, { type: bulletList, content: [{ type: listItem, content: [{ type: paragraph, content: [{ type: text, text: 'Which bean suits the cup you like?' }] }] }, { type: listItem, content: [{ type: paragraph, content: [{ type: text, text: 'How dark should it be for milk?' }] }] }] }, { type: paragraph, content: [{ type: text, text: 'Our roastery is in an old warehouse by the harbour. You can watch through the window as the beans turn brown.' }] }] }
+      items:
+        - { image: { sample: examples/roastery.jpg, alt: 'Golden light on dark red-brown' } }
+        - { image: { sample: examples/harbour.jpg, alt: 'Orange circle of light on deep blue' } }
+        - { image: { sample: examples/beans.jpg, alt: 'Warm gradient from brown to cream' } }

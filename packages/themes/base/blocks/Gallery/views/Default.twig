@@ -1,8 +1,6 @@
 {# frootbox
-title: Gallery
-description: Several images in an even grid, e.g. impressions of a place or an event. A click shows an image large, with the others to browse. Not for a single image, use the image widget; to show images one after the other in a row use the image slider.
-group: media
-keywords: [Images, Photos, Pictures, Grid, Lightbox, Album]
+title: Grid
+description: The images in an even grid, the heading and text above them.
 options:
   size:
     type: choice
@@ -19,37 +17,6 @@ options:
     label: Space between the images
     choices: { small: Small, medium: Medium, large: Large }
     default: small
-fields:
-  title: { type: headline, label: Heading, optional: true, maxLength: 100, placeholder: "Impressions" }
-  intro: { type: richtext, label: Text above the images, optional: true, placeholder: "A sentence or two above the images" }
-  items:
-    type: list
-    label: Images
-    min: 2
-    max: 120
-    start: 3
-    fields:
-      image: { type: image, label: Image, caption: true, sizes: "(min-width: 72rem) var(--thumb), (min-width: 30rem) 33vw, 50vw" }
-# Content for the design page (decision 0206).
-examples:
-  - fields:
-      title: Impressions
-      items:
-        - { image: { sample: examples/harbour.jpg, alt: 'Orange circle of light on deep blue', caption: 'The harbour at dawn' } }
-        - { image: { sample: examples/roastery.jpg, alt: 'Golden light on dark red-brown', caption: 'The roaster at work', copyright: 'Photo: Example Studio' } }
-        - { image: { sample: examples/beans.jpg, alt: 'Warm gradient from brown to cream', caption: 'Beans after roasting' } }
-        - { image: { sample: examples/tasting.jpg, alt: 'Blue circle on a green gradient' } }
-        - { image: { sample: examples/portrait.jpg, alt: 'Yellow light on pink and violet, upright' } }
-        - { image: { sample: examples/square.jpg, alt: 'Orange circle on turquoise' } }
-  - options: { shape: whole, size: s }
-    fields:
-      title: 'Our promise'
-      intro: { type: doc, content: [{ type: paragraph, content: [{ type: text, text: 'Every bean is roasted by hand and tasted before it leaves the house.' }] }] }
-      items:
-        - { image: { sample: examples/portrait.jpg, alt: 'Yellow light on pink and violet, upright' } }
-        - { image: { sample: examples/harbour.jpg, alt: 'Orange circle of light on deep blue' } }
-        - { image: { sample: examples/square.jpg, alt: 'Orange circle on turquoise' } }
-        - { image: { sample: examples/beans.jpg, alt: 'Warm gradient from brown to cream' } }
 #}
 <base-gallery class="base-gallery base-gallery--{{ options.shape }} base-gallery--gap-{{ options.gap }} thumb-{{ options.size }}">
   {{ heading('title', 0, {class: 'base-gallery__title'}) }}
