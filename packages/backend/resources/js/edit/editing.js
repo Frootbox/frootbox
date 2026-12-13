@@ -92,6 +92,16 @@ function writtenText(node) {
     return text;
 }
 
+/**
+ * Text pasted into a field: a word selected by double click often brings
+ * the break after it along. Such breaks at the start and end go, with the
+ * spaces next to them; breaks inside stay. The same in richtext.js: a module
+ * shared with the lazy editor would load this script a second time.
+ */
+function trimPasted(text) {
+    return text.replace(/^\s*\n|\s*\n\s*$/g, '');
+}
+
 /** The text of a plain field as the type stores it, null when empty. */
 function plainValue(element) {
     const single = element.dataset.fbType === 'headline';
@@ -501,7 +511,13 @@ export class Editing {
     async paste(event) {
         const files = [...(event.clipboardData?.files ?? [])];
 
-        if (event.defaultPrevented || files.length === 0) {
+        if (event.defaultPrevented) {
+            return;
+        }
+
+        if (files.length === 0) {
+            this.pasteText(event);
+
             return;
         }
 
@@ -520,6 +536,26 @@ export class Editing {
 
         event.preventDefault();
         await this.receive(target, files);
+    }
+
+    /**
+     * Text pasted into a headline or text field without the break a double
+     * click copies along at its end. Inserted as typed, so undo still works.
+     */
+    pasteText(event) {
+        const element = this.field(event.target);
+        const text = event.clipboardData?.getData('text/plain') ?? '';
+
+        if (!element || !PLAIN.includes(element.dataset.fbType) || !element.isContentEditable) {
+            return;
+        }
+
+        const trimmed = trimPasted(text);
+
+        if (trimmed !== text) {
+            event.preventDefault();
+            document.execCommand('insertText', false, trimmed);
+        }
     }
 
     /**

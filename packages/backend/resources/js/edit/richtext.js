@@ -296,6 +296,16 @@ export function clean(node) {
 }
 
 /**
+ * Text pasted into a field: a word selected by double click often brings
+ * the break after it along. Such breaks at the start and end go, with the
+ * spaces next to them; breaks inside stay. The same in editing.js: a module
+ * shared with the lazy editor would load this script a second time.
+ */
+function trimPasted(text) {
+    return text.replace(/^\s*\n|\s*\n\s*$/g, '');
+}
+
+/**
  * Mounts the editor on the element; its HTML is replaced by the one
  * Tiptap renders from the stored value.
  */
@@ -328,6 +338,22 @@ export function createEditor(element, value, { update, selection, blur }) {
             BlockDirection,
             ...sizes.length > 0 ? [TextSize.configure({ sizes })] : [],
         ],
+        editorProps: {
+            // One line copied with the break after it, e.g. a word picked by double
+            // click, goes in as text where the cursor is, not as a paragraph of its own.
+            handlePaste: (view, event) => {
+                const text = event.clipboardData?.getData('text/plain') ?? '';
+                const trimmed = trimPasted(text);
+
+                if (trimmed === text || trimmed === '' || trimmed.includes('\n')) {
+                    return false;
+                }
+
+                view.dispatch(view.state.tr.insertText(trimmed).scrollIntoView());
+
+                return true;
+            },
+        },
         onUpdate: () => update(),
         // Each change may move the selection or what the toolbar shows active.
         onTransaction: () => selection(),

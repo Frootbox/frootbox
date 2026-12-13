@@ -281,6 +281,44 @@ test('offers the buttons of a field on its label', async ({ page, context }) => 
     await removePage(page, id);
 });
 
+/** Pastes text into the focused field as the clipboard would. */
+async function paste(page: Page, selector: string, text: string): Promise<void> {
+    await page.evaluate(([selector, text]) => {
+        const data = new DataTransfer();
+        data.setData('text/plain', text);
+        document.querySelector(selector)?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, [selector, text]);
+}
+
+test('pastes a word without the break a double click copies along', async ({ page }) => {
+    const slug = `einfuegen-${unique()}`;
+    const heading = `Einfügen ${Math.floor(Math.random() * 1000)}`;
+    const id = await openPage(page, slug, heading);
+
+    // A headline takes the word, not the break after it.
+    const title = page.locator('h1[data-fb-field="title"]');
+    await title.click();
+    await title.evaluate((element) => getSelection()?.collapse(element, element.childNodes.length));
+    let save = saved(page);
+    await paste(page, 'h1[data-fb-field="title"]', ' Hafen\n');
+    await page.keyboard.press('Enter');
+    expect((await save).request().postDataJSON().value).toBe(`${heading} Hafen`);
+
+    // Rich text takes it into the paragraph instead of making a new one.
+    const body = page.locator('[data-fb-field="body"]');
+    await body.click();
+    // The editor is loaded on the first click.
+    await expect(page.locator('fb-editor-bar').getByRole('toolbar', { name: 'Formatierung' })).toBeVisible();
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End');
+    save = saved(page);
+    await paste(page, '[data-fb-field="body"]', ' Gern\n');
+    await save;
+    await expect(body.locator('p')).toHaveCount(1);
+    await expect(body.locator('p')).toHaveText('Wir rösten langsam. Gern');
+
+    await removePage(page, id);
+});
+
 test('empties an optional text from its label', async ({ page }) => {
     const slug = `leeren-${unique()}`;
     const id = await openPage(page, slug, `Leeren ${Math.floor(Math.random() * 1000)}`);
