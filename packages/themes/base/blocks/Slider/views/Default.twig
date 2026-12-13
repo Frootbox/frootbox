@@ -48,7 +48,7 @@ examples:
         <li class="base-slider__slide">
           <figure class="base-slider__figure">
             {{ item.field('image') }}
-            <figcaption class="base-slider__caption"><span>{{ item.field('image', 'caption') }}</span> <small class="base-slider__copyright">{{ item.field('image', 'copyright') }}</small></figcaption>
+            <figcaption class="base-slider__caption">{{ item.field('image', 'caption') }}</figcaption>
           </figure>
         </li>
       {% endfor %}

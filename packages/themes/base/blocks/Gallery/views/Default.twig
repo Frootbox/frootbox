@@ -59,7 +59,7 @@ examples:
       <li class="base-gallery__item">
         <figure class="base-gallery__figure">
           {{ item.field('image') }}
-          <figcaption class="base-gallery__caption"><span>{{ item.field('image', 'caption') }}</span> <small class="base-gallery__copyright">{{ item.field('image', 'copyright') }}</small></figcaption>
+          <figcaption class="base-gallery__caption">{{ item.field('image', 'caption') }}</figcaption>
         </figure>
       </li>
     {% endfor %}

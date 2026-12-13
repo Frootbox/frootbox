@@ -833,6 +833,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Changed
 
+- Theme Base: The blocks Image, Gallery and Slider show only the caption
+  under an image, no longer the copyright. A child theme that wants the
+  copyright at the image prints `{{ field('image', 'copyright') }}` in its
+  own view; the classes `base-*__copyright` keep their style.
 - Core: a headline may be broken by hand. Shift+Enter on the website
   breaks it, Enter still ends it; the break is stored as a line break,
   output as `<br>` and read as a space in the search and the outline.
