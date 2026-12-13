@@ -480,14 +480,16 @@ import{a as e,i as t,n,o as r,r as i}from"./chunks/edit-place-Xsl8f87D.js";var a
     .panel .tabs {
         display: flex;
         gap: var(--fb-space-1);
-        margin-block-end: calc(-1 * var(--fb-space-2));
         padding: var(--fb-space-1);
         border-radius: var(--fb-radius-md);
         background: var(--fb-surface-2);
     }
 
+    /* Like ui.segmented: equal parts, the label in the middle of each. */
     .panel .tabs [role="tab"] {
         flex: 1;
+        justify-content: center;
+        text-align: center;
         min-block-size: var(--fb-size-control-sm);
         padding: var(--fb-space-1) var(--fb-space-3);
         border: 0;
