@@ -776,7 +776,7 @@ Choose a file.: Wähl eine Datei aus.
 'The file is too large, at most {max} MB.': 'Die Datei ist zu groß, höchstens {max} MB.'
 'The upload was interrupted. Try again.': 'Der Upload wurde unterbrochen. Versuch es noch einmal.'
 Choose an image: Bild auswählen
-Drop an image here or click to choose one: Bild hierher ziehen oder klicken
+Drop, paste or click to choose an image: Bild hierher ziehen, einfügen oder klicken
 Only images go here.: Hierher passen nur Bilder.
 Only videos as MP4 or WebM go here.: Hierher passen nur Videos als MP4 oder WebM.
 Only documents go here.: Hierher passen nur Dokumente.

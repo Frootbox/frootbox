@@ -28,6 +28,9 @@ const SEARCH_DELAY = 300;
  *
  * A file field (decision 0179) lists the documents and has a link text
  * instead of the alternative text: {media, text?}.
+ *
+ * Files pasted while the dialog is open, e.g. a screenshot, are uploaded
+ * like chosen ones (decision 0421).
  */
 export class MediaPicker {
     constructor(bar) {
@@ -348,6 +351,36 @@ export class MediaPicker {
         pickFiles({ multiple: true, accept }, (files) => this.upload(files));
     }
 
+    /** Files from the clipboard go up like chosen ones (decision 0421); a paste of text stays the browser's. */
+    paste(event) {
+        const files = [...(event.clipboardData?.files ?? [])];
+        const state = this.state;
+
+        if (files.length === 0 || !state) {
+            return;
+        }
+
+        // Handled here, so the field behind the dialog does not take it as well.
+        event.preventDefault();
+
+        if (!this.bar.config.mayUpload || state.uploading !== null || state.question !== null) {
+            return;
+        }
+
+        const kind = this.listKind();
+        const fitting = files.filter((file) => kind === 'video' ? VIDEO_TYPES.includes(file.type)
+            : kind === 'document' ? DOCUMENT_TYPES.some((extension) => file.name.toLowerCase().endsWith(extension))
+            : file.type.startsWith('image/') || /\.(heic|heif|svg)$/i.test(file.name));
+
+        if (fitting.length === 0) {
+            this.update({ problems: [{ video: this.labels.dropVideosOnly, document: this.labels.dropDocumentsOnly }[kind] ?? this.labels.dropImagesOnly], notices: [] });
+
+            return;
+        }
+
+        this.upload(fitting);
+    }
+
     async apply() {
         const state = this.state;
 
@@ -615,7 +648,7 @@ export class MediaPicker {
             </div>`
             : nothing;
 
-        return html`<dialog class="media" aria-labelledby="fb-media-title" @cancel=${(event) => { event.preventDefault(); this.close(); }}>
+        return html`<dialog class="media" aria-labelledby="fb-media-title" @paste=${(event) => this.paste(event)} @cancel=${(event) => { event.preventDefault(); this.close(); }}>
             <form @submit=${(event) => { event.preventDefault(); this.apply(); }}>
                 <h2 id="fb-media-title">${video ? labels.chooseVideo : file ? labels.chooseDocument : labels.chooseImage}</h2>
                 ${tabs}

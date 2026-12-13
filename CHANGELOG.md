@@ -44,6 +44,10 @@ backend's own templates, styles and scripts are not part of it.
   with a hint. Files dropped on an image, video or file field are
   uploaded and become its medium; several photos dropped on one picture
   of a gallery become entries of their own.
+- Backend: An image pasted from the clipboard, e.g. a screenshot, goes
+  onto the image, video or file field with the focus or under the
+  mouse, as a dropped one does, and is uploaded and chosen in the open
+  media dialog. The hint on the placeholder names pasting.
 - Backend: A menu "More" next to "New page" with "Print a checklist of
   the sitemap": every page as a line to tick off, with address and
   status, on paper or as a PDF. New building block `ui.dropdown()`

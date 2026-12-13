@@ -11,6 +11,10 @@
  * A file dropped on an image, video or file field is uploaded and becomes its
  * medium (decision 0420); further files dropped on the field of a list entry
  * become entries of their own after it.
+ *
+ * An image pasted from the clipboard goes the same way (decision 0421):
+ * onto the field with the focus, else onto the one under the mouse, as
+ * long as no text is being typed elsewhere.
  */
 
 import { follow, linkOf } from './field-tools.js';
@@ -167,8 +171,12 @@ export class Editing {
         this.onLeave = (event) => this.leave(event);
         this.onDrag = (event) => this.drag(event);
         this.onDrop = (event) => this.drop(event);
+        this.onHover = (event) => { this.hovered = event.type === 'mouseout' && !event.relatedTarget ? null : this.droppable(event.target); };
+        this.onPaste = (event) => this.paste(event);
         // The field a file is dragged over.
         this.dropping = null;
+        // The field under the mouse that takes a pasted file (decision 0421).
+        this.hovered = null;
     }
 
     start() {
@@ -188,6 +196,10 @@ export class Editing {
         document.addEventListener('dragover', this.onDrag, true);
         document.addEventListener('dragleave', this.onDrag, true);
         document.addEventListener('drop', this.onDrop, true);
+        document.addEventListener('mouseover', this.onHover, true);
+        document.addEventListener('mouseout', this.onHover, true);
+        // Not captured: the media dialog takes a paste first and marks it handled.
+        document.addEventListener('paste', this.onPaste);
         addEventListener('beforeunload', this.onLeave);
         this.offer();
     }
@@ -203,6 +215,9 @@ export class Editing {
         document.removeEventListener('dragover', this.onDrag, true);
         document.removeEventListener('dragleave', this.onDrag, true);
         document.removeEventListener('drop', this.onDrop, true);
+        document.removeEventListener('mouseover', this.onHover, true);
+        document.removeEventListener('mouseout', this.onHover, true);
+        document.removeEventListener('paste', this.onPaste);
         removeEventListener('beforeunload', this.onLeave);
     }
 
@@ -416,9 +431,14 @@ export class Editing {
         }
     }
 
-    /** The field a dragged file would land on: an image, video or file field, a part such as the caption counts as the field. */
+    /** The field a dragged file would land on. */
     dropTarget(event) {
-        const element = this.field(event.target);
+        return this.droppable(event.target);
+    }
+
+    /** The image, video or file field of a node, a part such as the caption counts as the field. */
+    droppable(target) {
+        const element = this.field(target);
 
         if (!element || !DROPPABLE.includes(element.dataset.fbType)) {
             return null;
@@ -470,6 +490,36 @@ export class Editing {
         if (target && files.length > 0) {
             await this.receive(target, files);
         }
+    }
+
+    /**
+     * Files pasted from the clipboard (decision 0421), e.g. a screenshot:
+     * onto the image, video or file field with the focus, else onto the one
+     * under the mouse, unless the focus is where text is typed. A paste
+     * without files stays the browser's.
+     */
+    async paste(event) {
+        const files = [...(event.clipboardData?.files ?? [])];
+
+        if (event.defaultPrevented || files.length === 0) {
+            return;
+        }
+
+        let active = document.activeElement;
+
+        while (active?.shadowRoot?.activeElement) {
+            active = active.shadowRoot.activeElement;
+        }
+
+        const typing = active instanceof HTMLElement && (active.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName));
+        const target = this.droppable(active) ?? (typing ? null : this.hovered);
+
+        if (!target?.isConnected || target.dataset.fbUploading !== undefined) {
+            return;
+        }
+
+        event.preventDefault();
+        await this.receive(target, files);
     }
 
     /**

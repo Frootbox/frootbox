@@ -249,6 +249,76 @@ test('takes a photo dropped on the placeholder of an image, several on a gallery
     expect((await action(page, 'page.delete', { id })).status).toBe(200);
 });
 
+test('takes an image pasted from the clipboard on the field under the mouse and in the dialog', async ({ page }) => {
+    await signIn(page, '/cms/pages');
+    const start = await page.locator('#page-tree .fb-tree__item').first().getAttribute('data-id');
+    const slug = `einfuegen-${unique()}`;
+    const created = await action(page, 'page.create', {
+        layout: 'frootbox/theme-base/Page',
+        parentId: start,
+        translations: { de: { title: 'Einfügen', slug, content: { fields: { title: 'Einfügen' }, areas: { main: [
+            { block: 'frootbox/theme-base/Section', areas: { first: [
+                { block: 'frootbox/theme-base/Image' },
+                { block: 'frootbox/theme-base/Gallery', fields: { items: [{}] } },
+            ] } },
+        ] } } } },
+    });
+    expect(created.status).toBe(200);
+    const id: string = created.body.data.id;
+    await page.goto(`/cms/pages/${id}`);
+    await page.getByRole('button', { name: 'Auf der Website bearbeiten' }).click();
+    await expect(page).toHaveURL(`/${slug}`);
+    await expect(page.locator('h1[data-fb-field="title"]')).toHaveAttribute('contenteditable', 'plaintext-only');
+
+    /** Pastes a file at the element with the focus, as Cmd+V does with a screenshot in the clipboard (decision 0421). */
+    const paste = async (file: { name: string; mimeType: string; buffer: Buffer }) => {
+        await page.evaluate((item) => {
+            const data = new DataTransfer();
+            data.items.add(new File([Uint8Array.from(atob(item.base64), (char) => char.charCodeAt(0))], item.name, { type: item.mimeType }));
+            let target: Element | null = document.activeElement ?? document.body;
+
+            while (target?.shadowRoot?.activeElement) {
+                target = target.shadowRoot.activeElement;
+            }
+
+            target!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true, composed: true }));
+        }, { name: file.name, mimeType: file.mimeType, base64: file.buffer.toString('base64') });
+    };
+
+    const name = `ablage-${unique()}`;
+
+    // On the placeholder under the mouse, with nothing focused.
+    const field = page.locator('.base-image [data-fb-type="image"]:not([data-fb-part])');
+    await expect(field).toHaveAttribute('data-fb-empty', '');
+    await field.hover();
+    const savedField = page.waitForResponse((response) => response.url().endsWith('/page.update-field') && response.ok());
+    await paste(await photo(page, `${name}.jpg`));
+    await savedField;
+    await expect(field).not.toHaveAttribute('data-fb-empty');
+    await expect(field.locator('img')).toHaveAttribute('src', /\/media\//);
+
+    // Typing in the title, a pasted image does not go to the field under the mouse.
+    await page.locator('h1[data-fb-field="title"]').focus();
+    const picture = page.locator('.base-gallery__item [data-fb-type="image"]:not([data-fb-part])');
+    await picture.hover();
+    await paste(await photo(page, `${name}-ignoriert.jpg`));
+    await expect(picture).toHaveAttribute('data-fb-empty', '');
+
+    // In the open dialog the pasted image is uploaded and chosen.
+    await picture.click();
+    const dialog = page.locator('fb-editor-bar').getByRole('dialog', { name: 'Bild auswählen' });
+    await expect(dialog).toBeVisible();
+    await paste(await photo(page, `${name}-dialog.jpg`));
+    await expect(dialog.getByRole('button', { name: `${name}-dialog.jpg` })).toHaveAttribute('aria-pressed', 'true');
+    await dialog.getByRole('button', { name: 'Übernehmen' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(picture).not.toHaveAttribute('data-fb-empty');
+    await expect(picture.locator('img')).toHaveAttribute('src', /\/media\//);
+
+    await page.goto(`/cms/pages/${id}`);
+    expect((await action(page, 'page.delete', { id })).status).toBe(200);
+});
+
 test('labels an image made with AI and shows a badge to visitors', async ({ page, browser }) => {
     const name = `kunst-${unique()}`;
     await signIn(page, '/cms/media');
