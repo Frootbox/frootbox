@@ -40,6 +40,23 @@ vor, gespeichert wird erst, wenn Du übernimmst.
 - **Titel und Beschreibung von der KI** im Panel **Seite**: aus dem Text
   des Entwurfs, **Speichern** behält sie.
 
+## Der Assistent
+
+**Assistent** in der Seitenleiste öffnet einen Chat. Frag, wie etwas
+geht, oder sag, was sich ändern soll, z. B. „Welche Seiten haben keine
+Beschreibung?“ oder „Benenne die Seite Team in Unser Team um“.
+
+- Fragen zur Bedienung beantwortet er aus dieser Hilfe, Inhalte findet
+  er über die Suche und die Sitemap.
+- Er handelt mit Deinen Rechten. Jeder Schritt steht im Chat, eine
+  Änderung mit **Rückgängig** und im Protokoll auf dem Kanal KI.
+- Änderungen landen im Entwurf. Bevor er veröffentlicht, löscht oder an
+  Benutzern, Rollen, Einstellungen oder Erweiterungen etwas ändert,
+  fragt er mit **Ausführen** und **Ablehnen**.
+- Das Gespräch bleibt beim Wechsel zwischen Bildschirmen erhalten, bis
+  Du den Tab schließt oder **Neues Gespräch** wählst. Es wird nicht
+  gespeichert.
+
 ## Kosten
 
 Jede Anfrage zählt mit ihren Tokens und den Preisen ihres Modells, nach
@@ -53,5 +70,7 @@ Anbieters oder für einen eigenen Vertrag aus `config/app.yaml`.
 ## Datenschutz
 
 Zum Anbieter geht nur, was eine Funktion schickt, z. B. der Text, an dem
-Du arbeitest, nie die ganze Website. Nenne den Anbieter in Deiner
+Du arbeitest, nie die ganze Website. Beim Assistenten sind das das
+Gespräch und die Ergebnisse der Schritte, die er ausführt, also auch
+Inhalte, die er liest. Nenne den Anbieter in Deiner
 Datenschutzerklärung als Auftragsverarbeiter.

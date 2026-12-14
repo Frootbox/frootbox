@@ -21,3 +21,4 @@ export { RichTextInput } from './rich-text.js';
 export { ImageInput } from './image-input.js';
 export { TabPanels } from './tab-panels.js';
 export { Dropdown } from './dropdown.js';
+export { Assistant, markdown } from './assistant.js';

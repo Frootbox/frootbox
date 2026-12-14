@@ -12,6 +12,7 @@ use Frootbox\Backend\Security\Csrf;
 use Frootbox\Backend\View\BackendView;
 use Frootbox\Core\Action\ActionException;
 use Frootbox\Core\Action\Catalog;
+use Frootbox\Core\Action\CurrentContext;
 use Frootbox\Core\Action\InvalidInputException;
 use Frootbox\Core\Action\Journal;
 use Frootbox\Core\Action\Normalizer;
@@ -47,6 +48,7 @@ final readonly class ActionHandler implements RequestHandlerInterface
         private JsonResponder $json,
         private Translator $translator,
         private Environment $environment,
+        private CurrentContext $context,
         private Journal $journal,
     ) {}
 
@@ -69,7 +71,7 @@ final readonly class ActionHandler implements RequestHandlerInterface
         unset($input[Csrf::FIELD]);
 
         try {
-            $result = $this->runner->call($name, $input);
+            $result = $this->runner->call($name, $input, AiChannel::of($request, $this->context->get()));
         } catch (ActionException $error) {
             return $this->problem($error);
         }

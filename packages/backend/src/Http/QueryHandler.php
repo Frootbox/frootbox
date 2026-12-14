@@ -11,6 +11,7 @@ namespace Frootbox\Backend\Http;
 use Frootbox\Backend\View\BackendView;
 use Frootbox\Core\Action\ActionException;
 use Frootbox\Core\Action\Catalog;
+use Frootbox\Core\Action\CurrentContext;
 use Frootbox\Core\Action\Normalizer;
 use Frootbox\Core\Action\Runner;
 use Frootbox\Core\Action\UnknownActionException;
@@ -39,6 +40,7 @@ final readonly class QueryHandler implements RequestHandlerInterface
         private JsonResponder $json,
         private Translator $translator,
         private Environment $environment,
+        private CurrentContext $context,
     ) {}
 
     public function handle(ServerRequestInterface $request): ResponseInterface
@@ -55,7 +57,7 @@ final readonly class QueryHandler implements RequestHandlerInterface
         }
 
         try {
-            $result = $this->runner->call($name, RequestInput::of($request, $this->catalog->get($name)));
+            $result = $this->runner->call($name, RequestInput::of($request, $this->catalog->get($name)), AiChannel::of($request, $this->context->get()));
         } catch (ActionException $error) {
             $problem = Problem::from($error, $this->environment->isDevelopment());
 

@@ -30,6 +30,12 @@
             {%- endfor %}
         </nav>
         <div class="fb-sidebar__footer">
+            {%- if fb.assistant %}
+            {#- The chat with the AI, only when it is there for the user (decision 0432). -#}
+            <fb-assistant queries="{{ path('backend.query', {name: 'x'})|slice(0, -1) }}" labels="{{ {assistant: t('Assistant'), close: t('Close'), restart: t('New conversation'), intro: t('Ask how something works, or say what to change. Changes land in drafts, you publish them.'), message: t('Your message'), placeholder: t('E.g. Which pages have no description?'), send: t('Send'), thinking: t('Thinking …'), failed: t('The assistant could not answer. Try again.'), tooMany: t('The assistant stopped after many steps. Write how it should go on.'), tooLong: t('The answer got too long and was cut.'), refused: t('The AI declined this request.'), confirm: t('Confirm: {name}'), run: t('Run'), decline: t('Decline'), declined: t('Declined'), undo: t('Undo'), undone: t('Undone'), searching: t('Searches for “{query}”'), finding: t('Looks for tools: {query}'), helpList: t('Looks into the help'), helpShow: t('Reads the help'), tree: t('Reads the sitemap'), runs: t('Runs {name}'), reads: t('Reads {name}'), error: t('failed'), costs: t('Every answer costs and counts towards the monthly limit of the AI.')}|json_encode }}">
+                <button class="fb-nav__item fb-nav__item--small" type="button" aria-haspopup="dialog">{{ icon('sparkles', 'fb-icon fb-icon--small') }}<span>{{ t('Assistant') }}</span></button>
+            </fb-assistant>
+            {%- endif %}
             {%- if fb.user %}
             <a class="fb-nav__item fb-nav__item--small" href="{{ path('backend.help') }}">{{ icon('info', 'fb-icon fb-icon--small') }}<span>{{ t('Help') }}</span></a>
             {%- endif %}

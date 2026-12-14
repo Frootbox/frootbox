@@ -235,6 +235,27 @@
 </div>
 
 <div class="fb-design-sample">
+    <p class="fb-design-sample__title">{{ t('Assistant') }}</p>
+    {#- A conversation as an example; nothing goes to the AI here (decision 0432). -#}
+    <fb-assistant static labels="{{ {assistant: t('Assistant'), restart: t('New conversation'), message: t('Your message'), placeholder: t('E.g. Which pages have no description?'), send: t('Send'), confirm: t('Confirm: {name}'), run: t('Run'), decline: t('Decline'), undo: t('Undo'), searching: t('Searches for “{query}”'), runs: t('Runs {name}'), costs: t('Every answer costs and counts towards the monthly limit of the AI.')}|json_encode }}" sample="{{ {
+        messages: [
+            {role: 'user', parts: [{type: 'text', text: t('Rename the page about coffee to “Our coffee” and publish it.')}]},
+            {role: 'assistant', parts: [
+                {type: 'call', id: 's1', name: 'search_find', input: {q: 'coffee'}},
+                {type: 'call', id: 's2', name: 'page_update', input: {}},
+                {type: 'text', text: t('I renamed **Coffee** to **Our coffee**. Shall it go online now?')},
+                {type: 'call', id: 's3', name: 'page_publish', input: {ids: ['01J8Z3K7Q2']}},
+            ]},
+        ],
+        calls: {
+            s1: {id: 's1', name: 'search.find', action: false, input: {q: 'coffee'}, state: 'done'},
+            s2: {id: 's2', name: 'page.update', action: true, input: {}, state: 'done', entry: 1},
+            s3: {id: 's3', name: 'page.publish', action: true, confirm: true, input: {ids: ['01J8Z3K7Q2']}, state: 'confirm'},
+        },
+    }|json_encode }}"></fb-assistant>
+</div>
+
+<div class="fb-design-sample">
     <p class="fb-design-sample__title">{{ t('Empty state') }}</p>
     {{ ui.empty({icon: 'image', title: t('No media yet'), text: t('Upload images and files to use them on your pages.'), action: {label: t('Upload'), icon: 'plus'}}) }}
 </div>

@@ -13,6 +13,7 @@ use Frootbox\Backend\Security\Csrf;
 use Frootbox\Core\Action\AccessDeniedException;
 use Frootbox\Core\Action\CurrentContext;
 use Frootbox\Core\Action\Runner;
+use Frootbox\Core\Ai\ShowAiStatus;
 use Frootbox\Core\Auth\Actor;
 use Frootbox\Core\Auth\ActorType;
 use Frootbox\Core\Config\Config;
@@ -147,6 +148,7 @@ final class BackendView
             $this->head->html($csrf, null === $user ? null : substr($this->router->path('backend.action', ['name' => 'x']), 0, -1)),
             null === $user ? null : $this->protection(),
             null === $user || !$route instanceof Route ? null : HelpLink::find($this->runner, $this->router, 'screen:' . $route->name),
+            null !== $user && $this->assistant(),
         );
     }
 
@@ -160,6 +162,18 @@ final class BackendView
             return $this->runner->ask(new ShowProtection());
         } catch (AccessDeniedException) {
             return null;
+        }
+    }
+
+    /**
+     * Whether the AI is there for the user, for the assistant (decision 0432).
+     */
+    private function assistant(): bool
+    {
+        try {
+            return $this->runner->ask(new ShowAiStatus())->available;
+        } catch (AccessDeniedException) {
+            return false;
         }
     }
 

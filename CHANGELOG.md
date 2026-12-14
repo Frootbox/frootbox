@@ -44,6 +44,19 @@ backend's own templates, styles and scripts are not part of it.
   alternative text of the place, the panel Page the title and
   description for search engines. All of it shows only when `ai.status`
   says the AI is there for the person.
+- Backend: The assistant. **Assistant** in the sidebar opens a chat
+  with the AI that answers from the help, finds content and makes
+  changes with the rights of the person: every step stands in the chat,
+  a change with Undo, and actions that publish, delete or touch users,
+  roles, settings or extensions wait for Run or Decline. The
+  conversation stays across screens in the tab.
+- Core: `ai.chat`, one round of the assistant: it sends the
+  conversation to the model and returns its answer and the tools to
+  run, which the client runs as actions and queries of their own. The
+  query `action.find` finds actions and queries by words with their
+  input schema, also for MCP clients. The actions of the AI run
+  without a database transaction, so none holds the database while the
+  model thinks.
 - Core: The `text` of a suggestion of `ai.field-write` for a rich text
   is the HTML of the checked document, no longer the answer of the
   model.

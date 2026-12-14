@@ -37,6 +37,8 @@ final readonly class Frame
         public ?ProtectionStatus $protection = null,
         /** The help page about the screen, null for the overview (decision 0218) */
         public ?HelpLink $help = null,
+        /** Whether the assistant is there for the user: a provider ready and ai.use (decision 0432) */
+        public bool $assistant = false,
     ) {
         $this->direction = Direction::of($language)->value;
     }

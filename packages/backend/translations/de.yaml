@@ -2042,3 +2042,30 @@ Every suggestion costs, also one you discard. Nothing is saved until you apply i
 Suggestion of the AI: Vorschlag der KI
 Title and description by the AI: Titel und Beschreibung von der KI
 Suggested by the AI. Save to keep them.: Von der KI vorgeschlagen. Speichere, um sie zu behalten.
+
+# The assistant in the backend (decision 0432)
+Assistant: Assistent
+New conversation: Neues Gespräch
+Ask how something works, or say what to change. Changes land in drafts, you publish them.: Frag, wie etwas geht, oder sag, was sich ändern soll. Änderungen landen im Entwurf, veröffentlichen tust Du sie.
+Your message: Deine Nachricht
+"E.g. Which pages have no description?": "Zum Beispiel: Welche Seiten haben keine Beschreibung?"
+Thinking …: Denkt nach …
+The assistant could not answer. Try again.: Der Assistent konnte nicht antworten. Versuch es noch einmal.
+The assistant stopped after many steps. Write how it should go on.: Der Assistent hat nach vielen Schritten angehalten. Schreib, wie es weitergehen soll.
+The answer got too long and was cut.: Die Antwort wurde zu lang und ist abgeschnitten.
+The AI declined this request.: Die KI hat diese Anfrage abgelehnt.
+"Confirm: {name}": "Bestätigen: {name}"
+Run: Ausführen
+Decline: Ablehnen
+Declined: abgelehnt
+"Searches for “{query}”": "Sucht nach „{query}“"
+"Looks for tools: {query}": "Sucht Werkzeuge: {query}"
+Looks into the help: Schaut in die Hilfe
+Reads the help: Liest die Hilfe
+Reads the sitemap: Liest die Sitemap
+Runs {name}: Führt {name} aus
+Reads {name}: Liest {name}
+failed: fehlgeschlagen
+Every answer costs and counts towards the monthly limit of the AI.: Jede Antwort kostet und zählt zum Monatslimit der KI.
+Rename the page about coffee to “Our coffee” and publish it.: Benenne die Seite über Kaffee in „Unser Kaffee“ um und veröffentliche sie.
+I renamed **Coffee** to **Our coffee**. Shall it go online now?: Ich habe **Kaffee** in **Unser Kaffee** umbenannt. Soll sie jetzt online gehen?

@@ -391,4 +391,176 @@ import{LitElement as e,css as t,html as n,nothing as r,render as i,svg as a}from
                     ${!this.state.loading&&this.state.items.length<this.state.total?n`<div><button type="button" @click=${()=>this.load(this.state.page+1)}>${e.more}</button></div>`:r}
                 </div>
             </dialog>
-        `}};customElements.define(`fb-image-input`,Y);var He=0,X=class extends e{static properties={label:{}};constructor(){super(),this.label=``,this.unsaved=document.body?.dataset.fbUnsaved||`Not saved`,this.errors=document.body?.dataset.fbTabErrors||`Errors: {count}`,this.tabs=[],this.panels=[],this.bar=null,this.observer=new MutationObserver(e=>{e.some(e=>!this.bar?.contains(e.target))&&this.scheduleMarks()}),this.pending=!1,this.onReveal=this.onReveal.bind(this),this.onKey=this.onKey.bind(this)}createRenderRoot(){return this}connectedCallback(){super.connectedCallback(),this.build(),this.addEventListener(`fb-reveal`,this.onReveal),this.observer.observe(this,{subtree:!0,childList:!0,attributes:!0,attributeFilter:[`data-fb-changed`,`aria-invalid`]})}disconnectedCallback(){this.observer.disconnect(),this.removeEventListener(`fb-reveal`,this.onReveal),super.disconnectedCallback()}build(){if(this.bar)return;let e=[...this.children].filter(e=>e.tagName===`SECTION`&&e.id||e.tagName===`A`&&e.hasAttribute(`href`)),t=`fb-tab-panels-${++He}`;this.bar=document.createElement(`div`),this.bar.className=`fb-tabs fb-tab-panels__bar`,this.bar.setAttribute(`role`,`tablist`),this.label&&this.bar.setAttribute(`aria-label`,this.label),this.panels=e.map(e=>e.tagName===`SECTION`?e:null),this.tabs=e.map((e,n)=>e.tagName===`SECTION`?this.panelTab(e,`${t}-${n}`,n):this.linkTab(e)),this.bar.append(...this.tabs),this.bar.addEventListener(`keydown`,this.onKey),this.prepend(this.bar);let n=this.panels.findIndex(e=>e&&`#`+e.id===window.location.hash),r=this.panels.findIndex(e=>e!==null);this.tabs.forEach(e=>{e.tabIndex=-1}),r<0?this.tabs[0]&&(this.tabs[0].tabIndex=0):(this.select(n>=0?n:r,{address:!1}),this.marks())}panelTab(e,t,n){let r=e.querySelector(`:scope > :is(h2, h3, h4)`),i=r?.textContent.trim()||e.id,a=document.createElement(`button`);a.type=`button`,a.className=`fb-tabs__tab`,a.id=t,a.setAttribute(`role`,`tab`),a.setAttribute(`aria-controls`,e.id);let o=r?.querySelector(`.fb-icon`);o&&a.append(o.cloneNode(!0));let s=document.createElement(`span`);s.textContent=i,a.append(s),this.count(a,e);let c=document.createElement(`span`);c.className=`fb-tabs__dot`,c.hidden=!0;let l=document.createElement(`span`);l.className=`fb-tabs__errors`,l.hidden=!0,l.setAttribute(`aria-hidden`,`true`);let u=document.createElement(`span`);return u.className=`fb-tabs__state`,u.id=`${a.id}-state`,u.hidden=!0,a.append(c,l,u),a.addEventListener(`click`,()=>this.select(n)),r?.classList.add(`fb-visually-hidden`),e.setAttribute(`role`,`tabpanel`),e.setAttribute(`aria-labelledby`,a.id),e.dataset.fbPanel=i,a}linkTab(e){return e.classList.add(`fb-tabs__tab`),e.setAttribute(`role`,`tab`),e.setAttribute(`aria-selected`,`false`),e.addEventListener(`keydown`,t=>{t.key===` `&&(t.preventDefault(),e.click())}),e.querySelector(`.fb-tabs__count`)||this.count(e,e),e}count(e,t){if(t.dataset.count===void 0||t.dataset.count===``)return;let n=document.createElement(`span`);n.className=`fb-tabs__count`,n.textContent=t.dataset.count,e.append(n)}select(e,{focus:t=!1,address:n=!0}={}){let r=this.panels[e];if(!r)return;this.tabs.forEach((t,n)=>{let r=n===e;t.setAttribute(`aria-selected`,r?`true`:`false`),t.tabIndex=r?0:-1,this.panels[n]&&(this.panels[n].hidden=!r)});let i=this.tabs[e];this.bar.scrollLeft=Math.max(0,Math.min(this.bar.scrollLeft,i.offsetLeft),i.offsetLeft+i.offsetWidth-this.bar.clientWidth),t&&i.focus(),n&&window.location.hash!==`#`+r.id&&window.history.replaceState(window.history.state,``,`#`+r.id);for(let e of document.querySelectorAll(`a[data-fb-keeps-tab]`))e.href=e.href.split(`#`)[0]+`#`+r.id;this.dispatchEvent(new CustomEvent(`fb-tab-change`,{detail:{id:r.id},bubbles:!0}))}onKey(e){let t=this.tabs.indexOf(e.target);if(t<0||e.altKey||e.ctrlKey||e.metaKey)return;let n=getComputedStyle(this).direction===`rtl`?1:-1,r={ArrowLeft:t+n,ArrowRight:t-n,Home:0,End:this.tabs.length-1}[e.key];if(r===void 0)return;e.preventDefault();let i=(r+this.tabs.length)%this.tabs.length;this.panels[i]?this.select(i,{focus:!0}):this.tabs[i].focus()}onReveal(e){let t=this.panels.findIndex(t=>t?.contains(e.target));t>=0&&this.panels[t].hidden&&this.select(t)}scheduleMarks(){this.pending||(this.pending=!0,queueMicrotask(()=>{this.pending=!1,this.marks()}))}marks(){this.panels.forEach((e,t)=>{if(!e)return;let n=this.tabs[t],r=e.querySelectorAll(`[aria-invalid="true"]`).length,i=r===0&&e.querySelector(`[data-fb-changed]`)!==null,a=n.querySelector(`.fb-tabs__errors`),o=n.querySelector(`.fb-tabs__state`),s=r>0?this.errors.replace(`{count}`,String(r)):i?this.unsaved:``;a.hidden=r===0,n.querySelector(`.fb-tabs__dot`).hidden=!i,n.toggleAttribute(`data-invalid`,r>0),a.textContent!==String(r)&&(a.textContent=String(r)),o.textContent!==s&&(o.textContent=s),s===``?n.removeAttribute(`aria-describedby`):n.getAttribute(`aria-describedby`)!==o.id&&n.setAttribute(`aria-describedby`,o.id)})}};customElements.define(`fb-tab-panels`,X);var Z=`.fb-dropdown__item:not([aria-disabled="true"])`,Q=8,$=class extends HTMLElement{connectedCallback(){this.addEventListener(`toggle`,this.onToggle,!0),this.addEventListener(`keydown`,this.onKeydown),this.addEventListener(`click`,this.onClick),this.menu?.matches(`:popover-open`)&&this.onToggle({target:this.menu,newState:`open`})}disconnectedCallback(){this.unwatch()}get button(){return this.querySelector(`[popovertarget]`)}get menu(){return this.querySelector(`.fb-dropdown__menu`)}onToggle=e=>{let t=this.menu;if(e.target!==t)return;let n=e.newState===`open`;this.button?.setAttribute(`aria-expanded`,String(n)),n?(this.place(t),t.querySelector(Z)?.focus({preventScroll:!0}),this.watch()):this.unwatch()};onClick=e=>{e.target instanceof Element&&e.target.closest(Z)&&setTimeout(()=>this.hide())};onKeydown=e=>{let t=this.menu;if(!t?.matches(`:popover-open`)||!t.contains(e.target))return;let n=[...t.querySelectorAll(Z)],r=n.indexOf(document.activeElement),i=null;switch(e.key){case`ArrowDown`:i=n[(r+1)%n.length];break;case`ArrowUp`:i=n[(r-1+n.length)%n.length];break;case`Home`:i=n[0];break;case`End`:i=n.at(-1);break;case`Tab`:this.hide(),this.button?.focus();return;default:return}e.preventDefault(),i?.focus()};place(e){let t=this.button;if(!t)return;let n=t.getBoundingClientRect(),r=getComputedStyle(this).direction===`rtl`,i=e.offsetWidth,a=e.offsetHeight,o=r?n.left:n.right-i,s=n.bottom;o=Math.max(Q,Math.min(o,window.innerWidth-i-Q)),s+a>window.innerHeight-Q&&n.top-a>Q&&(s=n.top-a-Q),e.style.top=`${s}px`,e.style.left=`${o}px`,this.placedAt={top:n.top,left:n.left}}hide(){let e=this.menu;e?.matches(`:popover-open`)&&e.hidePopover()}close=()=>this.hide();follow=()=>{let e=this.button?.getBoundingClientRect();(!e||!this.placedAt||Math.abs(e.top-this.placedAt.top)>1||Math.abs(e.left-this.placedAt.left)>1)&&this.hide()};watch(){window.addEventListener(`scroll`,this.follow,{capture:!0,passive:!0}),window.addEventListener(`resize`,this.close,{passive:!0})}unwatch(){window.removeEventListener(`scroll`,this.follow,{capture:!0}),window.removeEventListener(`resize`,this.close)}};customElements.define(`fb-dropdown`,$);export{F as DOCUMENT_TYPES,$ as Dropdown,U as Focus,w as Form,K as Help,N as IMAGE_TYPES,Y as ImageInput,O as Navigation,J as RichTextInput,W as Search,X as TabPanels,u as ThemeSwitch,E as Tree,D as TreeFilter,V as Upload,P as VIDEO_TYPES,xe as bindCopies,be as bindFills,_e as bindSlugs,C as formInput,he as generatePasswords,le as guardUnsaved,ye as localTimes,G as proseStyles,k as randomPassword,f as refresh,d as runAction,z as sendUpload,ue as showPendingToast,g as showToast,j as slugify,B as uploadMedium};
+        `}};customElements.define(`fb-image-input`,Y);var He=0,X=class extends e{static properties={label:{}};constructor(){super(),this.label=``,this.unsaved=document.body?.dataset.fbUnsaved||`Not saved`,this.errors=document.body?.dataset.fbTabErrors||`Errors: {count}`,this.tabs=[],this.panels=[],this.bar=null,this.observer=new MutationObserver(e=>{e.some(e=>!this.bar?.contains(e.target))&&this.scheduleMarks()}),this.pending=!1,this.onReveal=this.onReveal.bind(this),this.onKey=this.onKey.bind(this)}createRenderRoot(){return this}connectedCallback(){super.connectedCallback(),this.build(),this.addEventListener(`fb-reveal`,this.onReveal),this.observer.observe(this,{subtree:!0,childList:!0,attributes:!0,attributeFilter:[`data-fb-changed`,`aria-invalid`]})}disconnectedCallback(){this.observer.disconnect(),this.removeEventListener(`fb-reveal`,this.onReveal),super.disconnectedCallback()}build(){if(this.bar)return;let e=[...this.children].filter(e=>e.tagName===`SECTION`&&e.id||e.tagName===`A`&&e.hasAttribute(`href`)),t=`fb-tab-panels-${++He}`;this.bar=document.createElement(`div`),this.bar.className=`fb-tabs fb-tab-panels__bar`,this.bar.setAttribute(`role`,`tablist`),this.label&&this.bar.setAttribute(`aria-label`,this.label),this.panels=e.map(e=>e.tagName===`SECTION`?e:null),this.tabs=e.map((e,n)=>e.tagName===`SECTION`?this.panelTab(e,`${t}-${n}`,n):this.linkTab(e)),this.bar.append(...this.tabs),this.bar.addEventListener(`keydown`,this.onKey),this.prepend(this.bar);let n=this.panels.findIndex(e=>e&&`#`+e.id===window.location.hash),r=this.panels.findIndex(e=>e!==null);this.tabs.forEach(e=>{e.tabIndex=-1}),r<0?this.tabs[0]&&(this.tabs[0].tabIndex=0):(this.select(n>=0?n:r,{address:!1}),this.marks())}panelTab(e,t,n){let r=e.querySelector(`:scope > :is(h2, h3, h4)`),i=r?.textContent.trim()||e.id,a=document.createElement(`button`);a.type=`button`,a.className=`fb-tabs__tab`,a.id=t,a.setAttribute(`role`,`tab`),a.setAttribute(`aria-controls`,e.id);let o=r?.querySelector(`.fb-icon`);o&&a.append(o.cloneNode(!0));let s=document.createElement(`span`);s.textContent=i,a.append(s),this.count(a,e);let c=document.createElement(`span`);c.className=`fb-tabs__dot`,c.hidden=!0;let l=document.createElement(`span`);l.className=`fb-tabs__errors`,l.hidden=!0,l.setAttribute(`aria-hidden`,`true`);let u=document.createElement(`span`);return u.className=`fb-tabs__state`,u.id=`${a.id}-state`,u.hidden=!0,a.append(c,l,u),a.addEventListener(`click`,()=>this.select(n)),r?.classList.add(`fb-visually-hidden`),e.setAttribute(`role`,`tabpanel`),e.setAttribute(`aria-labelledby`,a.id),e.dataset.fbPanel=i,a}linkTab(e){return e.classList.add(`fb-tabs__tab`),e.setAttribute(`role`,`tab`),e.setAttribute(`aria-selected`,`false`),e.addEventListener(`keydown`,t=>{t.key===` `&&(t.preventDefault(),e.click())}),e.querySelector(`.fb-tabs__count`)||this.count(e,e),e}count(e,t){if(t.dataset.count===void 0||t.dataset.count===``)return;let n=document.createElement(`span`);n.className=`fb-tabs__count`,n.textContent=t.dataset.count,e.append(n)}select(e,{focus:t=!1,address:n=!0}={}){let r=this.panels[e];if(!r)return;this.tabs.forEach((t,n)=>{let r=n===e;t.setAttribute(`aria-selected`,r?`true`:`false`),t.tabIndex=r?0:-1,this.panels[n]&&(this.panels[n].hidden=!r)});let i=this.tabs[e];this.bar.scrollLeft=Math.max(0,Math.min(this.bar.scrollLeft,i.offsetLeft),i.offsetLeft+i.offsetWidth-this.bar.clientWidth),t&&i.focus(),n&&window.location.hash!==`#`+r.id&&window.history.replaceState(window.history.state,``,`#`+r.id);for(let e of document.querySelectorAll(`a[data-fb-keeps-tab]`))e.href=e.href.split(`#`)[0]+`#`+r.id;this.dispatchEvent(new CustomEvent(`fb-tab-change`,{detail:{id:r.id},bubbles:!0}))}onKey(e){let t=this.tabs.indexOf(e.target);if(t<0||e.altKey||e.ctrlKey||e.metaKey)return;let n=getComputedStyle(this).direction===`rtl`?1:-1,r={ArrowLeft:t+n,ArrowRight:t-n,Home:0,End:this.tabs.length-1}[e.key];if(r===void 0)return;e.preventDefault();let i=(r+this.tabs.length)%this.tabs.length;this.panels[i]?this.select(i,{focus:!0}):this.tabs[i].focus()}onReveal(e){let t=this.panels.findIndex(t=>t?.contains(e.target));t>=0&&this.panels[t].hidden&&this.select(t)}scheduleMarks(){this.pending||(this.pending=!0,queueMicrotask(()=>{this.pending=!1,this.marks()}))}marks(){this.panels.forEach((e,t)=>{if(!e)return;let n=this.tabs[t],r=e.querySelectorAll(`[aria-invalid="true"]`).length,i=r===0&&e.querySelector(`[data-fb-changed]`)!==null,a=n.querySelector(`.fb-tabs__errors`),o=n.querySelector(`.fb-tabs__state`),s=r>0?this.errors.replace(`{count}`,String(r)):i?this.unsaved:``;a.hidden=r===0,n.querySelector(`.fb-tabs__dot`).hidden=!i,n.toggleAttribute(`data-invalid`,r>0),a.textContent!==String(r)&&(a.textContent=String(r)),o.textContent!==s&&(o.textContent=s),s===``?n.removeAttribute(`aria-describedby`):n.getAttribute(`aria-describedby`)!==o.id&&n.setAttribute(`aria-describedby`,o.id)})}};customElements.define(`fb-tab-panels`,X);var Z=`.fb-dropdown__item:not([aria-disabled="true"])`,Q=8,Ue=class extends HTMLElement{connectedCallback(){this.addEventListener(`toggle`,this.onToggle,!0),this.addEventListener(`keydown`,this.onKeydown),this.addEventListener(`click`,this.onClick),this.menu?.matches(`:popover-open`)&&this.onToggle({target:this.menu,newState:`open`})}disconnectedCallback(){this.unwatch()}get button(){return this.querySelector(`[popovertarget]`)}get menu(){return this.querySelector(`.fb-dropdown__menu`)}onToggle=e=>{let t=this.menu;if(e.target!==t)return;let n=e.newState===`open`;this.button?.setAttribute(`aria-expanded`,String(n)),n?(this.place(t),t.querySelector(Z)?.focus({preventScroll:!0}),this.watch()):this.unwatch()};onClick=e=>{e.target instanceof Element&&e.target.closest(Z)&&setTimeout(()=>this.hide())};onKeydown=e=>{let t=this.menu;if(!t?.matches(`:popover-open`)||!t.contains(e.target))return;let n=[...t.querySelectorAll(Z)],r=n.indexOf(document.activeElement),i=null;switch(e.key){case`ArrowDown`:i=n[(r+1)%n.length];break;case`ArrowUp`:i=n[(r-1+n.length)%n.length];break;case`Home`:i=n[0];break;case`End`:i=n.at(-1);break;case`Tab`:this.hide(),this.button?.focus();return;default:return}e.preventDefault(),i?.focus()};place(e){let t=this.button;if(!t)return;let n=t.getBoundingClientRect(),r=getComputedStyle(this).direction===`rtl`,i=e.offsetWidth,a=e.offsetHeight,o=r?n.left:n.right-i,s=n.bottom;o=Math.max(Q,Math.min(o,window.innerWidth-i-Q)),s+a>window.innerHeight-Q&&n.top-a>Q&&(s=n.top-a-Q),e.style.top=`${s}px`,e.style.left=`${o}px`,this.placedAt={top:n.top,left:n.left}}hide(){let e=this.menu;e?.matches(`:popover-open`)&&e.hidePopover()}close=()=>this.hide();follow=()=>{let e=this.button?.getBoundingClientRect();(!e||!this.placedAt||Math.abs(e.top-this.placedAt.top)>1||Math.abs(e.left-this.placedAt.left)>1)&&this.hide()};watch(){window.addEventListener(`scroll`,this.follow,{capture:!0,passive:!0}),window.addEventListener(`resize`,this.close,{passive:!0})}unwatch(){window.removeEventListener(`scroll`,this.follow,{capture:!0}),window.removeEventListener(`resize`,this.close)}};customElements.define(`fb-dropdown`,Ue);var We={assistant:`Assistant`,close:`Close`,restart:`New conversation`,intro:`Ask how something works, or say what to change. Changes land in drafts, you publish them.`,message:`Your message`,placeholder:`E.g. Which pages have no description?`,send:`Send`,thinking:`Thinking …`,failed:`The assistant could not answer. Try again.`,tooMany:`The assistant stopped after many steps. Write how it should go on.`,tooLong:`The answer got too long and was cut.`,refused:`The AI declined this request.`,confirm:`Confirm: {name}`,run:`Run`,decline:`Decline`,declined:`Declined`,undo:`Undo`,undone:`Undone`,searching:`Searches for “{query}”`,finding:`Looks for tools: {query}`,helpList:`Looks into the help`,helpShow:`Reads the help`,tree:`Reads the sitemap`,runs:`Runs {name}`,reads:`Reads {name}`,error:`failed`,costs:`Every answer costs and counts towards the monthly limit of the AI.`},Ge=25,Ke=3e4,qe=`fb-assistant`,Je=`The person declined to run this. Do not try it again unless they ask.`,Ye=`This tool does not exist or the person may not run it. Find tools with action_find.`;function Xe(e){let t=e=>e.replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/"/g,`&quot;`),n=e=>t(e).replace(/`([^`]+)`/g,`<code>$1</code>`).replace(/\*\*([^*]+)\*\*/g,`<strong>$1</strong>`).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(e,t,n)=>/^(https?:\/\/|\/(?!\/))/i.test(n.replace(/&amp;/g,`&`))?`<a href="${n}">${t}</a>`:t),r=[],i=null;for(let t of String(e).split(`
+`)){let e=t.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)$/);if(e){let t=e[1]?`ol`:`ul`;i&&i.tag===t||(i={tag:t,items:[]},r.push(i)),i.items.push(n(e[2]));continue}i=null;let a=t.match(/^#{1,6}\s+(.*)$/);a?r.push({tag:`p`,text:`<strong>${n(a[1])}</strong>`}):t.trim()===``?r.push(null):r.length>0&&r[r.length-1]?.tag===`p`&&!r[r.length-1].heading?r[r.length-1].text+=`<br>`+n(t):r.push({tag:`p`,text:n(t)})}return r.filter(Boolean).map(e=>e.items?`<${e.tag}>${e.items.map(e=>`<li>${e}</li>`).join(``)}</${e.tag}>`:`<p>${e.text}</p>`).join(``)}function Ze(e,t=``,n=new URLSearchParams){for(let[r,i]of Object.entries(e??{})){let a=t?`${t}[${Array.isArray(e)?``:r}]`:r;i!=null&&(typeof i==`object`?Ze(i,a,n):n.append(a,typeof i==`boolean`?i?`true`:`false`:String(i)))}return n}var $=class extends e{static properties={queries:{},labels:{type:Object},static:{type:Boolean},sample:{type:Object},messages:{state:!0},calls:{state:!0},busy:{state:!0},problem:{state:!0}};static styles=[G,t`
+        :host { display: contents; }
+
+        dialog {
+            position: fixed;
+            inset: 0 0 0 auto;
+            width: min(calc(var(--fb-size-dialog) * 0.8), 100%);
+            max-width: 100%;
+            height: 100%;
+            max-height: 100%;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-inline-start: var(--fb-size-border) solid var(--fb-border);
+            background: var(--fb-surface);
+            color: var(--fb-text);
+            font-family: var(--fb-font-family);
+            font-size: var(--fb-text-base);
+            box-shadow: var(--fb-shadow-lg);
+        }
+
+        :host(:dir(rtl)) dialog { inset: 0 auto 0 0; }
+
+        dialog[open], .static { display: flex; flex-direction: column; }
+
+        .static {
+            max-width: calc(var(--fb-size-dialog) * 0.8);
+            border: var(--fb-size-border) solid var(--fb-border);
+            border-radius: var(--fb-radius-md);
+            background: var(--fb-surface);
+            color: var(--fb-text);
+        }
+
+        dialog::backdrop { background: var(--fb-backdrop); }
+
+        header {
+            display: flex;
+            gap: var(--fb-space-2);
+            align-items: center;
+            padding: var(--fb-space-3) var(--fb-space-4) var(--fb-space-3) var(--fb-space-6);
+            border-bottom: var(--fb-size-border) solid var(--fb-border);
+        }
+
+        h2 { flex: 1; margin: 0; font-size: var(--fb-text-xl); font-weight: var(--fb-weight-bold); line-height: var(--fb-leading-snug); }
+
+        .log { display: flex; flex: 1; flex-direction: column; gap: var(--fb-space-3); min-height: 0; padding: var(--fb-space-4) var(--fb-space-6); overflow-y: auto; }
+
+        .intro, .hint { margin: 0; color: var(--fb-text-muted); font-size: var(--fb-text-sm); }
+
+        .user {
+            align-self: flex-end;
+            max-width: 85%;
+            margin: 0;
+            padding: var(--fb-space-2) var(--fb-space-3);
+            border-radius: var(--fb-radius-md);
+            background: var(--fb-accent-soft);
+            white-space: pre-wrap;
+        }
+
+        .step { display: flex; gap: var(--fb-space-2); align-items: center; margin: 0; color: var(--fb-text-muted); font-size: var(--fb-text-sm); }
+
+        .step--failed { color: var(--fb-danger-text); }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            gap: var(--fb-space-2);
+            padding: var(--fb-space-3);
+            border: var(--fb-size-border) solid var(--fb-warning-border);
+            border-radius: var(--fb-radius-md);
+            background: var(--fb-warning-bg);
+            color: var(--fb-warning-text);
+        }
+
+        .card p { margin: 0; font-weight: var(--fb-weight-semibold); }
+
+        .card dl { display: grid; grid-template-columns: auto 1fr; gap: var(--fb-space-1) var(--fb-space-3); margin: 0; font-size: var(--fb-text-sm); }
+
+        .card dt { font-weight: var(--fb-weight-medium); }
+
+        .card dd { margin: 0; overflow-wrap: anywhere; }
+
+        .actions { display: flex; gap: var(--fb-space-2); }
+
+        .status, .alert { margin: 0; font-size: var(--fb-text-sm); }
+
+        .alert { color: var(--fb-danger-text); }
+
+        form { display: flex; flex-direction: column; gap: var(--fb-space-2); padding: var(--fb-space-3) var(--fb-space-6) var(--fb-space-4); border-top: var(--fb-size-border) solid var(--fb-border); }
+
+        label { font-size: var(--fb-text-sm); font-weight: var(--fb-weight-medium); }
+
+        textarea {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: calc(var(--fb-size-control) * 2);
+            padding: var(--fb-space-2) var(--fb-space-3);
+            border: var(--fb-size-border) solid var(--fb-border-strong);
+            border-radius: var(--fb-radius-md);
+            background: var(--fb-surface);
+            color: var(--fb-text);
+            font: inherit;
+            resize: vertical;
+        }
+
+        .row { display: flex; gap: var(--fb-space-2); align-items: center; justify-content: space-between; }
+
+        button {
+            min-height: var(--fb-size-control-sm);
+            padding: 0 var(--fb-space-3);
+            border: var(--fb-size-border) solid var(--fb-border);
+            border-radius: var(--fb-radius-sm);
+            background: var(--fb-surface);
+            color: var(--fb-text);
+            font: inherit;
+            font-size: var(--fb-text-sm);
+            cursor: pointer;
+        }
+
+        button:hover { background: var(--fb-surface-2); }
+
+        button.primary { border-color: var(--fb-accent); background: var(--fb-accent); color: var(--fb-on-accent); }
+
+        button.primary:hover { background: var(--fb-accent-hover); }
+
+        button:disabled { cursor: default; opacity: 0.6; }
+
+        button.link { min-height: auto; padding: 0; border: 0; background: none; color: var(--fb-accent-text); text-decoration: underline; }
+
+        button:focus-visible, textarea:focus-visible, a:focus-visible { outline: var(--fb-size-focus) solid var(--fb-focus); outline-offset: var(--fb-size-focus-offset); }
+    `];constructor(){super(),this.queries=``,this.labels={},this.messages=[],this.calls={},this.busy=!1,this.problem=null,this.rounds=0,this.static=!1,this.sample=null}get text(){return{...We,...this.labels}}say(e,t={}){return String(this.text[e]??e).replace(/\{(\w+)\}/g,(e,n)=>t[n]??e)}connectedCallback(){if(super.connectedCallback(),this.static)this.messages=this.sample?.messages??[],this.calls=this.sample?.calls??{};else try{let e=JSON.parse(sessionStorage.getItem(qe)??`null`);e&&Array.isArray(e.messages)&&(this.messages=e.messages,this.calls=e.calls??{},this.reopen=e.open===!0)}catch{}}firstUpdated(){this.reopen&&(this.store(),this.open())}store(e=!1){if(!this.static)try{sessionStorage.setItem(qe,JSON.stringify({messages:this.messages,calls:this.calls,open:e}))}catch{}}get dialog(){return this.renderRoot?.querySelector(`dialog`)}async open(){await this.updateComplete,this.dialog.open||this.dialog.showModal(),this.scrollDown(),this.renderRoot.querySelector(`textarea`)?.focus()}close(){this.dialog?.close(),this.store(!1)}restart(){this.messages=[],this.calls={},this.problem=null,this.store(),this.renderRoot.querySelector(`textarea`)?.focus()}onTrigger(e){e.composedPath().some(e=>e instanceof HTMLButtonElement||e instanceof HTMLAnchorElement)&&(e.preventDefault(),this.open())}onKey(e){e.key===`Escape`&&(e.preventDefault(),e.stopPropagation(),this.close())}onInputKey(e){e.key===`Enter`&&!e.shiftKey&&!e.isComposing&&(e.preventDefault(),this.renderRoot.querySelector(`form`).requestSubmit())}onLogClick(e){let t=e.composedPath().find(e=>e instanceof HTMLAnchorElement);t&&new URL(t.href,location.href).origin===location.origin&&this.store(!0)}async submit(e){e.preventDefault();let t=this.renderRoot.querySelector(`textarea`),n=t.value.trim();n===``||this.busy||this.static||(t.value=``,this.rounds=0,this.problem=null,this.messages=[...this.messages,{role:`user`,parts:[{type:`text`,text:n}]}],this.store(),await this.round())}async round(){if(++this.rounds>Ge){this.problem=this.say(`tooMany`);return}this.busy=!0,this.scrollDown();let e=await this.request(`POST`,this.action(`ai.chat`),{messages:this.messages});if(this.busy=!1,!e.ok){this.problem=e.detail??this.say(`failed`),this.scrollDown();return}let t=e.data;this.messages=[...this.messages,t.message];for(let e of t.calls)this.calls={...this.calls,[e.id]:{...e,state:`waiting`}};t.stop===`limit`?this.problem=this.say(`tooLong`):t.stop===`refused`&&(this.problem=this.say(`refused`)),this.store(),this.scrollDown(),await this.runCalls(t.calls.map(e=>e.id))}async runCalls(e){for(let t of e){let e=this.calls[t];e.state===`waiting`&&(e.name===null?this.finish(t,{content:Ye,error:!0,state:`failed`}):e.confirm?this.finish(t,{state:`confirm`}):await this.run(t))}await this.next(e)}async next(e=this.lastCalls()){e.length===0||e.some(e=>!(`content`in this.calls[e]))?this.store():(this.messages=[...this.messages,{role:`user`,parts:e.map(e=>({type:`result`,call:e,content:this.calls[e].content,error:this.calls[e].error}))}],this.store(),await this.round())}lastCalls(){let e=this.messages[this.messages.length-1];return e?.role===`assistant`?e.parts.filter(e=>e.type===`call`).map(e=>e.id):[]}async run(e){let t=this.calls[e];this.finish(e,{state:`running`});let n=t.action?await this.request(`POST`,this.action(t.name),t.input):await this.request(`GET`,this.queries+t.name+`?`+Ze(t.input));if(n.ok)this.finish(e,{content:JSON.stringify({data:n.data}).slice(0,Ke),error:!1,state:`done`,entry:n.entry??null});else{let t=n.errors&&typeof n.errors==`object`?Object.entries(n.errors).map(([e,t])=>`${e}: ${t}`).join(`
+`):``;this.finish(e,{content:[n.detail??this.say(`failed`),t].filter(Boolean).join(`
+`),error:!0,state:`failed`})}}async decide(e,t){this.static||(t?await this.run(e):this.finish(e,{content:Je,error:!0,state:`declined`}),await this.next())}async undo(e){if(this.static)return;let t=await this.request(`POST`,this.action(`action.undo`),{id:this.calls[e].entry},!1);t.ok?(this.finish(e,{undone:!0}),this.store()):this.problem=t.detail??this.say(`failed`)}finish(e,t){this.calls={...this.calls,[e]:{...this.calls[e],...t}}}action(e){return document.querySelector(`meta[name="fb-actions"]`)?.content+e}async request(e,t,n=null,r=!0){let i={Accept:`application/json`,"X-CSRF-Token":document.querySelector(`meta[name="fb-csrf"]`)?.content??``};r&&(i[`Frootbox-Channel`]=`ai`),e===`POST`&&(i[`Content-Type`]=`application/json`);try{let r=await fetch(t,{method:e,headers:i,credentials:`same-origin`,body:e===`POST`?JSON.stringify(n??{}):void 0}),a=await r.json().catch(()=>null);return r.ok?{ok:!0,data:a?.data??null,entry:a?.entry??null}:{ok:!1,detail:a?.detail??null,errors:a?.errors??null}}catch{return{ok:!1,detail:null}}}async scrollDown(){await this.updateComplete;let e=this.renderRoot.querySelector(`.log`);e&&(e.scrollTop=e.scrollHeight)}describe(e){let t=e.input??{};switch(e.name){case`search.find`:return this.say(`searching`,{query:t.query??t.q??``});case`action.find`:return this.say(`finding`,{query:t.query??``});case`help.list`:return this.say(`helpList`);case`help.show`:return this.say(`helpShow`);case`page.tree`:return this.say(`tree`);default:return this.say(e.action?`runs`:`reads`,{name:e.name??e.tool})}}renderCall(e){if(e.state===`confirm`)return n`
+                <div class="card" role="group" aria-label=${this.say(`confirm`,{name:e.name})}>
+                    <p>${this.say(`confirm`,{name:e.name})}</p>
+                    ${Object.keys(e.input??{}).length>0?n`<dl>${Object.entries(e.input).map(([e,t])=>n`<dt>${e}</dt><dd>${typeof t==`object`?JSON.stringify(t):String(t)}</dd>`)}</dl>`:r}
+                    <div class="actions">
+                        <button class="primary" type="button" @click=${()=>this.decide(e.id,!0)}>${this.say(`run`)}</button>
+                        <button type="button" @click=${()=>this.decide(e.id,!1)}>${this.say(`decline`)}</button>
+                    </div>
+                </div>
+            `;let t=e.state===`failed`;return n`
+            <p class="step ${t?`step--failed`:``}">
+                <span>${this.describe(e)}${e.state===`running`?` …`:``}${t?` (${this.say(`error`)})`:``}${e.state===`declined`?` (${this.say(`declined`)})`:``}</span>
+                ${e.entry&&!e.undone?n`<button class="link" type="button" @click=${()=>this.undo(e.id)}>${this.say(`undo`)}</button>`:r}
+                ${e.undone?n`<span>(${this.say(`undone`)})</span>`:r}
+            </p>
+        `}renderMessage(e){if(e.role===`user`){let t=e.parts.filter(e=>e.type===`text`).map(e=>e.text).join(`
+`);return t?n`<p class="user">${t}</p>`:r}return e.parts.map(e=>e.type===`text`&&e.text.trim()!==``?n`<div class="prose" .innerHTML=${Xe(e.text)}></div>`:e.type===`call`&&this.calls[e.id]?this.renderCall(this.calls[e.id]):r)}panel(){let e=this.text;return n`
+            <header>
+                <h2 id="title">${e.assistant}</h2>
+                ${this.messages.length>0?n`<button type="button" @click=${this.restart} ?disabled=${this.busy}>${e.restart}</button>`:r}
+                ${this.static?r:n`<button type="button" @click=${this.close}>${e.close}</button>`}
+            </header>
+            <div class="log" @click=${this.onLogClick} aria-live="polite">
+                ${this.messages.length===0?n`<p class="intro">${e.intro}</p>`:r}
+                ${this.messages.map(e=>this.renderMessage(e))}
+                ${this.busy?n`<p class="status" role="status">${e.thinking}</p>`:r}
+                ${this.problem?n`<p class="alert" role="alert">${this.problem}</p>`:r}
+            </div>
+            <form @submit=${this.submit}>
+                <label for="message">${e.message}</label>
+                <textarea id="message" rows="2" placeholder=${e.placeholder} @keydown=${this.onInputKey}></textarea>
+                <div class="row">
+                    <p class="hint">${e.costs}</p>
+                    <button class="primary" type="submit" ?disabled=${this.busy}>${e.send}</button>
+                </div>
+            </form>
+        `}render(){return this.static?n`<section class="static" aria-labelledby="title">${this.panel()}</section>`:n`
+            <slot @click=${this.onTrigger}></slot>
+            <dialog aria-labelledby="title" @keydown=${this.onKey} @close=${()=>this.store(!1)}>${this.panel()}</dialog>
+        `}};customElements.define(`fb-assistant`,$);export{$ as Assistant,F as DOCUMENT_TYPES,Ue as Dropdown,U as Focus,w as Form,K as Help,N as IMAGE_TYPES,Y as ImageInput,O as Navigation,J as RichTextInput,W as Search,X as TabPanels,u as ThemeSwitch,E as Tree,D as TreeFilter,V as Upload,P as VIDEO_TYPES,xe as bindCopies,be as bindFills,_e as bindSlugs,C as formInput,he as generatePasswords,le as guardUnsaved,ye as localTimes,Xe as markdown,G as proseStyles,k as randomPassword,f as refresh,d as runAction,z as sendUpload,ue as showPendingToast,g as showToast,j as slugify,B as uploadMedium};

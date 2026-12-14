@@ -1,6 +1,6 @@
 ---
 title: AI
-about: [screen:backend.ai, action:ai.test, query:ai.usage, query:ai.status]
+about: [screen:backend.ai, action:ai.test, query:ai.usage, query:ai.status, action:ai.chat]
 permission: ai.usage
 order: 127
 ---
@@ -39,6 +39,22 @@ suggests; nothing is saved until you apply it.
 - **Title and description by the AI** in the panel **Page**: from the
   text of the draft; **Save** keeps them.
 
+## The assistant
+
+**Assistant** in the sidebar opens a chat. Ask how something works, or
+say what to change, e.g. "Which pages have no description?" or "Rename
+the page Team to Our team".
+
+- It answers questions about using the backend from this help and
+  finds content through the search and the sitemap.
+- It acts with your rights. Every step stands in the chat, a change
+  with **Undo** and in the log on the channel AI.
+- Changes land in drafts. Before it publishes, deletes or changes
+  anything about users, roles, settings or extensions, it asks with
+  **Run** and **Decline**.
+- The conversation stays while you move between screens, until you
+  close the tab or choose **New conversation**. It is not saved.
+
 ## Costs
 
 Each request counts with its tokens and the prices of its model, by
@@ -52,5 +68,7 @@ module of the provider, or from `config/app.yaml` for an own contract.
 ## Privacy
 
 Only what a feature sends goes to the provider, e.g. the text you work
-on, never the whole website. Name the provider as a processor in your
+on, never the whole website. For the assistant that is the
+conversation and the results of the steps it runs, so also content it
+reads. Name the provider as a processor in your
 privacy policy.

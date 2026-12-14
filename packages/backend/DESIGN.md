@@ -601,6 +601,32 @@ of `--fb-size-dialog`, a border at the inline start, shadow
 help". Links to other help pages open in the panel, anchors scroll,
 Escape closes. A page that is not translated yet says so above.
 
+### Assistant
+
+```twig
+<fb-assistant queries="{{ path('backend.query', {name: 'x'})|slice(0, -1) }}" labels="{{ {…}|json_encode }}">
+    <button class="fb-nav__item fb-nav__item--small" type="button" aria-haspopup="dialog">…</button>
+</fb-assistant>
+```
+
+The chat with the AI as `<fb-assistant>`: the button inside opens it as
+a panel at the inline end, like `<fb-help>` (full height, 80 % of
+`--fb-size-dialog`, `--fb-shadow-lg`, `--fb-backdrop`). The frame puts
+the button in the foot of the sidebar above "Help", only when the AI is
+there for the user. At the top the title, "New conversation" and
+"Close"; below the conversation; at the foot the message with a hint on
+the costs and "Send" (Enter sends, Shift+Enter makes a new line).
+
+- Messages of the person stand at the inline end on `--fb-accent-soft`,
+  answers as prose (`proseStyles`) from plain Markdown that the
+  component escapes first.
+- Each step is a small muted line ("Searches for …", "Runs …"), a
+  change with the link "Undo", a failed one in `--fb-danger-text`.
+- An action to confirm is a card on `--fb-warning-bg` with its input
+  and "Run" (primary) and "Decline".
+- With `static` and `sample` (messages and calls) it shows a
+  conversation in the flow and sends nothing, for the pattern page.
+
 ### Prose
 
 ```twig
