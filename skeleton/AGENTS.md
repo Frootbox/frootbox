@@ -119,7 +119,9 @@ custom properties such as `var(--color-primary)`.
 - A file with the same path as one of the parent replaces it: `views/`,
   `partials/`, `layouts/`, `blocks/`, `assets/`.
 - Own variants of a block of another package go to
-  `overrides/<vendor>/<package>/blocks/<Name>/views/<Variant>.twig`.
+  `overrides/<vendor>/<package>/blocks/<Name>/views/<Variant>.twig`;
+  a partial a module shares between its views, such as the form of
+  `frootbox/forms`, in `overrides/<vendor>/<package>/partials/`.
 - Own blocks go to `blocks/<Name>/` (PascalCase): `views/Default.twig`
   with the schema in its header, `assets/` for CSS and JS,
   `preview.svg` or `preview.webp` (16:10) for the block picker.

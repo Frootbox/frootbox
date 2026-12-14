@@ -16,12 +16,17 @@ src/               PHP classes (PSR-4)
 migrations/        database migrations, found by convention
 blocks/<Name>/     blocks: views/, assets/, a controller, a preview
 layouts/<Name>/    layouts of pages
-partials/          Twig partials, e.g. for themes
+partials/          Twig partials: of a theme as @theme/…, of a module as @vendor/package/…
 views/             other templates, e.g. screens of the backend (@vendor/package/…)
 assets/            CSS, JS, fonts, images; published to public/assets/<vendor>/<package>/
 help/<language>/   pages of the help in the backend
 translations/      texts of the backend and the website
 ```
+
+Views of several variants share markup through a partial of their
+extension: `{% include '@acme/specials/card.twig' %}` finds
+`partials/card.twig` of `acme/specials`. A theme replaces it in
+`overrides/acme/specials/partials/card.twig`, as it does with views.
 
 Texts are in `translations/<language>.yaml` with the English text as
 key. Texts only visitors see, in a language the backend does not speak,

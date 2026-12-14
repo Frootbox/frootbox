@@ -19,7 +19,8 @@ sizes and spaces. A child theme changes only what its design needs:
 - **A file with the same path** as one of the parent (`partials/`,
   `layouts/`, `blocks/`, `assets/`, `views/`) replaces it.
 - **Overrides** add or replace variants of blocks of other packages:
-  `overrides/<vendor>/<package>/blocks/<Name>/views/<Variant>.twig`.
+  `overrides/<vendor>/<package>/blocks/<Name>/views/<Variant>.twig`,
+  and partials of a module in `overrides/<vendor>/<package>/partials/`.
 - **Blocks of its own** go to `blocks/`.
 
 Chains can be longer: an agency theme over the base theme, a website
