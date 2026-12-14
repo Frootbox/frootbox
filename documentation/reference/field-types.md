@@ -77,8 +77,11 @@ An image from the media library:
 ```
 {"media": "01J…", "alt": "Optional, else the one of the library",
  "decorative": true, "caption": "Only with caption: true",
- "copyright": "Optional, else the one of the library"}
+ "copyright": "Optional, else the one of the library",
+ "crop": {"x": 0.1, "y": 0, "width": 0.5, "height": 0.8}}
 ```
+
+"crop" shows only this part of the image here, as shares of the original; the medium stays as it is. For the output the part counts like a smaller image, its focus point counted from the part. An SVG is always shown whole.
 
 "decorative" marks the image as decoration at this place: it gets alt="", whatever the library says. Left out, an SVG without an alternative text in the library counts as decoration, "decorative": false says it is not.
 
