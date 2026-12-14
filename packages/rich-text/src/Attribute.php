@@ -56,6 +56,24 @@ final readonly class Attribute
     }
 
     /**
+     * The alignment of a block's lines where it differs from the design:
+     * "start", "center" or "end", none by default. Start and end follow
+     * the direction of the text, so they stay right in both directions.
+     */
+    public static function alignment(): self
+    {
+        return self::choice(['start', 'center', 'end']);
+    }
+
+    /**
+     * The inline style for an alignment, null for none.
+     */
+    public static function alignmentStyle(string|int|null $alignment): ?string
+    {
+        return \in_array($alignment, ['start', 'center', 'end'], true) ? 'text-align: ' . $alignment : null;
+    }
+
+    /**
      * Text, at most $maxLength characters, optionally matching a regular
      * expression such as '/^[a-z0-9-]+$/'.
      */

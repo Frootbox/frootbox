@@ -15,7 +15,7 @@ use Frootbox\RichText\Html;
 use Frootbox\RichText\NodeType;
 
 /**
- * <h1> to <h6>. Limit the levels, e.g. new Heading([2, 3]) when the page
+ * <h1> to <h6>, optionally aligned like a paragraph. Limit the levels, e.g. new Heading([2, 3]) when the page
  * title is the only <h1>.
  *
  * With a function for the level the stored level is a rank instead: 1 for
@@ -56,7 +56,7 @@ final readonly class Heading implements NodeType
 
     public function attributes(): array
     {
-        return ['level' => Attribute::choice($this->levels, $this->levels[0]), 'dir' => Attribute::direction()];
+        return ['level' => Attribute::choice($this->levels, $this->levels[0]), 'dir' => Attribute::direction(), 'align' => Attribute::alignment()];
     }
 
     public function toHtml(array $attributes, string $content): string
@@ -65,13 +65,15 @@ final readonly class Heading implements NodeType
 
         $dir = \is_string($attributes['dir'] ?? null) ? $attributes['dir'] : null;
 
+        $style = Attribute::alignmentStyle($attributes['align'] ?? null);
+
         $id = null === $this->anchor ? null : ($this->anchor)(self::plain($content));
 
         if (null === $this->level) {
-            return Html::element('h' . $stored, $content, ['id' => $id, 'dir' => $dir]);
+            return Html::element('h' . $stored, $content, ['id' => $id, 'dir' => $dir, 'style' => $style]);
         }
 
-        return Html::element('h' . max(1, min(6, ($this->level)($stored, $content))), $content, ['id' => $id, 'data-rank' => $stored, 'dir' => $dir]);
+        return Html::element('h' . max(1, min(6, ($this->level)($stored, $content))), $content, ['id' => $id, 'data-rank' => $stored, 'dir' => $dir, 'style' => $style]);
     }
 
     /**

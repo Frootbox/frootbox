@@ -345,6 +345,19 @@ final class RichTextTest extends TestCase
         self::assertSame('<p dir="ltr">Big</p><p>Unknown</p><p>Wrong</p>', RichText::standard()->toHtml($document), 'Without sizes no class.');
     }
 
+    public function testAlignsParagraphsAndHeadingsByStartCenterAndEnd(): void
+    {
+        $read = RichText::standard()->read(self::doc(
+            ['type' => 'paragraph', 'attrs' => ['align' => 'center'], 'content' => [self::text('Middle')]],
+            ['type' => 'heading', 'attrs' => ['level' => 2, 'align' => 'end'], 'content' => [self::text('End')]],
+            ['type' => 'paragraph', 'attrs' => ['align' => 'start', 'dir' => 'rtl'], 'content' => [self::text('Start')]],
+            ['type' => 'paragraph', 'attrs' => ['align' => 'left'], 'content' => [self::text('Physical')]],
+        ));
+
+        self::assertSame('<p style="text-align: center">Middle</p><h2 style="text-align: end">End</h2><p dir="rtl" style="text-align: start">Start</p><p>Physical</p>', $read->toHtml());
+        self::assertSame(['/content/3/attrs/align: must be one of start, center, end'], array_map(strval(...), $read->violations));
+    }
+
     public function testAttributesCheckTheirValues(): void
     {
         self::assertSame([5, null], Attribute::integer(1, min: 0, max: 10)->clean(5));

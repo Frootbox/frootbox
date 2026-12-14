@@ -14,7 +14,8 @@ use Frootbox\RichText\Html;
 use Frootbox\RichText\NodeType;
 
 /**
- * <p>, optionally in another direction ("dir") and in one of the named
+ * <p>, optionally in another direction ("dir"), aligned ("align": start,
+ * center or end, as an inline style) and in one of the named
  * sizes of a design ("size"). The size is stored by name only; the
  * classes for the names are given here:
  *
@@ -54,7 +55,7 @@ final readonly class Paragraph implements NodeType
 
     public function attributes(): array
     {
-        return ['dir' => Attribute::direction(), 'size' => Attribute::text(maxLength: 40, pattern: self::SIZE)];
+        return ['dir' => Attribute::direction(), 'align' => Attribute::alignment(), 'size' => Attribute::text(maxLength: 40, pattern: self::SIZE)];
     }
 
     public function toHtml(array $attributes, string $content): string
@@ -64,6 +65,7 @@ final readonly class Paragraph implements NodeType
         return Html::element('p', $content, [
             'class' => \is_string($size) ? $this->sizes[$size] ?? null : null,
             'dir' => $attributes['dir'] ?? null,
+            'style' => Attribute::alignmentStyle($attributes['align'] ?? null),
         ]);
     }
 
