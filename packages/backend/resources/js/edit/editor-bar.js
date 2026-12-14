@@ -599,6 +599,8 @@ export class EditorBar extends LitElement {
 
         .toolbar {
             position: absolute;
+            /* Over the bar when the selection is at the foot of the window, else the bar takes its clicks. */
+            z-index: 1;
             display: flex;
             gap: var(--fb-space-1);
             padding: var(--fb-space-1);
