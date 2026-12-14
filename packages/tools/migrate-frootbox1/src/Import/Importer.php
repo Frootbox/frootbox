@@ -1184,11 +1184,12 @@ final class Importer
      */
     private function richText(Text $text, Rule $rule): array
     {
-        // Widgets in the text go to a field of the block or into the report (decision 0120).
-        $html = (string) preg_replace_callback('#<figure[^>]*data-id="(\d+)"[^>]*>.*?</figure>#is', function (array $match) use ($rule): string {
+        // Widgets in the text go to a field of the block, to a block after it ("then") or into the report (decision 0120).
+        $taken = array_merge($rule->widgets, ...array_map(static fn(Rule $next): array => $next->widgets, $rule->then));
+        $html = (string) preg_replace_callback('#<figure[^>]*data-id="(\d+)"[^>]*>.*?</figure>#is', function (array $match) use ($taken): string {
             $widget = $this->site->widgets[(int) $match[1]] ?? null;
 
-            if (null === $widget || !\array_key_exists($widget->type(), $rule->widgets)) {
+            if (null === $widget || !\array_key_exists($widget->type(), $taken)) {
                 $this->note(\sprintf('%s: a widget %s in the text is left out.', $this->where, null === $widget ? $match[1] : $widget->type()));
             }
 

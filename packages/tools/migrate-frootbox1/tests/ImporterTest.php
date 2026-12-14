@@ -513,6 +513,16 @@ final class ImporterTest extends TestCase
         self::assertSame('Willkommen', self::at($start[2], 'fields', 'title'), 'With the fields of the same block.');
     }
 
+    public function testAWidgetTakenByAFurtherBlockIsNotReported(): void
+    {
+        $left = static fn(Plan $plan): array => array_values(array_filter($plan->report, static fn(string $line): bool => str_contains($line, 'Core/Images/Thumbnail in the text is left out')));
+
+        self::assertCount(1, $left($this->plan(widgets: [])), 'Without a rule for it.');
+        self::assertSame([], $left($this->plan(blocks: ['Text' => ['block' => 'acme/site/Text', 'fields' => ['title' => 'title', 'text-#' => 'columns.#.body'], 'then' => [
+            ['block' => 'acme/site/Gallery', 'fields' => ['title' => false, 'text-#' => false], 'widgets' => ['Core/Images/Thumbnail' => 'items.#.image']],
+        ]]])), 'The block after the text takes it.');
+    }
+
     public function testAnObjectLinksToAnAddressOrAnotherWebsite(): void
     {
         $item = static fn(array $redirect, bool $off = false): Item => new Item(1, 'Frootbox\Ext\Core\Navigation\Plugins\Teaser\Persistence\Teaser', 'Eins', 0, 0, true, ['redirect' => $redirect, 'linkageDeactivated' => $off], new Content());
