@@ -23,9 +23,7 @@ use Frootbox\Core\Plugin\AssignPlugin;
 use Frootbox\Core\Plugin\CreateSpace;
 use Frootbox\Core\Tests\Support\FixtureSite;
 use Frootbox\Core\User\CreateRole;
-use Frootbox\News\Article\Articles;
 use Frootbox\News\Article\ArticleStore;
-use Frootbox\News\Article\ArticleTranslations;
 use Frootbox\News\Article\CreateArticle;
 use Frootbox\News\Article\PublishArticles;
 use Frootbox\News\Article\UpdateArticle;
@@ -41,11 +39,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(NewsExtension::class)]
 final class BackendTest extends BackendTestCase
 {
-    protected function tables(): array
-    {
-        return [ArticleTranslations::TABLE, Articles::TABLE, 'frootbox_news_article_categories', 'frootbox_news_categories'];
-    }
-
     protected function extensions(): Extensions
     {
         $news = ExtensionPackage::fromManifest('frootbox/news', (string) realpath(NewsTestCase::ROOT), psr4: ['Frootbox\News\\' => ['src/'], 'Frootbox\News\Migrations\\' => ['migrations/']]);

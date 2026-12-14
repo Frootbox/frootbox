@@ -15,11 +15,8 @@ use Frootbox\Core\Extension\Registry;
 use Frootbox\Core\ProjectPaths;
 use Frootbox\Core\Tests\Support\FixtureSite;
 use Frootbox\Shop\Backend\SyncHandler;
-use Frootbox\Shop\Catalog\Links;
-use Frootbox\Shop\Catalog\Products;
 use Frootbox\Shop\Catalog\ShowSyncStatus;
 use Frootbox\Shop\Catalog\SyncLock;
-use Frootbox\Shop\Catalog\SyncStates;
 use Frootbox\Shop\Provider\ShopCategory;
 use Frootbox\Shop\Provider\ShopImage;
 use Frootbox\Shop\Provider\ShopProviderEntry;
@@ -60,10 +57,6 @@ final class BackendTest extends BackendTestCase
         return ['app' => ['name' => 'Testsite', 'url' => 'https://example.org'], 'theme' => 'acme/site', 'languages' => ['de' => ['title' => 'Deutsch']]];
     }
 
-    protected function tables(): array
-    {
-        return [Products::TABLE, Links::TABLE, SyncStates::TABLE];
-    }
 
     public function testAdminsSeeTheSyncAndRunItStepByStep(): void
     {

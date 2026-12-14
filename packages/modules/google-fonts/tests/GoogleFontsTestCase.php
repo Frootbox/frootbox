@@ -12,7 +12,6 @@ use Frootbox\Core\Extension\ExtensionPackage;
 use Frootbox\Core\Extension\Extensions;
 use Frootbox\Core\Tests\Support\FixtureSite;
 use Frootbox\Core\Tests\Support\NotesTestCase;
-use Frootbox\GoogleFonts\Font\ImportedFonts;
 use Frootbox\GoogleFonts\GoogleFontsApi;
 
 /**
@@ -47,8 +46,4 @@ abstract class GoogleFontsTestCase extends NotesTestCase
         return ['app' => ['name' => 'Testsite', 'url' => 'https://example.org'], 'theme' => 'acme/site', 'languages' => ['de' => ['title' => 'Deutsch'], 'ar' => ['title' => 'العربية']]];
     }
 
-    protected function tables(): array
-    {
-        return [ImportedFonts::TABLE];
-    }
 }

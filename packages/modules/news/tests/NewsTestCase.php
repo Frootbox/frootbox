@@ -19,9 +19,7 @@ use Frootbox\Core\Plugin\AssignPlugin;
 use Frootbox\Core\Plugin\Space;
 use Frootbox\Core\Tests\Support\FixtureSite;
 use Frootbox\Core\Tests\Support\NotesTestCase;
-use Frootbox\News\Article\Articles;
 use Frootbox\News\Article\ArticleStore;
-use Frootbox\News\Article\ArticleTranslations;
 use Frootbox\News\Article\CreateArticle;
 use Frootbox\News\Article\PublishArticles;
 use Nyholm\Psr7\ServerRequest;
@@ -34,10 +32,6 @@ abstract class NewsTestCase extends NotesTestCase
 {
     public const string ROOT = __DIR__ . '/..';
 
-    protected function tables(): array
-    {
-        return [ArticleTranslations::TABLE, Articles::TABLE, 'frootbox_news_article_categories', 'frootbox_news_categories'];
-    }
 
     protected function environment(): Environment
     {

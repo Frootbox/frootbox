@@ -145,10 +145,6 @@ final class ExtensionsScreenTest extends BackendTestCase
         $registry->migrations('Frootbox\Core\Tests\Fixtures\Migrations', \dirname(__DIR__, 3) . '/core/tests/Fixtures/Migrations', 'acme/fixtures');
     }
 
-    protected function tables(): array
-    {
-        return [Version20261030000000::TABLE];
-    }
 
     protected function extensions(): Extensions
     {

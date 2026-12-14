@@ -25,9 +25,7 @@ use Frootbox\Core\Plugin\Space;
 use Frootbox\Core\Tests\Support\FixtureSite;
 use Frootbox\Core\Tests\Support\NotesTestCase;
 use Frootbox\Core\Visitor\VisitorSession;
-use Frootbox\Shop\Catalog\Links;
 use Frootbox\Shop\Catalog\Products;
-use Frootbox\Shop\Catalog\SyncStates;
 use Frootbox\Shop\Provider\ShopProviderEntry;
 use Frootbox\Shop\Tests\Support\FakeShop;
 use Nyholm\Psr7\ServerRequest;
@@ -50,10 +48,6 @@ abstract class ShopTestCase extends NotesTestCase
         $this->cookie = null;
     }
 
-    protected function tables(): array
-    {
-        return [Products::TABLE, Links::TABLE, SyncStates::TABLE];
-    }
 
     protected function environment(): Environment
     {

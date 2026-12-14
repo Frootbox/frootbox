@@ -12,7 +12,6 @@ use Frootbox\Backend\Tests\Support\BackendTestCase;
 use Frootbox\Core\Extension\Extensions;
 use Frootbox\Core\Tests\Support\FixtureSite;
 use Frootbox\GoogleFonts\Backend\FontsHandler;
-use Frootbox\GoogleFonts\Font\ImportedFonts;
 use Frootbox\GoogleFonts\GoogleFontsApi;
 use Frootbox\GoogleFonts\GoogleFontsExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,10 +39,6 @@ final class BackendTest extends BackendTestCase
         return ['app' => ['name' => 'Testsite', 'url' => 'https://example.org'], 'theme' => 'acme/site', 'languages' => ['de' => ['title' => 'Deutsch']]];
     }
 
-    protected function tables(): array
-    {
-        return [ImportedFonts::TABLE];
-    }
 
     public function testAdminsSearchImportAndRemoveFonts(): void
     {

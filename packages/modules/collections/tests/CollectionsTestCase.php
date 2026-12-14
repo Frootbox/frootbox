@@ -11,7 +11,6 @@ namespace Frootbox\Collections\Tests;
 use Frootbox\Collections\Entry\CreateEntry;
 use Frootbox\Collections\Entry\EntryStore;
 use Frootbox\Collections\Entry\PublishEntries;
-use Frootbox\Collections\Field\CollectionFields;
 use Frootbox\Core\Config\Environment;
 use Frootbox\Core\Extension\ExtensionPackage;
 use Frootbox\Core\Extension\Extensions;
@@ -25,9 +24,6 @@ use Frootbox\Core\Plugin\AssignPlugin;
 use Frootbox\Core\Plugin\Space;
 use Frootbox\Core\Tests\Support\FixtureSite;
 use Frootbox\Core\Tests\Support\NotesTestCase;
-use Frootbox\Forms\Captcha\Proofs;
-use Frootbox\Forms\Entry\Entries;
-use Frootbox\Forms\Website\Sendings;
 use Nyholm\Psr7\ServerRequest;
 use Psr\Http\Message\ResponseInterface;
 
@@ -48,10 +44,6 @@ abstract class CollectionsTestCase extends NotesTestCase
         return ExtensionPackage::fromManifest('frootbox/forms', (string) realpath(self::ROOT . '/../forms'), psr4: ['Frootbox\Forms\\' => ['src/'], 'Frootbox\Forms\Migrations\\' => ['migrations/']]);
     }
 
-    protected function tables(): array
-    {
-        return [Entries::TABLE, Sendings::TABLE, Proofs::TABLE, CollectionFields::TABLE];
-    }
 
     protected function environment(): Environment
     {
