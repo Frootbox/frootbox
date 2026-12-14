@@ -251,6 +251,17 @@ Action · for the own account
 |---|---|---|
 | `language` | string or null, optional |  |
 
+### `action.find`
+
+Finds the actions and queries the user may run by words in their name and description, best hits first, with description, input schema, whether it changes data and whether a person confirms it before an AI runs it. Use English words, e.g. "publish page" or "news article"
+
+Query · for the own account
+
+| Input | Type | Description |
+|---|---|---|
+| `query` | string | English words, e.g. "create page" or "event date" |
+| `limit` | integer, optional |  |
+
 ### `action.log`
 
 Returns the log of actions, newest first: who ran which action when, through which channel and on which device, with input (secrets masked) and status. Filters by user, action (a trailing * for all of a prefix, e.g. page.*), channel, status and time; before pages through older entries
@@ -291,6 +302,16 @@ Action · right `ai.use` · cannot be undone
 | `language` | string | Language of the text, e.g. "de" |
 | `page` | string or null, optional | The page the image is on, for its title as context |
 | `instruction` | string or null, optional | What to keep in mind, in the words of the person |
+
+### `ai.chat`
+
+One round of the assistant: sends the conversation to the AI and returns its answer and the tools it wants to run with their action or query and whether the person confirms them. The client runs them and sends the results as parts "result" with the next round. Changes nothing itself
+
+Action · right `ai.use` · cannot be undone
+
+| Input | Type | Description |
+|---|---|---|
+| `messages` | object | The conversation as a list of messages {"role": "user"\|"assistant", "parts": [...]}, parts {"type": "text", "text"}, {"type": "call", "id", "name", "input"} from the assistant, {"type": "result", "call", "content", "error"} from the user and {"type": "opaque", "provider", "data"} sent back unchanged; it ends with a message of the user |
 
 ### `ai.field-write`
 

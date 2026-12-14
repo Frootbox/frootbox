@@ -110,6 +110,55 @@ curl -X POST https://example.org/api/v1/ai.field-write \
   -d '{"id": "01J…", "language": "de", "path": "title", "block": "k3x9q2mf", "task": "shorten"}'
 ```
 
+## The assistant
+
+The assistant is a chat that acts with the rights of the person. Its
+loop does not run on the server: each round is the action `ai.chat`,
+which sends the conversation to the model once and returns its answer
+and the tools it wants to run. The client runs them as the person, an
+action or query each, and sends the results with the next round until
+the model answers without a tool. So every change of the assistant is
+an action of its own, with its own transaction, log entry and undo,
+and no transaction waits for the model.
+
+```json
+POST /api/v1/ai.chat
+{"messages": [{"role": "user", "parts": [{"type": "text", "text": "Which pages have no description?"}]}]}
+
+{"data": {
+  "message": {"role": "assistant", "parts": [{"type": "call", "id": "c1", "name": "page_tree", "input": {}}]},
+  "text": "",
+  "calls": [{"id": "c1", "tool": "page_tree", "name": "page.tree", "action": false, "confirm": false, "input": {}}],
+  "stop": "tools"
+}}
+```
+
+- Add `message` to the conversation as it is; parts of the type
+  `opaque` (the thinking of the model) go back unchanged.
+- Run each call by `name`. A call with `confirm` waits for the person:
+  publishing, deleting, users, roles, settings, extensions and what
+  cannot be undone. If they decline, answer with an error result. A
+  call without `name` is a tool the person may not run.
+- Answer all calls of a message in one message of the user with parts
+  `{"type": "result", "call": "c1", "content": "…", "error": false}`.
+- The model always has `action.find`, `search.find`, `help.list`,
+  `help.show` and `page.tree`. What it finds with `action.find` or
+  has called stays its tool for the rest of the conversation.
+
+The backend shows the assistant in its sidebar, keeps the conversation
+in the `sessionStorage` and marks the actions and queries it runs with
+the header `Frootbox-Channel: ai`, so they stand in the log on the
+channel `ai`. The costs count under the feature `assistant`.
+
+`action.find` is a query for any signed-in person and useful for MCP
+clients as well: it finds actions and queries by English words with
+their description and input schema.
+
+The actions of the AI run without a database transaction
+(`transactional: false`), which only `system.*` and `ai.*` actions that
+cannot be undone may: they change nothing but note the costs, and a
+transaction would hold the database while the model thinks.
+
 ## Using the AI in a feature
 
 A feature is an action with the right `ai.use`. It asks the `Assistant`,
