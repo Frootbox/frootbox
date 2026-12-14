@@ -1,11 +1,14 @@
 /*
  * The image fills a band of a fixed height and is cut at its focus; the
- * height grows a little with the screen.
+ * height grows a little with the screen. With the height of the image it
+ * shows the whole image.
  */
 .base-image-band { --base-band-height: clamp(15rem, 10rem + 18vw, 25rem); margin: 0; }
 .base-image-band--low { --base-band-height: clamp(10rem, 7rem + 10vw, 15rem); }
 .base-image-band--high { --base-band-height: clamp(20rem, 12rem + 28vw, 37.5rem); }
 .base-image-band :is(.ai-image, picture, img) { display: block; inline-size: 100%; block-size: var(--base-band-height); }
 .base-image-band img { object-fit: cover; }
+/* As the image: the whole image in its own proportions, nothing is cut. */
+.base-image-band--natural :is(.ai-image, picture, img) { block-size: auto; }
 .base-image-band__link { display: block; }
 .base-image-band--content img { border-radius: var(--radius); }
