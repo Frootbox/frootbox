@@ -107,7 +107,8 @@ test('an editor changes a page on the website and publishes it', async ({ page, 
     await dialog.getByRole('button', { name: 'Übernehmen' }).click();
     await expect(image.locator('img')).toHaveAttribute('alt', 'Gelbe Fläche');
     await expect(section.locator('[data-fb-part="caption"]')).toHaveText('Eine gelbe Fläche');
-    await expect(section.locator('[data-fb-part="copyright"]')).toHaveText('Anna Muster');
+    // The base theme shows the copyright only in the image credits (decision 0422).
+    await expect(section.locator('[data-fb-part="copyright"]')).toHaveCount(0);
 
     // The footer is the same on every page.
     const footer = page.locator('[data-fb-site][data-fb-field="note"]');
@@ -130,7 +131,7 @@ test('an editor changes a page on the website and publishes it', async ({ page, 
     await expect(guest.getByRole('heading', { level: 1 })).toHaveText('Abnahme bestanden');
     const picture = guest.locator('.base-image picture img');
     await expect(picture).toHaveAttribute('alt', 'Gelbe Fläche');
-    await expect(guest.locator('.base-image figcaption')).toHaveText('Eine gelbe Fläche Anna Muster');
+    await expect(guest.locator('.base-image figcaption')).toHaveText('Eine gelbe Fläche');
     await picture.scrollIntoViewIfNeeded();
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await guest.goto('/');
@@ -141,6 +142,9 @@ test('an editor changes a page on the website and publishes it', async ({ page, 
     // Back to the footer as before, without the page.
     await page.context().clearCookies();
     await signIn(page, `/cms/pages/${pageId}`);
+    // The copyright went to the medium and is listed in the image credits.
+    const credits: { copyright: string; fileName: string }[] = await page.evaluate(async () => (await (await fetch('/cms/queries/media.credits', { headers: { Accept: 'application/json' } })).json()).data);
+    expect(credits).toContainEqual(expect.objectContaining({ copyright: 'Anna Muster', fileName: expect.stringContaining(id) }));
     expect((await action(page, 'site.update', { language: 'de', fields: { note } })).status).toBe(200);
     expect((await action(page, 'site.publish', {})).status).toBe(200);
     expect((await action(page, 'page.unpublish', { id: pageId })).status).toBe(200);

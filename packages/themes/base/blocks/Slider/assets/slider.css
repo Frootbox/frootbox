@@ -42,32 +42,43 @@
    With the option "Dots on the image" they lie over the lower edge of the stage, white with a shadow so
    they show on light and dark images alike. */
 .base-slider__stage { position: relative; }
-.base-slider__dots { display: flex; justify-content: center; gap: var(--space-3xs); }
+.base-slider__dots { display: flex; justify-content: center; }
 .base-slider__dots[hidden] { display: none; }
+/* Each button is a target of 24 by 24 pixels (WCAG 2.5.8), the dot of 0.75rem sits in its middle. */
 .base-slider__dots button {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.base-slider__dots button::before {
+  content: "";
+  box-sizing: border-box;
   inline-size: 0.75rem;
   block-size: 0.75rem;
-  padding: 0;
   border: var(--border);
   border-color: var(--color-muted);
   border-radius: 50%;
   background: var(--color-bg);
 }
-.base-slider__dots button[aria-current] { background: var(--color-text); border-color: var(--color-text); }
+.base-slider__dots button[aria-current]::before { background: var(--color-text); border-color: var(--color-text); }
 .base-slider--dots .base-slider__dots:not([hidden]) {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: var(--space-2xs);
-  gap: var(--space-2xs);
+  /* The dot keeps its distance to the edge, the larger target reaches beyond it. */
+  inset-block-end: calc(var(--space-2xs) - 0.375rem);
   pointer-events: none;
 }
-.base-slider--dots .base-slider__dots button {
+.base-slider--dots .base-slider__dots button { pointer-events: auto; }
+.base-slider--dots .base-slider__dots button::before {
   border-color: rgb(255 255 255 / 0.9);
   background: rgb(255 255 255 / 0.5);
   box-shadow: 0 0 3px rgb(0 0 0 / 0.5);
-  pointer-events: auto;
 }
-.base-slider--dots .base-slider__dots button[aria-current] { background: #fff; border-color: #fff; }
+.base-slider--dots .base-slider__dots button[aria-current]::before { background: #fff; border-color: #fff; }
 /* A caption makes room for the dots below the text; without one the dots lie on the image. */
 .base-slider--dots .base-slider__caption { padding-block-end: calc(0.75rem + 2 * var(--space-2xs)); }
 .base-slider--dots .base-slider__caption:not(:has(> span:not(:empty), > small:not(:empty))) { display: none; }

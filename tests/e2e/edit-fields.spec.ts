@@ -111,7 +111,7 @@ test('edits fields on the website', async ({ page, request }) => {
     await save;
     await expect(body.locator('strong')).toHaveText('langsam.');
 
-    await toolbar.getByRole('button', { name: 'Link' }).click();
+    await toolbar.getByRole('button', { name: 'Link', exact: true }).click();
     const dialog = bar.getByRole('dialog', { name: 'Link' });
     await dialog.getByLabel('Adresse oder Seite').fill('example.com');
     save = saved(page);
