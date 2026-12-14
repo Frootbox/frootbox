@@ -1,0 +1,10 @@
+# Dutch texts for visitors addressed formally ("u"), only those that
+# differ from nl.yaml (decision 0316).
+"Content of these services loads only if you agree. Ticked services load by themselves. A change applies to the next page you open.": "Inhoud van deze diensten wordt pas geladen als u toestemming geeft. Aangevinkte diensten laden vanzelf. Een wijziging geldt vanaf de volgende pagina die u opent."
+"That is our fault, not yours. Please try again in a moment.": "Dat ligt aan ons, niet aan u. Probeert u het zo meteen nog eens."
+"This content comes from {service}. When it loads, your browser sends data to {provider}.": "Deze inhoud komt van {service}. Bij het laden stuurt uw browser gegevens naar {provider}."
+"This page is being worked on. Please try again later.": "Er wordt aan deze pagina gewerkt. Probeert u het later nog eens."
+"You may not see this page.": "Deze pagina mag u niet bekijken."
+# The banner and the privacy settings (decision 0264).
+"This website would like to use these services. They load only if you agree, and you can change your choice at any time in the privacy settings.": "Deze website wil graag deze diensten gebruiken. Ze worden pas geladen als u toestemming geeft, en u kunt uw keuze altijd wijzigen in de privacy-instellingen."
+"Your consent ID": "Uw toestemmings-ID"
