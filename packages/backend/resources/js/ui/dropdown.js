@@ -21,14 +21,20 @@ const EDGE = 8;
  * Opening focuses the first item; arrow keys, Home and End move between
  * the items, Escape and a click outside close the menu (the popover
  * does that), Tab closes it and goes on from the button. Choosing an
- * item closes it too. Scrolling or resizing closes it, so it never
- * floats away from its button.
+ * item closes it too. Scrolling that moves the button, or resizing,
+ * closes it, so it never floats away from its button; scrolling elsewhere,
+ * e.g. in a list that loads after the page, leaves it open.
  */
 export class Dropdown extends HTMLElement {
     connectedCallback() {
         this.addEventListener('toggle', this.onToggle, true);
         this.addEventListener('keydown', this.onKeydown);
         this.addEventListener('click', this.onClick);
+
+        // The popover works without this script: a click before it loaded opened the menu already.
+        if (this.menu?.matches(':popover-open')) {
+            this.onToggle({ target: this.menu, newState: 'open' });
+        }
     }
 
     disconnectedCallback() {
@@ -60,7 +66,7 @@ export class Dropdown extends HTMLElement {
         }
 
         this.place(menu);
-        menu.querySelector(ITEMS)?.focus();
+        menu.querySelector(ITEMS)?.focus({ preventScroll: true });
         this.watch();
     };
 
@@ -131,6 +137,7 @@ export class Dropdown extends HTMLElement {
 
         menu.style.top = `${top}px`;
         menu.style.left = `${left}px`;
+        this.placedAt = { top: rect.top, left: rect.left };
     }
 
     hide() {
@@ -143,13 +150,22 @@ export class Dropdown extends HTMLElement {
 
     close = () => this.hide();
 
+    /** Closes once the button moved away from where the menu was placed. */
+    follow = () => {
+        const rect = this.button?.getBoundingClientRect();
+
+        if (!rect || !this.placedAt || Math.abs(rect.top - this.placedAt.top) > 1 || Math.abs(rect.left - this.placedAt.left) > 1) {
+            this.hide();
+        }
+    };
+
     watch() {
-        window.addEventListener('scroll', this.close, { capture: true, passive: true });
+        window.addEventListener('scroll', this.follow, { capture: true, passive: true });
         window.addEventListener('resize', this.close, { passive: true });
     }
 
     unwatch() {
-        window.removeEventListener('scroll', this.close, { capture: true });
+        window.removeEventListener('scroll', this.follow, { capture: true });
         window.removeEventListener('resize', this.close);
     }
 }

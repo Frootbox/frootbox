@@ -126,12 +126,34 @@ test('shows tab panels with their states on the design page', async ({ page }) =
     await expect(languages.getByRole('link', { name: 'English' })).toHaveAttribute('href', /#design-light-fields$/);
 });
 
+test('keeps the menu "More" opened before its script loaded', async ({ page }) => {
+    await signIn(page, '/cms');
+    // The script of the backend comes late, the popover opens without it.
+    await page.route('**/build/ui.js*', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await route.continue();
+    });
+    await page.goto('/cms/pages', { waitUntil: 'commit' });
+    const more = page.getByRole('button', { name: 'Weiteres' });
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('menuitem', { name: 'Checkliste der Sitemap drucken' })).toBeFocused();
+});
+
 test('prints a checklist of the sitemap', async ({ page }) => {
     await signIn(page, '/cms/pages');
     const more = page.getByRole('button', { name: 'Weiteres' });
     await more.click();
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     const item = page.getByRole('menuitem', { name: 'Checkliste der Sitemap drucken' });
+    await expect(item).toBeFocused();
+
+    // Scrolling that moves the button closes the menu; it never floats away from it.
+    await page.evaluate(() => { document.body.style.minBlockSize = '300vh'; });
+    await page.mouse.wheel(0, 200);
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await page.evaluate(() => { scrollTo(0, 0); document.body.style.minBlockSize = ''; });
+    await more.click();
     await expect(item).toBeFocused();
 
     await item.click();
