@@ -29,6 +29,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Forms: The block Form has the option Layout with "Text beside the
+  form": a text of the block in a second column, at the end, below the
+  form on narrow room. The form no longer keeps a fixed width of 40rem
+  but takes the width of its column.
 - Core: The field type `image` takes `crop: {x, y, width, height}` as
   shares of the original: only this part is shown at this place, the
   medium stays whole. The part is in the signed address of each size
