@@ -601,6 +601,13 @@ export class Editing {
         const caption = type === 'image' && typeof previous?.caption === 'string' && previous.caption !== '' ? { caption: previous.caption } : {};
         await this.save(element, { media: media[0].id, ...caption });
 
+        // The medium the field has already: its file may have come back (decision 0425).
+        if (media.length === 1 && previous?.media === media[0].id) {
+            await this.bar.refresh();
+
+            return;
+        }
+
         if (media.length === 1 || !entry) {
             return;
         }

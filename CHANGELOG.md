@@ -22,6 +22,8 @@ backend's own templates, styles and scripts are not part of it.
 
 - Core: A size of an image whose original file is missing is the grey
   error image in that size, still with 404, instead of a broken image.
+- Core: Uploading the same file again restores a missing original, so
+  pasting or dropping the image onto its field shows it again.
 - Core: The `sizes` a view gives its image fields held in the editing
   mode too; the translation of the labels dropped them.
 
