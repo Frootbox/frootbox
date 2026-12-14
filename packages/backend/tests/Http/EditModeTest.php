@@ -165,6 +165,7 @@ final class EditModeTest extends BackendTestCase
                 'code' => 'de',
                 'title' => 'Deutsch',
                 'direction' => 'ltr',
+                'site' => 'Frootbox',
                 'prefix' => 'example.org/',
                 'base' => '/',
                 'exists' => true,

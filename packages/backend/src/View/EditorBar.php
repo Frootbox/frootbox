@@ -338,6 +338,8 @@ final readonly class EditorBar
                 'code' => $language->code,
                 'title' => $language->title,
                 'direction' => $language->direction->value,
+                // The name of the website in this language, as the head of the page has it (decision 0431).
+                'site' => $language->name ?? $this->config->string('app.name', 'Frootbox'),
                 'prefix' => (null === $language->domain ? $host : $language->domain) . rtrim($language->path($parent), '/') . '/',
                 'base' => $base,
                 'exists' => isset($data?->translations[$language->code]),

@@ -29,6 +29,9 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: The name of the website per language (`name` of a language in
+  `config/app.yaml`, else `app.name`) for the title of pages, error
+  pages, feeds, job postings, `llms.txt` and the SEO check.
 - Theme Base, Forms, Shop: Dutch texts for visitors, informal and formal
   (`nl.yaml`, `nl.formal.yaml`), so a website in Dutch shows no English
   in the banner, the forms and the shop.

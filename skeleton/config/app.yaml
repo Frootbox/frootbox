@@ -16,6 +16,7 @@ languages:
   # en: { title: English }                     # /en/about-us
   # fr: { title: Français, fallback: false }   # no page without translation
   # nl: { title: Nederlands, domain: '%env(DOMAIN_NL)%' }
+  # nl: { title: Nederlands, name: 'Mijn website' }   # name of the website in the title of its pages
 
 # The active theme: an installed extension with "theme:" in its frootbox.yaml.
 # theme: acme/website

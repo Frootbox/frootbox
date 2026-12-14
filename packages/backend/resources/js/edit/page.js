@@ -302,7 +302,8 @@ export class PagePanel {
         const lang = language?.code ?? null;
         const dir = language?.direction ?? null;
         const title = this.state.values.title ?? '';
-        const placeholder = settings.start ? settings.site : (settings.site ? `${title} – ${settings.site}` : title);
+        const site = language?.site ?? settings.site;
+        const placeholder = settings.start ? site : (site ? `${title} – ${site}` : title);
 
         return html`<form @submit=${(event) => { event.preventDefault(); this.saveGeneral(); }} novalidate>
             <fieldset>

@@ -2193,14 +2193,14 @@ import{a as e,i as t,n,o as r,r as i}from"./chunks/edit-place-Xsl8f87D.js";var a
             ${r?E`<div class="prefixed"><span class="prefix" dir="ltr">${r}</span>${h}</div>`:h}
             ${d?E`<p class="error" id=${`${u}-error`}>${F(`warning`)}<span>${d}</span></p>`:k}
             ${n?E`<p class="hint" id=${`${u}-hint`}>${n}</p>`:k}
-        </div>`}general(){let e=this.labels,t=this.settings,n=t.languages.find(e=>e.code===this.language);if(!this.state.values)return k;let r=n?.code??null,i=n?.direction??null,a=this.state.values.title??``,o=t.start?t.site:t.site?`${a} – ${t.site}`:a;return E`<form @submit=${e=>{e.preventDefault(),this.saveGeneral()}} novalidate>
+        </div>`}general(){let e=this.labels,t=this.settings,n=t.languages.find(e=>e.code===this.language);if(!this.state.values)return k;let r=n?.code??null,i=n?.direction??null,a=this.state.values.title??``,o=n?.site??t.site,s=t.start?o:o?`${a} – ${o}`:a;return E`<form @submit=${e=>{e.preventDefault(),this.saveGeneral()}} novalidate>
             <fieldset>
                 <legend>${e.pageGeneral}</legend>
                 ${t.editable?k:E`<p class="hint">${e.pageReadOnly}</p>`}
                 ${this.field(`title`,e.pageName,{lang:r,dir:i})}
                 ${t.start?E`<div class="page-field"><span class="label">${e.pageAddress}</span>
                         <p class="prefix static" dir="ltr">${n?.prefix??``}</p><p class="hint">${e.pageStartAddress}</p></div>`:this.field(`slug`,e.pageAddress,{hint:e.pageAddressHint,prefix:n?.prefix,dir:`ltr`})}
-                ${this.field(`seoTitle`,e.pageSeoTitle,{hint:e.pageSeoTitleHint,placeholder:o,maxlength:120,lang:r,dir:i})}
+                ${this.field(`seoTitle`,e.pageSeoTitle,{hint:e.pageSeoTitleHint,placeholder:s,maxlength:120,lang:r,dir:i})}
                 ${this.field(`description`,e.pageDescription,{hint:e.pageDescriptionHint,multiline:!0,maxlength:300,lang:r,dir:i})}
                 ${t.editable&&this.bar.config.ai?E`<div class="page-ai">
                     <button type="button" ?disabled=${this.state.busy||this.state.snippet} @click=${()=>this.snippet()}>${F(`sparkles`)}${e.aiSnippet}</button>

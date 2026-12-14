@@ -9,8 +9,8 @@ declare(strict_types=1);
 namespace Frootbox\News\Feed;
 
 use DateTimeInterface;
-use Frootbox\Core\Config\Config;
 use Frootbox\Core\Language\Languages;
+use Frootbox\Core\Language\SiteName;
 use Frootbox\Core\Page\PageReader;
 use Frootbox\Core\Plugin\PluginPages;
 use Frootbox\Core\Url\Target;
@@ -35,7 +35,7 @@ final readonly class Feed
         private PageReader $pages,
         private Urls $urls,
         private Languages $languages,
-        private Config $config,
+        private SiteName $siteName,
         private NewsSettings $settings,
     ) {}
 
@@ -66,7 +66,7 @@ final readonly class Feed
             $title ??= $translations[$code]->title ?? null;
         }
 
-        return implode(' – ', array_filter([$title, $this->config->string('app.name', '')], static fn(?string $part): bool => null !== $part && '' !== $part));
+        return implode(' – ', array_filter([$title, $this->siteName->in($language, '')], static fn(?string $part): bool => null !== $part && '' !== $part));
     }
 
     /**

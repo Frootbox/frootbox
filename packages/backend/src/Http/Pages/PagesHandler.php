@@ -13,9 +13,9 @@ use Frootbox\Core\Action\AccessDeniedException;
 use Frootbox\Core\Action\Runner;
 use Frootbox\Core\Component\LayoutSummary;
 use Frootbox\Core\Component\ListLayouts;
-use Frootbox\Core\Config\Config;
 use Frootbox\Core\Language\Language;
 use Frootbox\Core\Language\Languages;
+use Frootbox\Core\Language\SiteName;
 use Frootbox\Core\Page\ListPageVersions;
 use Frootbox\Core\Page\PageData;
 use Frootbox\Core\Page\PageHistory;
@@ -49,7 +49,7 @@ final readonly class PagesHandler implements RequestHandlerInterface
         private BackendView $view,
         private Runner $runner,
         private Languages $languages,
-        private Config $config,
+        private SiteName $siteName,
     ) {}
 
     public function handle(ServerRequestInterface $request): ResponseInterface
@@ -118,7 +118,7 @@ final readonly class PagesHandler implements RequestHandlerInterface
             'default' => $this->languages->default(),
             'translation' => $translation,
             // What search engines show without a title of its own (decision 0266).
-            'default_title' => null === $translation ? null : TranslationData::defaultTitle($translation->title, $this->config->string('app.name', 'Frootbox'), null === $parentId),
+            'default_title' => null === $translation ? null : TranslationData::defaultTitle($translation->title, $this->siteName->in($language->code), null === $parentId),
             'prefix' => $this->host($request, $language) . rtrim($language->path(null === $parentId ? '' : $tree->path($parentId, $language->code)), '/') . '/',
             'url' => $details->urls[$language->code] ?? null,
             // The draft at its address on this host, in the editing mode (decision 0119).

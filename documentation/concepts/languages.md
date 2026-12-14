@@ -19,6 +19,11 @@ languages:
 - Where a page has no translation, it shows the content of the default
   language (**fallback**), with `lang` and `dir` of that content, unless
   the language says `fallback: false`.
+- The **name of the website** (`app.name`) ends the title of every page.
+  A language may have a name of its own, e.g.
+  `nl: { title: Nederlands, name: 'Example – Horloges & sieraden' }`;
+  it also goes into the title of feeds, `llms.txt` and structured data
+  in that language. Mails and the backend keep `app.name`.
 - Languages written from right to left (Arabic, Hebrew) get `dir="rtl"`;
   the base theme uses logical properties, so the layout mirrors itself.
 
