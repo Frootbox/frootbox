@@ -456,9 +456,12 @@ export class MediaPicker {
                 }
             }
 
-            // The label belongs to the medium and counts everywhere (decision 0251).
+            // The label belongs to the medium and counts everywhere (decision 0251);
+            // the page shows the badge, or no longer, once swapped.
             if (state.ai !== null && medium && state.ai !== (medium.ai ?? 'none') && this.bar.config.mayUpdateMedia) {
-                await this.saveMedium(medium, { ai: state.ai });
+                if (await this.saveMedium(medium, { ai: state.ai }) && this.state) {
+                    this.update({ refresh: true });
+                }
             }
 
             // So does the focus point; the page shows the new cut once swapped (decision 0346).

@@ -373,7 +373,14 @@ test('labels an image made with AI and shows a badge to visitors', async ({ page
     await page.locator('main [data-fb-type="image"]:not([data-fb-part])').click();
     const dialog = page.locator('fb-editor-bar').getByRole('dialog', { name: 'Bild auswählen' });
     await expect(dialog.getByRole('combobox', { name: 'KI', exact: true })).toHaveValue('generated');
-    await dialog.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(page.locator('main .ai-image__badge')).toBeVisible();
+
+    // Changed there, the badge on the page follows without reloading it.
+    await dialog.getByRole('combobox', { name: 'KI', exact: true }).selectOption('none');
+    await dialog.getByRole('button', { name: 'Übernehmen' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('main [data-fb-type="image"]:not([data-fb-part]) img')).toBeVisible();
+    await expect(page.locator('main .ai-image__badge')).toHaveCount(0);
 
     await page.goto(`/cms/pages/${pageId}`);
     expect((await action(page, 'page.unpublish', { id: pageId })).status).toBe(200);
