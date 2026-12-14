@@ -5,7 +5,7 @@ group: text
 keywords: [Columns, Paragraph, Running text, Two columns, Three columns]
 fields:
   eyebrow: { type: headline, label: Eyebrow, optional: true, maxLength: 60, placeholder: "A few words above the heading" }
-  title: { type: headline, label: Heading, optional: true, maxLength: 120, placeholder: "What is this part about?" }
+  title: { type: headline, label: Heading, optional: true, maxLength: 120, placeholder: "What is this part about?", parts: [subline] }
   intro: { type: text, label: Introduction, optional: true, multiline: true, sizes: true, maxLength: 300, placeholder: "A sentence or two below the heading" }
   columns:
     type: list
