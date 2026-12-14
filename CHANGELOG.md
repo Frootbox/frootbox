@@ -29,10 +29,15 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
-- Forms: The block Form has the option Layout with "Text beside the
-  form": a text of the block in a second column, at the end, below the
-  form on narrow room. The form no longer keeps a fixed width of 40rem
-  but takes the width of its column.
+- Core: Templates include partials of an extension by the name of its
+  package, `{% include '@acme/specials/card.twig' %}` from
+  `partials/card.twig`, so the views of a block share markup. A theme
+  overrides them in `overrides/<vendor>/<package>/partials/`.
+- Forms: The block Form has the variant "Text beside the form" with a
+  preview: a text of the block in a second column, at the end, below
+  the form on narrow room. Both variants share the form from the
+  partial `@frootbox/forms/form.twig`. The form no longer keeps a fixed
+  width of 40rem but takes the width of its column.
 - Core: The field type `image` takes `crop: {x, y, width, height}` as
   shares of the original: only this part is shown at this place, the
   medium stays whole. The part is in the signed address of each size
