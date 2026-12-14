@@ -102,8 +102,9 @@ test('adds, moves and sets up blocks on the website', async ({ page, browser }, 
         await expect(picker.getByRole('button', { name: /^Abschnitt/ })).toHaveCount(0);
         await picker.getByRole('button', { name: /^Überschrift Eine/ }).click();
         await ready(page);
+        // The heading itself, not its eyebrow above it, which is a part of the same field (decision 0415).
         const field = section.locator(`[data-fb-area="${area}"][data-fb-name="frootbox/theme-base/Heading"]`)
-            .locator(':scope[data-fb-field], [data-fb-field]').first();
+            .locator(':scope[data-fb-field]:not([data-fb-part]), [data-fb-field]:not([data-fb-part])').first();
         await expect(field).toHaveAttribute('contenteditable', 'plaintext-only');
         await field.click();
         const save = page.waitForResponse((response) => response.url().endsWith('/page.update-field') && response.ok());
