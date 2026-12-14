@@ -174,6 +174,20 @@ export const arrangingStyles = css`
     .block-tools button[disabled] { cursor: default; opacity: 0.4; }
     .block-tools .note { white-space: nowrap; }
 
+    /* Asking before deleting: the question with room, then two buttons with text. */
+    .block-tools.confirming { gap: var(--fb-space-1); padding-inline-start: var(--fb-space-3); }
+
+    .block-tools.confirming .note {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--fb-space-2);
+        margin-inline-end: var(--fb-space-2);
+        font-size: var(--fb-text-sm);
+    }
+
+    .block-tools.confirming .note .icon { color: var(--fb-danger-text); }
+    .block-tools.confirming button.text { padding-inline: var(--fb-space-3); font-size: var(--fb-text-sm); }
+
     dialog.picker { inline-size: min(100% - var(--fb-space-8), var(--fb-size-form)); }
     dialog.picker.grouped { inline-size: min(100% - var(--fb-space-8), var(--fb-size-content)); }
 
@@ -796,9 +810,10 @@ export class Arranging {
             aria-label=${label} title=${label} ?disabled=${disabled || this.busy} @click=${action}>${icon(name)}</button>`;
 
         const content = this.confirming
-            ? html`<span class="note">${labels.removeConfirm.replace('{block}', title)}</span>
-                <button type="button" class="danger solid" ?disabled=${this.busy} @click=${() => this.remove(block)}>${labels.removeYes}</button>
-                <button type="button" @click=${() => this.confirm(false)}>${labels.cancel}</button>`
+            // Cancel comes first and takes the focus, so a second Enter does not delete.
+            ? html`<span class="note">${icon('trash')}${labels.removeConfirm.replace('{block}', title)}</span>
+                <button type="button" class="text" @click=${() => this.confirm(false)}>${labels.cancel}</button>
+                <button type="button" class="text danger solid" ?disabled=${this.busy} @click=${() => this.remove(block)}>${labels.removeYes}</button>`
             : block.hasAttribute('data-fb-fixed')
             // The view of a plugin stays at its place and goes with the plugin of the page (decision 0232);
             // its objects are created right here (decision 0412).
@@ -818,7 +833,7 @@ export class Arranging {
                 ${button('plus', labels.insertBelow, () => this.openPicker(this.targetBelow(block)))}
                 ${button('trash', labels.removeBlock, () => this.confirm(true), false, 'danger')}`;
 
-        return html`<div class="block-tools ${inside ? 'inside' : ''}" role="toolbar"
+        return html`<div class="block-tools ${inside ? 'inside' : ''} ${this.confirming ? 'confirming' : ''}" role="toolbar"
             aria-label=${labels.blockTools.replace('{block}', title)}
             style="inset-block-start: ${top}px; inset-inline-end: ${end}px"
             @keydown=${(event) => this.toolsKey(event, block)}>${content}</div>`;

@@ -292,6 +292,7 @@ export class EditorBar extends LitElement {
         .danger { color: var(--fb-danger-text); }
         .danger:hover { background: var(--fb-danger-bg); }
         .danger.solid { background: var(--fb-danger); color: var(--fb-on-danger); }
+        .danger.solid:hover { background: var(--fb-danger-text); }
 
         [aria-pressed="true"] { background: var(--fb-accent-soft); color: var(--fb-accent-text); }
 

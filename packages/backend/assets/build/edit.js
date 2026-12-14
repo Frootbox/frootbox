@@ -301,6 +301,20 @@ import{a as e,i as t,n,o as r,r as i}from"./chunks/edit-place-Xsl8f87D.js";var a
     .block-tools button[disabled] { cursor: default; opacity: 0.4; }
     .block-tools .note { white-space: nowrap; }
 
+    /* Asking before deleting: the question with room, then two buttons with text. */
+    .block-tools.confirming { gap: var(--fb-space-1); padding-inline-start: var(--fb-space-3); }
+
+    .block-tools.confirming .note {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--fb-space-2);
+        margin-inline-end: var(--fb-space-2);
+        font-size: var(--fb-text-sm);
+    }
+
+    .block-tools.confirming .note .icon { color: var(--fb-danger-text); }
+    .block-tools.confirming button.text { padding-inline: var(--fb-space-3); font-size: var(--fb-text-sm); }
+
     dialog.picker { inline-size: min(100% - var(--fb-space-8), var(--fb-size-form)); }
     dialog.picker.grouped { inline-size: min(100% - var(--fb-space-8), var(--fb-size-content)); }
 
@@ -635,9 +649,9 @@ import{a as e,i as t,n,o as r,r as i}from"./chunks/edit-place-Xsl8f87D.js";var a
     .panel .object-actions .note { flex-basis: 100%; font-size: var(--fb-text-sm); }
     .panel .object-actions button { min-block-size: calc(var(--fb-size-control) * 0.8); padding-inline: var(--fb-space-2); font-size: var(--fb-text-sm); }
 `,Lt=class{constructor(e){this.bar=e,this.block=null,this.entry=null,this.confirming=!1,this.picker=null,this.panel=null,this.blocks=null,this.layouts=null,this.busy=!1,this.onKey=e=>this.key(e),this.onClick=e=>this.click(e)}get labels(){return this.bar.labels}get restoreKey(){return xt+(this.bar.config.page?.id??``)}start(){for(let e of document.querySelectorAll(`${R}, fb-area[data-fb-area]`))e.tabIndex<0&&(e.tabIndex=0);st(),this.holdEmptyLists(),document.addEventListener(`keydown`,this.onKey,!0),document.addEventListener(`click`,this.onClick,!0),this.restore()}holdEmptyLists(){for(let e of document.querySelectorAll(`${R}[data-fb-empty-lists]`)){let t={};try{t=JSON.parse(e.dataset.fbEmptyLists??`{}`)}catch{continue}for(let[n,r]of Object.entries(t)){if(e.querySelector(`:scope > fb-list[data-fb-list="${CSS.escape(n)}"]`))continue;let t=document.createElement(`fb-list`);t.dataset.fbList=n,t.dataset.fbLabel=r,t.dataset.fbHint=this.labels.emptyList.replace(`{list}`,r),t.dataset.fbEmpty=``,t.tabIndex=0,t.setAttribute(`role`,`button`),t.setAttribute(`aria-label`,t.dataset.fbHint),e.append(t)}}}addFirstEntry(e){let t=e.closest(R);return this.change(`page.add-list-entry`,{block:t?.dataset.fbBlock,path:e.dataset.fbList},()=>t?.dataset.fbBlock??null,!1,`${e.dataset.fbList}/0/`)}stop(){document.removeEventListener(`keydown`,this.onKey,!0),document.removeEventListener(`click`,this.onClick,!0)}restore(){let e=jt(this.restoreKey),t=e?.block?document.querySelector(`${R}[data-fb-block="${CSS.escape(e.block)}"]`):null,n=e?.field?.endsWith(`/`)?`^=`:`=`,r=(e?.field?[...(t??document).querySelectorAll(`[data-fb-field${n}"${CSS.escape(e.field)}"]:not([data-fb-site]):not([data-fb-object])`)].find(e=>P(e)===t):null)??t;if(!r)return;let i=r.getBoundingClientRect(),a=this.bar.renderRoot.querySelector(`.bar`)?.getBoundingClientRect().top??innerHeight;(i.bottom<0||i.top>a-Ft)&&r.scrollIntoView({block:`center`}),r.focus({preventScroll:!0}),this.select(r),e.panel&&!r.hasAttribute(`data-fb-missing`)&&this.openPanel(r,e.tab??`content`)}remember(e,t=!1,n=null){Mt(this.restoreKey,{block:e,panel:t,tab:n})}select(e){if(!(e instanceof Element)||e===this.bar||this.picker||this.bar.drag?.active)return;let t=e.closest(R),n=ct(e),r=n&&n.owner===t?n:null;t!==this.block&&(this.block=t,this.confirming=!1,this.bar.requestUpdate()),r?.element!==this.entry?.element&&(this.entry=r,this.bar.requestUpdate(),r&&this.describe().then(()=>this.bar.requestUpdate()))}key(e){let t=e.target instanceof Element?e.target:null;if(!t||t===this.bar)return;if(e.key===`F10`&&e.altKey&&!t.closest(`[data-fb-type="richtext"], [data-fb-type="table"]`)){let n=t.closest(`[data-fb-field]`)??t.closest(`[data-fb-navigation]`);n&&this.bar.hasFieldTools(n)?(e.preventDefault(),this.bar.focusFieldTools(n)):this.reachTools(t)&&e.preventDefault();return}if(t.matches(`fb-list[data-fb-list]`)&&(e.key===`Enter`||e.key===` `)){e.preventDefault(),this.addFirstEntry(t);return}let n=t.matches(`fb-area[data-fb-area]`)?t:null;n&&(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),this.openPicker(this.targetIn(n)))}reachTools(e){let t=e.closest(R),n=ct(e);return n&&n.owner===t?(this.select(e),this.entryReturn=e,this.focusTools(`.entry-tools`),!0):t?(this.select(t),this.focusTools(),!0):!1}click(e){let t=e.target instanceof Element?e.target.closest(`fb-list[data-fb-list]`):null;if(t){e.preventDefault(),this.addFirstEntry(t);return}let n=e.target instanceof Element?e.target.closest(`fb-area[data-fb-area]`):null;n&&(e.preventDefault(),this.openPicker(this.targetIn(n)))}targetIn(e){let t=z(e);return{parent:t?.dataset.fbBlock??null,parentName:t?.dataset.fbName??null,area:e.dataset.fbArea,after:null}}targetAbove(e){return{...this.targetBelow(e),after:null}}targetBelow(e){let t=z(e);return{parent:t?.dataset.fbBlock??null,parentName:t?.dataset.fbName??null,area:e.dataset.fbArea,after:e.dataset.fbBlock}}focusTools(e=`.block-tools`){this.bar.updateComplete.then(()=>this.bar.renderRoot.querySelector(`${e} button:not([disabled])`)?.focus())}tools(){let e=this.block;if(!e?.isConnected||this.panel?.id===e.dataset.fbBlock&&this.panel.busy)return k;let t=e.getBoundingClientRect();if(t.bottom<0||t.top>innerHeight||t.width===0)return k;let n=this.labels,r=t.top<Ft,i=r?Math.max(t.top,0):t.top,a=$e(this.bar,t),o=z(e),s=kt(o,e.dataset.fbArea),c=s.indexOf(e),l=e.dataset.fbTitle??``,u=e.hasAttribute(`data-fb-missing`),d=e.hasAttribute(`data-fb-hidden`),f=(e,t,n,r=!1,i=``)=>E`<button type="button" class=${i}
-            aria-label=${t} title=${t} ?disabled=${r||this.busy} @click=${n}>${F(e)}</button>`,p=this.confirming?E`<span class="note">${n.removeConfirm.replace(`{block}`,l)}</span>
-                <button type="button" class="danger solid" ?disabled=${this.busy} @click=${()=>this.remove(e)}>${n.removeYes}</button>
-                <button type="button" @click=${()=>this.confirm(!1)}>${n.cancel}</button>`:e.hasAttribute(`data-fb-fixed`)?E`${this.pluginOf(e)?.create?f(`plus`,this.pluginOf(e).create,()=>this.createEntry()):k}
+            aria-label=${t} title=${t} ?disabled=${r||this.busy} @click=${n}>${F(e)}</button>`,p=this.confirming?E`<span class="note">${F(`trash`)}${n.removeConfirm.replace(`{block}`,l)}</span>
+                <button type="button" class="text" @click=${()=>this.confirm(!1)}>${n.cancel}</button>
+                <button type="button" class="text danger solid" ?disabled=${this.busy} @click=${()=>this.remove(e)}>${n.removeYes}</button>`:e.hasAttribute(`data-fb-fixed`)?E`${this.pluginOf(e)?.create?f(`plus`,this.pluginOf(e).create,()=>this.createEntry()):k}
                 ${f(`settings`,n.blockSettings,()=>this.openPanel(e))}`:E`
                 <button type="button" class="drag" aria-label=${n.dragBlock} title=${n.dragBlockHint} ?disabled=${this.busy}
                     @pointerdown=${t=>this.startDrag(t,e)} @click=${()=>this.bar.structure?.show(e.dataset.fbBlock)}>${F(`drag`)}</button>
@@ -650,7 +664,7 @@ import{a as e,i as t,n,o as r,r as i}from"./chunks/edit-place-Xsl8f87D.js";var a
                 ${this.bar.config.history?f(`history`,n.blockHistory,()=>this.openHistory(e)):k}
                 ${c===0?f(`insertAbove`,n.insertAbove,()=>this.openPicker(this.targetAbove(e))):k}
                 ${f(`plus`,n.insertBelow,()=>this.openPicker(this.targetBelow(e)))}
-                ${f(`trash`,n.removeBlock,()=>this.confirm(!0),!1,`danger`)}`;return E`<div class="block-tools ${r?`inside`:``}" role="toolbar"
+                ${f(`trash`,n.removeBlock,()=>this.confirm(!0),!1,`danger`)}`;return E`<div class="block-tools ${r?`inside`:``} ${this.confirming?`confirming`:``}" role="toolbar"
             aria-label=${n.blockTools.replace(`{block}`,l)}
             style="inset-block-start: ${i}px; inset-inline-end: ${a}px"
             @keydown=${t=>this.toolsKey(t,e)}>${p}</div>`}listOf(e){let t=(e.owner?this.blocks?.find(t=>t.name===e.owner.dataset.fbName):this.layouts?.find(e=>e.name===this.bar.config.page?.layout))?.fields??[],n=null;for(let r of e.list.split(`/`))/^\d+$/.test(r)||(n=t.find(e=>e.name===r)??null,t=n?.fields??[]);return n}entryTools(){let e=this.entry;if(!e?.element.isConnected||this.picker||this.panel?.busy)return k;let t=e.element.getBoundingClientRect();if(t.bottom<0||t.top>innerHeight||t.width===0)return k;let n=this.labels,r=this.listOf(e),i=r?.label||n.entry.replace(`{number}`,``).trim(),a=String(e.index+1),o=r?.max!=null&&e.count>=r.max,s=(r?.min??0)>=e.count,c=lt(e),l=(e,t,n,r=!1,i=``,a=``)=>E`<button type="button" class=${a}
@@ -2188,6 +2202,7 @@ import{a as e,i as t,n,o as r,r as i}from"./chunks/edit-place-Xsl8f87D.js";var a
         .danger { color: var(--fb-danger-text); }
         .danger:hover { background: var(--fb-danger-bg); }
         .danger.solid { background: var(--fb-danger); color: var(--fb-on-danger); }
+        .danger.solid:hover { background: var(--fb-danger-text); }
 
         [aria-pressed="true"] { background: var(--fb-accent-soft); color: var(--fb-accent-text); }
 
