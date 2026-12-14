@@ -1070,7 +1070,16 @@ file.
 
 In the editing mode the bar has its own dialog for images (`media.js`):
 the library with search and upload, the alternative text for the place
-and "Remove the image". For a video field it has two tabs, "Video" and
+and "Remove the image". "Crop" below the chosen image shows it large
+with `<fb-crop>` (`edit/crop.js`) in place of the two columns: a frame
+with a white border over the image, the rest dimmed in `--fb-backdrop`,
+square handles of `--fb-space-4` at the corners. Dragging the frame
+moves it, a corner changes its size, dragging outside draws a new one;
+the frame is a button whose label tells the part in percent, the arrow
+keys move it by 1 %, with Shift they change its size. A field with a
+ratio keeps the frame in it. "Whole image" takes the part away, "Done"
+or Escape goes back; the preview then dims what lies outside the part.
+The part is a value of the place, saved with "Apply". For a video field it has two tabs, "Video" and
 "Poster image", each with only the media of its kind. For a file field it lists the documents as `.file-tile` (file icon and
 format) and asks for a link text instead of the alternative text.
 
@@ -1321,7 +1330,8 @@ data from the JSON block `#fb-edit-config` in the head.
   "Choose an image" or "Change the image", with a chosen image
   "Alternative text" and "Set the focus point" (only with the right to
   change media, not for SVG), both opening the same dialog there,
-  "Remove the image" (likewise); `headline`, `text`, `richtext`: "Empty
+  "Remove the image" (likewise), "Crop" (not for SVG, opens the
+  dialog at the frame); `headline`, `text`, `richtext`: "Empty
   the field" (only optional fields with a value). In the dialog the
   chosen image becomes `<fb-focus>`, sized by its ratio before it
   loads; the point goes to the medium on "Apply" and the page is

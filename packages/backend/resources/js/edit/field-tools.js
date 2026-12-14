@@ -65,7 +65,7 @@ registerFieldTools('link', (field, bar) => {
 registerFieldTools('image', (field, bar) => {
     const labels = bar.labels;
     const chosen = field.dataset.fbValue !== undefined;
-    // An SVG has no focus point, it is never cut (decision 0346).
+    // An SVG has no focus point, it is never cut (decisions 0346, 0427).
     const svg = field.querySelector('img')?.getAttribute('src')?.split('?')[0].endsWith('.svg') ?? false;
 
     return [
@@ -73,6 +73,8 @@ registerFieldTools('image', (field, bar) => {
         // Shortcuts into the same dialog (decision 0346).
         ...(chosen ? [{ icon: 'alt', label: labels.altHere, run: () => bar.editing?.editImage(field, 'alt') }] : []),
         ...(chosen && !svg && bar.config.mayUpdateMedia ? [{ icon: 'focus', label: labels.setFocusPoint, run: () => bar.editing?.editImage(field, 'focus') }] : []),
+        // The part shown here is a value of the place, no right to change media needed (decision 0427).
+        ...(chosen && !svg ? [{ icon: 'crop', label: labels.cropImage, run: () => bar.editing?.editImage(field, 'crop') }] : []),
         ...(removable(field) ? [{ icon: 'trash', label: labels.removeImage, run: () => bar.editing?.save(field, null), tone: 'danger' }] : []),
     ];
 });

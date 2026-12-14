@@ -380,7 +380,7 @@ test('labels an image made with AI and shows a badge to visitors', async ({ page
     expect((await action(page, 'page.delete', { id: pageId })).status).toBe(200);
 });
 
-test('sets the focus point and the alternative text from the buttons at the image', async ({ page }) => {
+test('sets the focus point, the alternative text and the part from the buttons at the image', async ({ page }) => {
     const name = `fokus-${unique()}`;
     await signIn(page, '/cms/media');
     await page.waitForFunction(() => customElements.get('fb-upload') !== undefined);
@@ -411,10 +411,10 @@ test('sets the focus point and the alternative text from the buttons at the imag
     const bar = page.locator('fb-editor-bar');
     const field = page.locator('main [data-fb-type="image"]:not([data-fb-part])');
 
-    // The label of the image has both as buttons (decision 0346); the image is required, so no remove.
+    // The label of the image has them as buttons (decisions 0346, 0427); the image is required, so no remove.
     await field.hover();
     const tools = bar.getByRole('toolbar', { name: 'Feld Bild' });
-    await expect(tools.getByRole('button')).toHaveCount(3);
+    await expect(tools.getByRole('button')).toHaveCount(4);
     // A tall image near the top carries its label at its lower edge; the keyboard reaches it anyway.
     await field.focus();
     await page.keyboard.press('Alt+F10');
@@ -452,6 +452,57 @@ test('sets the focus point and the alternative text from the buttons at the imag
     await dialog.getByRole('button', { name: 'Übernehmen' }).click();
     expect((await save).request().postDataJSON().value).toMatchObject({ media: id, alt: 'Rösterei von innen' });
     await expect(page.locator('main .base-image img')).toHaveAttribute('alt', 'Rösterei von innen');
+
+    // The last one crops the image at this place only (decision 0427), with the keyboard as well.
+    await field.focus();
+    await page.keyboard.press('Alt+F10');
+
+    for (let step = 0; step < 3; step++) {
+        await page.keyboard.press('ArrowRight');
+    }
+
+    await expect(tools.getByRole('button', { name: 'Zuschneiden' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Ausschnitt: 0 % von links, 0 % von oben, 100 % breit, 100 % hoch' })).toBeFocused();
+
+    for (let step = 0; step < 50; step++) {
+        await page.keyboard.press('Shift+ArrowLeft');
+    }
+
+    for (let step = 0; step < 10; step++) {
+        await page.keyboard.press('ArrowRight');
+    }
+
+    await expect(dialog.getByRole('button', { name: 'Ausschnitt: 10 % von links, 0 % von oben, 50 % breit, 100 % hoch' })).toBeFocused();
+    expect((await (await axeBuilder(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).include('fb-editor-bar').analyze()).violations).toEqual([]);
+    // Escape leaves the frame first, the preview shows the part.
+    await page.keyboard.press('Escape');
+    await expect(dialog.getByRole('button', { name: 'Zuschneiden' })).toBeFocused();
+    await expect(dialog.getByText('Nur an dieser Stelle zugeschnitten')).toBeVisible();
+
+    const cropped = page.waitForResponse((response) => response.url().endsWith('/page.update-field') && response.ok());
+    await dialog.getByRole('button', { name: 'Übernehmen' }).click();
+    expect((await cropped).request().postDataJSON().value).toMatchObject({ media: id, alt: 'Rösterei von innen', crop: { x: 0.1, y: 0, width: 0.5, height: 1 } });
+    const image = page.locator('main .base-image img');
+    await expect(image).toHaveAttribute('src', /-c1000_0_5000_10000-[0-9a-f]{16}\./);
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+
+    // "Whole image" takes the part away again.
+    await field.focus();
+    await page.keyboard.press('Alt+F10');
+
+    for (let step = 0; step < 3; step++) {
+        await page.keyboard.press('ArrowRight');
+    }
+
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Ausschnitt: 10 % von links, 0 % von oben, 50 % breit, 100 % hoch' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await dialog.getByRole('button', { name: 'Ganzes Bild' }).click();
+    const whole = page.waitForResponse((response) => response.url().endsWith('/page.update-field') && response.ok());
+    await dialog.getByRole('button', { name: 'Übernehmen' }).click();
+    expect((await whole).request().postDataJSON().value.crop).toBeUndefined();
+    await expect(image).not.toHaveAttribute('src', /-c[0-9_]+-/);
 
     await page.goto(`/cms/pages/${pageId}`);
     expect((await action(page, 'page.delete', { id: pageId })).status).toBe(200);

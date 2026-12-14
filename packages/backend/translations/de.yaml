@@ -2011,3 +2011,10 @@ Date: Datum
 "What was checked": "Was geprüft wurde"
 "A page that visitors do not see as it is says so: Draft, Pending changes, Scheduled, Locked or Password.": "Eine Seite, die Besucher nicht so sehen, sagt es: Entwurf, Änderungen offen, Geplant, Gesperrt oder Passwort."
 Dropdown: Menü
+Crop: Zuschneiden
+Whole image: Ganzes Bild
+Cropped at this place only, the image in the media library stays whole.: Nur an dieser Stelle zugeschnitten, das Bild in den Medien bleibt ganz.
+Part of the image: Ausschnitt
+'{x} % from the left, {y} % from the top, {width} % wide, {height} % high': '{x} % von links, {y} % von oben, {width} % breit, {height} % hoch'
+'Drag the frame or its corners, or draw a new one. Arrow keys move it, with Shift they change its size. Counts only at this place.': 'Zieh den Rahmen oder seine Ecken, oder zieh einen neuen auf. Die Pfeiltasten verschieben ihn, mit Umschalt ändern sie die Größe. Gilt nur an dieser Stelle.'
+'Drag the frame or its corners, or draw a new one; it keeps the ratio {ratio} of this place. Arrow keys move it, with Shift they change its size. Counts only at this place.': 'Zieh den Rahmen oder seine Ecken, oder zieh einen neuen auf; er behält das Format {ratio} dieser Stelle. Die Pfeiltasten verschieben ihn, mit Umschalt ändern sie die Größe. Gilt nur an dieser Stelle.'

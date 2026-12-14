@@ -29,6 +29,16 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Core: The field type `image` takes `crop: {x, y, width, height}` as
+  shares of the original: only this part is shown at this place, the
+  medium stays whole. The part is in the signed address of each size
+  (`-c<x>_<y>_<width>_<height>`), counts like a smaller image for widths,
+  `ratio` and the focus point, and comes along for the share image of
+  SEO. SVG is always shown whole.
+- Backend: "Crop" in the image dialog and at the label of an image field
+  shows the image large with a frame to drag, resize or draw anew, also
+  with the keyboard; a field with a ratio keeps the frame in it. "Whole
+  image" takes the part away.
 - Rich Text: Paragraphs and headings take an alignment `align` (`start`,
   `center`, `end`), given as an inline `text-align`.
 - Backend: The toolbar of rich text aligns paragraphs and headings left,

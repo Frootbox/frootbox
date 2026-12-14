@@ -2,6 +2,7 @@ import { css, html, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import { DOCUMENT_TYPES, IMAGE_TYPES, VIDEO_TYPES, pickFiles, sendInParts } from '../ui/parts.js';
 import '../ui/focus.js';
+import { initialCrop } from './crop.js';
 import { icon } from './icons.js';
 
 const PER_PAGE = 24;
@@ -31,6 +32,11 @@ const SEARCH_DELAY = 300;
  *
  * Files pasted while the dialog is open, e.g. a screenshot, are uploaded
  * like chosen ones (decision 0421).
+ *
+ * "Crop" shows the chosen image large with a frame (<fb-crop>, decision
+ * 0427): the part goes into the value as {crop: {x, y, width, height}}
+ * and counts only at this place; a field with a ratio keeps the frame in
+ * it. The medium stays whole.
  */
 export class MediaPicker {
     constructor(bar) {
@@ -49,7 +55,7 @@ export class MediaPicker {
      * kind: "image", "video" or "file"; value: the stored value {media, alt?,
      * decorative?, caption?, copyright?}, {media, poster?}, {media, text?} or null; caption:
      * whether the image field has one; focus: "alt", "caption",
-     * "copyright" or "focus" (the focus point, decision 0346) to start there; apply(value) and remove() save, done() gives the focus back;
+     * "copyright", "focus" (the focus point, decision 0346) or "crop" (decision 0427) to start there; apply(value) and remove() save, done() gives the focus back;
      * picked(medium) learns the chosen medium, e.g. its file name for a link (decision 0383);
      * recommended {ratio, width, height} is the size an image should have for the field (decision 0416).
      */
@@ -79,6 +85,9 @@ export class MediaPicker {
             ai: null,
             // The focus point {x, y} of the chosen medium, null while untouched (decision 0346).
             point: null,
+            // The part shown here {x, y, width, height}, null for the whole image (decision 0427).
+            crop: value?.crop ?? null,
+            cropping: false,
             refresh: false,
             query: '',
             items: [],
@@ -101,9 +110,14 @@ export class MediaPicker {
         this.bar.updateComplete.then(async () => {
             this.bar.renderRoot.querySelector('dialog.media')?.showModal();
 
-            // The focus point needs the medium, which comes a moment later.
-            if (focus === 'focus' && this.state?.chosen) {
+            // The focus point and the frame need the medium, which comes a moment later.
+            if (['focus', 'crop'].includes(focus) && this.state?.chosen) {
                 await Promise.all(shown);
+
+                if (focus === 'crop' && this.opened === opened && this.croppable(this.item(this.state.chosen))) {
+                    this.update({ cropping: true });
+                }
+
                 await this.bar.updateComplete;
             }
 
@@ -113,6 +127,7 @@ export class MediaPicker {
 
             const start = !focus || !this.state?.chosen ? null
                 : focus === 'focus' ? 'dialog.media .fb-focus__marker'
+                : focus === 'crop' ? 'dialog.media .fb-crop__frame'
                 : `dialog.media [name="${focus}"]`;
             ((start && this.bar.renderRoot.querySelector(start)) ?? this.bar.renderRoot.querySelector('dialog.media input[type="search"]'))?.focus();
         });
@@ -162,7 +177,9 @@ export class MediaPicker {
     pick(id) {
         const item = this.state.items.find((entry) => entry.id === id);
         const seen = item ? { ...this.state.seen, [id]: item } : this.state.seen;
-        this.update(this.state.tab === 'poster' ? { poster: id, seen } : { chosen: id, seen, ai: null, point: null });
+        // A part belongs to its image (decision 0427): another one starts whole.
+        const crop = id === this.state.chosen ? this.state.crop : null;
+        this.update(this.state.tab === 'poster' ? { poster: id, seen } : { chosen: id, seen, ai: null, point: null, crop, cropping: false });
     }
 
     tab(name) {
@@ -421,6 +438,13 @@ export class MediaPicker {
                 value.caption = state.caption.trim();
             }
 
+            // Only at this place, the medium stays whole (decision 0427).
+            const crop = this.croppable(medium) ? cropValue(state.crop) : null;
+
+            if (crop) {
+                value.crop = crop;
+            }
+
             const copyright = state.copyright.trim();
 
             if (copyright !== '' && copyright !== (medium?.copyright ?? '')) {
@@ -456,6 +480,37 @@ export class MediaPicker {
     /** Whether the focus point of a medium can be set here: an image other than SVG, and the right to change media. */
     focusable(medium) {
         return Boolean(medium && medium.kind === 'image' && medium.type !== 'image/svg+xml' && medium.focus && this.bar.config.mayUpdateMedia);
+    }
+
+    /** Whether an image can be cropped here: any image other than SVG, a part is a value of the place (decision 0427). */
+    croppable(medium) {
+        return Boolean(medium && medium.kind === 'image' && medium.type !== 'image/svg+xml' && medium.width > 0 && medium.height > 0);
+    }
+
+    /** The ratio the field asks for, width through height, null without one. */
+    ratio(state = this.state) {
+        const [width, height] = (state.recommended?.ratio ?? '').split(':').map(Number);
+
+        return width > 0 && height > 0 ? Math.max(0.25, width / height) : null;
+    }
+
+    /** The frame for the crop view: the part, else what the field shows of the image. */
+    frame(state, item) {
+        const ratio = this.ratio(state);
+        const crop = state.crop;
+
+        if (!crop) {
+            return initialCrop(item.width, item.height, ratio, state.point ?? item.focus ?? undefined);
+        }
+
+        if (!ratio) {
+            return crop;
+        }
+
+        // A part of another ratio, e.g. from before the theme changed: the largest one inside it.
+        const inner = initialCrop(crop.width * item.width, crop.height * item.height, ratio);
+
+        return { x: crop.x + inner.x * crop.width, y: crop.y + inner.y * crop.height, width: inner.width * crop.width, height: inner.height * crop.height };
     }
 
     /** Whether a copyright typed here goes to the medium: it has none yet and the user may change it. */
@@ -533,9 +588,13 @@ export class MediaPicker {
         let fit = null;
 
         if (item?.kind === 'image' && item.width > 0 && item.height > 0 && !item.type?.includes('svg')) {
+            // A part counts like a smaller image (decision 0427).
+            const part = cropValue(state.crop);
+            const width = Math.round(item.width * (part?.width ?? 1));
+            const height = Math.round(item.height * (part?.height ?? 1));
             const [w, h] = (recommended.ratio ?? '').split(':').map(Number);
-            const cut = recommended.ratio ? Math.abs(Math.max(0.25, w / h) - item.width / item.height) >= 0.01 : false;
-            const small = item.width < recommended.width || (recommended.height !== null && item.height < recommended.height);
+            const cut = recommended.ratio ? Math.abs(Math.max(0.25, w / h) - width / height) >= 0.01 : false;
+            const small = width < recommended.width || (recommended.height !== null && height < recommended.height);
 
             fit = small ? 'small' : cut ? 'cut' : 'fits';
         }
@@ -577,6 +636,11 @@ export class MediaPicker {
 
         const point = state.point ?? item?.focus;
         const decorative = state.decorative ?? item?.decorative === true;
+        const part = this.croppable(item) ? cropValue(state.crop) : null;
+        // Outside the part of this place the preview is dimmed (decision 0427).
+        const shade = part
+            ? html`<span class="media-shade" aria-hidden="true"><span style=${styleMap({ left: `${part.x * 100}%`, top: `${part.y * 100}%`, width: `${part.width * 100}%`, height: `${part.height * 100}%` })}></span></span>`
+            : nothing;
 
         return html`${this.focusable(item)
                 ? html`<figure class="media-chosen">
@@ -584,10 +648,20 @@ export class MediaPicker {
                         style=${styleMap({ '--ratio': `${item.width} / ${item.height}` })}
                         @fb-focus-change=${(event) => this.update({ point: { x: event.detail.x, y: event.detail.y } })}>
                         <img src=${item.preview} alt="" width=${item.width} height=${item.height} decoding="async">
+                        ${shade}
                     </fb-focus>
                     <figcaption>${item.fileName}</figcaption></figure>
                     <p class="hint">${labels.focusPointHint}</p>`
+                : part
+                ? html`<figure class="media-chosen"><span class="media-part" style=${styleMap({ '--ratio': `${item.width} / ${item.height}` })}>
+                        <img src=${item.preview} alt="" width=${item.width} height=${item.height} decoding="async">${shade}</span>
+                    <figcaption>${item.fileName}</figcaption></figure>`
                 : this.preview(item)}
+            ${this.croppable(item) ? html`<div class="actions start">
+                    <button type="button" class="crop-start" @click=${() => this.startCrop()}>${icon('crop')} ${labels.cropImage}</button>
+                    ${part ? html`<button type="button" @click=${() => this.update({ crop: null })}>${labels.wholeImage}</button>` : nothing}
+                </div>
+                ${part ? html`<p class="hint">${labels.croppedHere}</p>` : nothing}` : nothing}
             ${this.recommendation(state, item)}
             <label>${labels.altHere}
                 <input type="text" name="alt" .value=${decorative ? '' : state.alt} maxlength="500" placeholder=${decorative ? '' : item?.texts?.[this.bar.config.language]?.alt ?? ''} aria-describedby="fb-media-alt-hint"
@@ -609,6 +683,44 @@ export class MediaPicker {
                     ${['none', 'generated', 'edited'].map((value) => html`<option value=${value} ?selected=${(state.ai ?? item?.ai ?? 'none') === value}>${labels[{ none: 'aiNone', generated: 'aiGenerated', edited: 'aiEdited' }[value]]}</option>`)}
                 </select></label>
             <p class="hint" id="fb-media-ai-hint">${labels.aiHint}</p>`;
+    }
+
+    /** Shows the chosen image large with its frame. */
+    async startCrop() {
+        this.update({ cropping: true });
+        await this.bar.updateComplete;
+        this.bar.renderRoot.querySelector('dialog.media .fb-crop__frame')?.focus();
+    }
+
+    /** Back to the columns, with the focus on the button that opened the frame. */
+    async endCrop() {
+        this.update({ cropping: false });
+        await this.bar.updateComplete;
+        this.bar.renderRoot.querySelector('dialog.media .crop-start')?.focus();
+    }
+
+    /** The image large with the frame (decision 0427). */
+    cropView(state) {
+        const labels = this.labels;
+        const item = this.item(state.chosen, state);
+        const frame = this.frame(state, item);
+        const ratio = this.ratio(state);
+
+        return html`<section class="media-crop" aria-labelledby="fb-media-crop">
+            <h3 id="fb-media-crop">${labels.cropImage}</h3>
+            <fb-crop class="fb-crop" .x=${frame.x} .y=${frame.y} .width=${frame.width} .height=${frame.height} .ratio=${ratio}
+                .imageWidth=${item.width} .imageHeight=${item.height} label=${labels.cropFrame} position=${labels.cropPosition}
+                style=${styleMap({ '--ratio': `${item.width} / ${item.height}` })}
+                @fb-crop-change=${(event) => this.update({ crop: { ...event.detail } })}>
+                <img src=${item.preview} alt="" width=${item.width} height=${item.height} decoding="async" draggable="false">
+            </fb-crop>
+            <p class="hint">${ratio ? labels.cropHintRatio.replace('{ratio}', state.recommended.ratio) : labels.cropHint}</p>
+            ${this.recommendation(state, item)}
+            <div class="actions start">
+                <button type="button" @click=${() => this.update({ crop: null })}>${labels.wholeImage}</button>
+                <button type="button" @click=${() => this.endCrop()}>${labels.done}</button>
+            </div>
+        </section>`;
     }
 
     dialog() {
@@ -648,10 +760,10 @@ export class MediaPicker {
             </div>`
             : nothing;
 
-        return html`<dialog class="media" aria-labelledby="fb-media-title" @paste=${(event) => this.paste(event)} @cancel=${(event) => { event.preventDefault(); this.close(); }}>
+        return html`<dialog class="media" aria-labelledby="fb-media-title" @paste=${(event) => this.paste(event)} @cancel=${(event) => { event.preventDefault(); state.cropping ? this.endCrop() : this.close(); }}>
             <form @submit=${(event) => { event.preventDefault(); this.apply(); }}>
                 <h2 id="fb-media-title">${video ? labels.chooseVideo : file ? labels.chooseDocument : labels.chooseImage}</h2>
-                ${tabs}
+                ${state.cropping ? this.cropView(state) : html`${tabs}
                 <div class="media-columns">
                     <section class="media-library" aria-labelledby="fb-media-library">
                         <h3 id="fb-media-library">${labels.mediaLibrary}</h3>
@@ -676,7 +788,7 @@ export class MediaPicker {
                         <h3 id="fb-media-place">${labels.atThisPlace}</h3>
                         ${this.place(state)}
                     </section>
-                </div>
+                </div>`}
                 <div class="actions">
                     ${state.value ? html`<button type="button" class="danger" @click=${() => this.close(state.remove)}>${video ? labels.removeVideo : file ? labels.removeDocument : labels.removeImage}</button>` : nothing}
                     <button type="button" @click=${() => this.close()}>${labels.cancel}</button>
@@ -690,6 +802,25 @@ export class MediaPicker {
 /** Shares to three places, as media.update takes them. */
 function round(share) {
     return Math.round(Math.min(1, Math.max(0, share)) * 1000) / 1000;
+}
+
+/**
+ * The part as the field keeps it: shares to four places, null for the
+ * whole image or a frame of less than a pixel's worth.
+ */
+function cropValue(crop) {
+    if (!crop) {
+        return null;
+    }
+
+    const share = (value) => Math.round(Math.min(1, Math.max(0, value)) * 10000) / 10000;
+    const part = { x: share(crop.x), y: share(crop.y), width: share(crop.width), height: share(crop.height) };
+
+    if (part.width <= 0 || part.height <= 0) {
+        return null;
+    }
+
+    return part.x === 0 && part.y === 0 && part.width === 1 && part.height === 1 ? null : part;
 }
 
 function samePoint(a, b) {
@@ -769,6 +900,96 @@ export const mediaStyles = css`
         outline: var(--fb-size-focus) solid var(--fb-focus);
         outline-offset: var(--fb-size-focus-offset);
     }
+
+    /* The part of this place on the preview (decision 0427): the rest is dimmed. */
+    .media-chosen .media-part {
+        position: relative;
+        display: block;
+        inline-size: min(100%, calc(var(--fb-space-16) * 3 * var(--ratio, 1)));
+        justify-self: center;
+    }
+
+    .media-chosen .media-part img {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+        max-block-size: none;
+        aspect-ratio: var(--ratio, auto);
+        object-fit: fill;
+    }
+
+    /* A layer that clips the dimming, so marker and handles are not cut at the edge. */
+    :is(.media-shade, .fb-crop__shade) {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    :is(.media-shade > span, .fb-crop__hole) {
+        position: absolute;
+        box-shadow: 0 0 0 100vmax var(--fb-backdrop);
+    }
+
+    .media-shade > span { outline: var(--fb-size-border) solid var(--fb-inverse-text); }
+
+    .crop-start .icon { inline-size: var(--fb-space-4); block-size: var(--fb-space-4); }
+
+    /* Cropping (decision 0427): the image as large as the dialog allows, the frame on it. */
+    .media-crop { display: grid; gap: var(--fb-space-3); }
+
+    .media-crop h3 { margin: 0; font-size: var(--fb-text-md); font-weight: var(--fb-weight-bold); }
+
+    .fb-crop {
+        position: relative;
+        display: block;
+        inline-size: min(100%, calc(var(--fb-space-16) * 8 * var(--ratio, 1)));
+        justify-self: center;
+        touch-action: none;
+        cursor: crosshair;
+        user-select: none;
+    }
+
+    .fb-crop img {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+        aspect-ratio: var(--ratio, auto);
+        border-radius: var(--fb-radius-sm);
+        background: var(--fb-surface);
+        pointer-events: none;
+    }
+
+    .fb-crop__frame {
+        position: absolute;
+        min-block-size: 0;
+        padding: 0;
+        border: var(--fb-size-focus) solid var(--fb-inverse-text);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: inset 0 0 0 var(--fb-size-border) var(--fb-inverse-bg);
+        cursor: move;
+    }
+
+    .fb-crop__frame:focus-visible {
+        outline: var(--fb-size-focus) solid var(--fb-focus);
+        outline-offset: var(--fb-size-focus-offset);
+    }
+
+    .fb-crop__handle {
+        position: absolute;
+        inline-size: var(--fb-space-4);
+        block-size: var(--fb-space-4);
+        border: var(--fb-size-border) solid var(--fb-inverse-bg);
+        border-radius: var(--fb-radius-sm);
+        background: var(--fb-inverse-text);
+        translate: -50% -50%;
+    }
+
+    .fb-crop__handle[data-corner="nw"] { top: 0; left: 0; cursor: nwse-resize; }
+    .fb-crop__handle[data-corner="ne"] { top: 0; left: 100%; cursor: nesw-resize; }
+    .fb-crop__handle[data-corner="sw"] { top: 100%; left: 0; cursor: nesw-resize; }
+    .fb-crop__handle[data-corner="se"] { top: 100%; left: 100%; cursor: nwse-resize; }
 
     .media-chosen figcaption {
         overflow: hidden;
