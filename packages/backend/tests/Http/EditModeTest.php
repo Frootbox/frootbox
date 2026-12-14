@@ -15,11 +15,13 @@ use Frootbox\Backend\Security\Csrf;
 use Frootbox\Backend\Tests\Support\BackendTestCase;
 use Frootbox\Backend\View\EditorBar;
 use Frootbox\Core\Action\Context;
+use Frootbox\Core\Ai\Provider;
 use Frootbox\Core\Auth\AuthenticationMiddleware;
 use Frootbox\Core\Cache\PageCache;
 use Frootbox\Core\Config\Environment;
 use Frootbox\Core\Design\UpdateDesign;
 use Frootbox\Core\Extension\Extensions;
+use Frootbox\Core\Extension\Registry;
 use Frootbox\Core\Media\CreateMedium;
 use Frootbox\Core\Media\UpdateMedium;
 use Frootbox\Core\Media\Uploads;
@@ -30,6 +32,7 @@ use Frootbox\Core\Page\PublishPages;
 use Frootbox\Core\Page\UpdatePage;
 use Frootbox\Core\ProjectPaths;
 use Frootbox\Core\Site\UpdateSite;
+use Frootbox\Core\Tests\Fixtures\Ai\FakeAi;
 use Frootbox\Core\Tests\Support\FixtureSite;
 use Frootbox\Core\User\AssignRole;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -300,6 +303,31 @@ final class EditModeTest extends BackendTestCase
         return ['app' => ['url' => 'https://example.org'], 'theme' => 'acme/site', 'languages' => ['de' => ['title' => 'Deutsch']]];
     }
 
+    public function testSaysWhetherTheAiWritesOnlyWhileEditing(): void
+    {
+        // Decision 0430: the buttons of the AI come with ai.status.
+        self::assertTrue($this->bar($this->html($this->page('/ueber-uns')))['ai']);
+        self::assertFalse($this->bar($this->html($this->page('/ueber-uns', false)))['ai'], 'Not asked outside the editing mode.');
+
+        FakeAi::$ready = false;
+        self::assertFalse($this->bar($this->html($this->page('/ueber-uns')))['ai'], 'Not with a provider not set up.');
+        self::assertSame('Mit KI schreiben', $this->bar($this->html($this->page('/ueber-uns')))['labels']['aiWriteField']);
+    }
+
+    public function testWithoutAProviderTheAiWritesNothing(): void
+    {
+        self::assertFalse($this->bar($this->html($this->page('/ueber-uns')))['ai']);
+    }
+
+    protected function register(Registry $registry): void
+    {
+        FakeAi::reset();
+
+        if ('testSaysWhetherTheAiWritesOnlyWhileEditing' === $this->name()) {
+            $registry->forPackage('acme/fake-ai', static fn() => $registry->add(Provider::class, new Provider('acme/fake-ai', 'Fake', FakeAi::class)));
+        }
+    }
+
     public function testSaysWhatTheDesignPageIs(): void
     {
         // Decision 0207: no page to change, but all elements in the draft.
@@ -330,7 +358,7 @@ final class EditModeTest extends BackendTestCase
     }
 
     /**
-     * @return array{editing: bool, marking: bool, csrf: ?string, actions: string, queries: string, language: string, toggle: string, account: string, logout: string, designPage: bool, tokens: string, screens: array{tablet: int, phone: int}, labels: array<string, string|array<string, string>>, page: array<string, mixed>|null, design: array{publish: bool, discard: bool}|null, site: array{draft: bool, publish: bool, discard: bool}|null, media: array{drafts: list<array{id: string, name: string, elsewhere: int}>, publish: bool, discard: bool}|null, history: array{screen: string, names: array{actions: array<string, string>, channels: array<string, string>, statuses: array<string, string>, states: array<string, string>}}|null, navigations: array{list: list<array{name: string, title: string, depth: int, draft: bool, options: list<array<string, mixed>>}>, chain: list<string>, languages: array<string, string>, publish: bool, discard: bool, screen: string}|null}
+     * @return array{editing: bool, marking: bool, ai: bool, csrf: ?string, actions: string, queries: string, language: string, toggle: string, account: string, logout: string, designPage: bool, tokens: string, screens: array{tablet: int, phone: int}, labels: array<string, string|array<string, string>>, page: array<string, mixed>|null, design: array{publish: bool, discard: bool}|null, site: array{draft: bool, publish: bool, discard: bool}|null, media: array{drafts: list<array{id: string, name: string, elsewhere: int}>, publish: bool, discard: bool}|null, history: array{screen: string, names: array{actions: array<string, string>, channels: array<string, string>, statuses: array<string, string>, states: array<string, string>}}|null, navigations: array{list: list<array{name: string, title: string, depth: int, draft: bool, options: list<array<string, mixed>>}>, chain: list<string>, languages: array<string, string>, publish: bool, discard: bool, screen: string}|null}
      */
     private function bar(string $html): array
     {
@@ -338,7 +366,7 @@ final class EditModeTest extends BackendTestCase
         $config = json_decode($match[1], true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($config);
 
-        /** @var array{editing: bool, marking: bool, csrf: ?string, actions: string, queries: string, language: string, toggle: string, account: string, logout: string, designPage: bool, tokens: string, screens: array{tablet: int, phone: int}, labels: array<string, string|array<string, string>>, page: array<string, mixed>|null, design: array{publish: bool, discard: bool}|null, site: array{draft: bool, publish: bool, discard: bool}|null, media: array{drafts: list<array{id: string, name: string, elsewhere: int}>, publish: bool, discard: bool}|null, history: array{screen: string, names: array{actions: array<string, string>, channels: array<string, string>, statuses: array<string, string>, states: array<string, string>}}|null, navigations: array{list: list<array{name: string, title: string, depth: int, draft: bool, options: list<array<string, mixed>>}>, chain: list<string>, languages: array<string, string>, publish: bool, discard: bool, screen: string}|null} $config */
+        /** @var array{editing: bool, marking: bool, ai: bool, csrf: ?string, actions: string, queries: string, language: string, toggle: string, account: string, logout: string, designPage: bool, tokens: string, screens: array{tablet: int, phone: int}, labels: array<string, string|array<string, string>>, page: array<string, mixed>|null, design: array{publish: bool, discard: bool}|null, site: array{draft: bool, publish: bool, discard: bool}|null, media: array{drafts: list<array{id: string, name: string, elsewhere: int}>, publish: bool, discard: bool}|null, history: array{screen: string, names: array{actions: array<string, string>, channels: array<string, string>, statuses: array<string, string>, states: array<string, string>}}|null, navigations: array{list: list<array{name: string, title: string, depth: int, draft: bool, options: list<array<string, mixed>>}>, chain: list<string>, languages: array<string, string>, publish: bool, discard: bool, screen: string}|null} $config */
         return $config;
     }
 

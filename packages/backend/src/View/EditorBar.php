@@ -15,6 +15,7 @@ use Frootbox\Backend\Http\Pages\PageTree;
 use Frootbox\Backend\Security\Csrf;
 use Frootbox\Core\Action\AccessDeniedException;
 use Frootbox\Core\Action\Runner;
+use Frootbox\Core\Ai\ShowAiStatus;
 use Frootbox\Core\Asset\PublicAssets;
 use Frootbox\Core\Component\Option;
 use Frootbox\Core\Config\Config;
@@ -141,6 +142,8 @@ final readonly class EditorBar
             'mayUpdateMedia' => $this->permissions->can('media.update'),
             // Raw HTML needs a permission of its own, everywhere or in the branch of this page (decision 0403).
             'mayEditHtml' => $this->restricted->may(HtmlType::PERMISSION, $id),
+            // Whether the AI is there for the person, asked only while editing (decision 0430).
+            'ai' => $this->mode->active() && $this->ai(),
             'site' => $this->site(),
             // The navigations of the theme, changed on the website (decision 0349).
             'navigations' => $this->navigations($event->head->language),
@@ -180,6 +183,19 @@ final readonly class EditorBar
         }
 
         $event->head->add('<script type="module" src="' . Html::escape($this->public->versioned(self::SCRIPT)) . '"></script>');
+    }
+
+    /**
+     * Whether the AI writes for the person: a provider set up, the
+     * permission ai.use and the limit not reached (decision 0296).
+     */
+    private function ai(): bool
+    {
+        try {
+            return $this->runner->ask(new ShowAiStatus())->available;
+        } catch (AccessDeniedException) {
+            return false;
+        }
     }
 
     /**
@@ -819,6 +835,31 @@ final readonly class EditorBar
             'cropHint' => $t('Drag the frame or its corners, or draw a new one. Arrow keys move it, with Shift they change its size. Counts only at this place.'),
             'cropHintRatio' => $t('Drag the frame or its corners, or draw a new one; it keeps the ratio {ratio} of this place. Arrow keys move it, with Shift they change its size. Counts only at this place.'),
             'clearField' => $t('Empty the field'),
+            // Writing with the AI (decision 0430).
+            'aiWriteField' => $t('Write with AI'),
+            'aiWriteAt' => $t('Write with AI: {field}'),
+            'aiCurrent' => $t('So far'),
+            'aiSuggestion' => $t('Suggestion'),
+            'aiEmptyField' => $t('The field is empty.'),
+            'aiWriting' => $t('The AI is writing …'),
+            'aiDiscard' => $t('Discard'),
+            'aiAgain' => $t('Again'),
+            'aiApply' => $t('Apply'),
+            'aiTasks' => $t('What the AI should do'),
+            'aiRephrase' => $t('Rephrase'),
+            'aiShorten' => $t('Shorten'),
+            'aiExpand' => $t('Expand'),
+            'aiCorrect' => $t('Correct'),
+            'aiTranslateFrom' => $t('Translate from'),
+            'aiTranslate' => $t('Translate'),
+            'aiInstruction' => $t('What should change?'),
+            'aiInstructionEmpty' => $t('Notes on what the field should say'),
+            'aiInstructionExample' => $t('For example: friendlier, name the opening hours'),
+            'aiWrite' => $t('Write'),
+            'aiCostHint' => $t('Every suggestion costs, also one you discard. Nothing is saved until you apply it.'),
+            'aiAltText' => $t('Suggestion of the AI'),
+            'aiSnippet' => $t('Title and description by the AI'),
+            'aiSnippetDone' => $t('Suggested by the AI. Save to keep them.'),
             'eyebrow' => $t('Eyebrow'),
             'subline' => $t('Subline'),
             'textSize' => $t('Text size'),

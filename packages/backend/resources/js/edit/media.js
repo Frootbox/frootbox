@@ -4,6 +4,7 @@ import { DOCUMENT_TYPES, IMAGE_TYPES, VIDEO_TYPES, pickFiles, sendInParts } from
 import '../ui/focus.js';
 import { initialCrop } from './crop.js';
 import { icon } from './icons.js';
+import { suggest } from './writing.js';
 
 const PER_PAGE = 24;
 const SEARCH_DELAY = 300;
@@ -98,6 +99,9 @@ export class MediaPicker {
             question: null,
             replaced: false,
             applying: false,
+            // The AI writes the alternative text (decision 0430).
+            describing: false,
+            describeError: null,
             problems: [],
             notices: [],
         };
@@ -485,6 +489,37 @@ export class MediaPicker {
         return Boolean(medium && medium.kind === 'image' && medium.type !== 'image/svg+xml' && medium.focus && this.bar.config.mayUpdateMedia);
     }
 
+    /** Whether the AI may suggest an alternative text: a raster image, with the AI there (decisions 0296, 0430). */
+    describable(medium) {
+        return Boolean(this.bar.config.ai && medium && medium.kind === 'image' && medium.type !== 'image/svg+xml');
+    }
+
+    /**
+     * Fills the alternative text of this place with a suggestion of the
+     * AI (decision 0430); "Apply" saves it like a typed one.
+     */
+    async describe(medium) {
+        const opened = this.opened;
+        this.update({ describing: true, describeError: null });
+        const result = await suggest(this.bar, 'ai.alt-text', {
+            id: medium.id,
+            language: this.bar.config.language,
+            ...(this.bar.config.page?.id ? { page: this.bar.config.page.id } : {}),
+        });
+
+        // The dialog closed or opened anew meanwhile.
+        if (!this.state || opened !== this.opened) {
+            return;
+        }
+
+        this.update(result.ok ? { describing: false, alt: result.data.text } : { describing: false, describeError: result.error });
+
+        if (result.ok) {
+            await this.bar.updateComplete;
+            this.bar.renderRoot.querySelector('dialog.media input[name="alt"]')?.focus();
+        }
+    }
+
     /** Whether an image can be cropped here: any image other than SVG, a part is a value of the place (decision 0427). */
     croppable(medium) {
         return Boolean(medium && medium.kind === 'image' && medium.type !== 'image/svg+xml' && medium.width > 0 && medium.height > 0);
@@ -670,6 +705,11 @@ export class MediaPicker {
                 <input type="text" name="alt" .value=${decorative ? '' : state.alt} maxlength="500" placeholder=${decorative ? '' : item?.texts?.[this.bar.config.language]?.alt ?? ''} aria-describedby="fb-media-alt-hint"
                     ?disabled=${decorative} @input=${(event) => this.update({ alt: event.target.value })}></label>
             <p class="hint" id="fb-media-alt-hint">${labels.altHereHint}</p>
+            ${this.describable(item) && !decorative ? html`<div class="actions start alt-ai">
+                <button type="button" ?disabled=${state.describing} @click=${() => this.describe(item)}>${icon('sparkles')} ${labels.aiAltText}</button>
+                <p class="hint" role="status">${state.describing ? labels.aiWriting : ''}</p>
+            </div>
+            ${state.describeError ? html`<p class="writing-error" role="alert">${icon('warning')}<span>${state.describeError}</span></p>` : nothing}` : nothing}
             <label class="check"><input type="checkbox" name="decorative" .checked=${decorative} aria-describedby="fb-media-decorative-hint"
                 @change=${(event) => this.update({ decorative: event.target.checked })}>${labels.decorative}</label>
             <p class="hint" id="fb-media-decorative-hint">${labels.decorativeHint}</p>

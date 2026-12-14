@@ -10,6 +10,7 @@ import { fromStart } from './edges.js';
 import { inputWithIds } from './entries.js';
 import { icon } from './icons.js';
 import { IconPicker, iconPickerStyles } from './icon-picker.js';
+import { Writing, writingStyles } from './writing.js';
 import { MediaPicker, mediaStyles } from './media.js';
 import { OutlinePanel, outlineStyles } from './outline.js';
 import { StructurePanel, structureStyles } from './structure.js';
@@ -811,7 +812,7 @@ export class EditorBar extends LitElement {
         @media (prefers-reduced-motion: reduce) {
             * { transition: none !important; animation: none !important; }
         }
-    `, arrangingStyles, mediaStyles, iconPickerStyles, designStyles, shareStyles, commentStyles, outlineStyles, structureStyles, elementsStyles, draggingStyles, previewStyles, pageStyles, navigationStyles];
+    `, arrangingStyles, mediaStyles, iconPickerStyles, designStyles, shareStyles, commentStyles, outlineStyles, structureStyles, elementsStyles, draggingStyles, previewStyles, pageStyles, navigationStyles, writingStyles];
 
     constructor() {
         super();
@@ -860,6 +861,8 @@ export class EditorBar extends LitElement {
         this.arranging = null;
         this.media = new MediaPicker(this);
         this.icons = new IconPicker(this);
+        // Writing at a field with the AI (decision 0430).
+        this.writing = new Writing(this);
         this.design = new DesignPanel(this);
         this.share = new SharePreview(this);
         this.comments = new CommentsPanel(this);
@@ -1060,7 +1063,7 @@ export class EditorBar extends LitElement {
             return this.preview.view();
         }
 
-        return html`${this.outlines()}${this.config.editing ? this.comments.pins() : nothing}${this.comments.pickHint()}${arranging?.tools() ?? nothing}${arranging?.entryTools() ?? nothing}${this.toolbarView()}${arranging?.panelView() ?? nothing}${this.design.view()}${this.pagePanel.view()}${this.navigationPanel.view()}${this.comments.view()}${this.outline.view()}${this.structure.view()}${this.elements.view()}${this.collapsed ? this.round() : this.bar()}${arranging?.pickerDialog() ?? nothing}${this.linkDialog()}${this.htmlDialog()}${this.embedDialog()}${this.media.dialog()}${this.icons.dialog()}${this.share.dialog()}${this.drag.view()}`;
+        return html`${this.outlines()}${this.config.editing ? this.comments.pins() : nothing}${this.comments.pickHint()}${arranging?.tools() ?? nothing}${arranging?.entryTools() ?? nothing}${this.toolbarView()}${arranging?.panelView() ?? nothing}${this.design.view()}${this.pagePanel.view()}${this.navigationPanel.view()}${this.comments.view()}${this.outline.view()}${this.structure.view()}${this.elements.view()}${this.collapsed ? this.round() : this.bar()}${arranging?.pickerDialog() ?? nothing}${this.linkDialog()}${this.htmlDialog()}${this.embedDialog()}${this.media.dialog()}${this.icons.dialog()}${this.writing.dialog()}${this.share.dialog()}${this.drag.view()}`;
     }
 
     round() {

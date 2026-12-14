@@ -15,6 +15,10 @@ the draft. If a change cannot be saved, for example without a
 connection, this browser keeps it. The next time you open the page,
 the status offers it again: **Save them now** or **Discard**.
 
+With the AI set up, a headline or text has the button **Write with AI**
+on its label: the AI suggests a text, and you apply it or not. More
+under **AI**.
+
 The block **HTML** shows raw HTML exactly as entered, e.g. a privacy
 policy from a generator or the embed code of a service. A click on it
 opens a text area. Scripts in it run for every visitor, so only people

@@ -23,6 +23,23 @@ Admins dürfen die KI nutzen. Für andere Rollen ergänze unter **Rollen**
 das Recht `ai.use`. Die KI handelt mit den Rechten der Person, die sie
 fragt: Sie kann nichts ändern, was diese Person nicht ändern könnte.
 
+## Im Bearbeitungsmodus
+
+Ist die KI für Dich da, findest Du sie an drei Stellen. Sie schlägt nur
+vor, gespeichert wird erst, wenn Du übernimmst.
+
+- **Mit KI schreiben** am Reiter einer Überschrift, eines Texts oder
+  eines Rich Texts der Seite: Umformulieren, Kürzen, Ausführlicher,
+  Korrigieren, **Übersetzen aus** einer anderen Sprache der Seite oder
+  eine eigene Anweisung, bei einem leeren Feld Stichworte. Der Vorschlag
+  steht neben dem bisherigen Text, mit **Übernehmen**, **Noch einmal**
+  und **Verwerfen**. Übernehmen lässt sich rückgängig machen wie jede
+  Eingabe.
+- **Vorschlag der KI** unter dem Alternativtext im Bilddialog: Die KI
+  sieht eine verkleinerte Fassung des Bilds.
+- **Titel und Beschreibung von der KI** im Panel **Seite**: aus dem Text
+  des Entwurfs, **Speichern** behält sie.
+
 ## Kosten
 
 Jede Anfrage zählt mit ihren Tokens und den Preisen ihres Modells, nach

@@ -91,10 +91,18 @@ the feature named below.
 
 A rich text goes to the model as HTML and comes back as a document of
 the field: only what the field allows passes, a suggestion that does not
-fit is refused with `422`. Each request carries the name of the website,
+fit is refused with `422`. Its `text` is the HTML the field gives out
+for that document, safe to show, never the answer of the model itself. Each request carries the name of the website,
 the title of the page, the language and the field with its limits, never
 more of the website than the feature needs. Every attempt costs, also
 one that is not taken.
+
+In the editing mode the editor bar offers all three when `ai.status`
+says the AI is there for the person: **Write with AI** on the label of
+a headline, text or rich text of the page, a suggestion for the
+alternative text of this place in the image dialog, and the texts for
+search engines in the panel **Page**. They fill a field or show the
+suggestion; the person saves it.
 
 ```bash
 curl -X POST https://example.org/api/v1/ai.field-write \

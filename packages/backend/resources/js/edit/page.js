@@ -4,6 +4,7 @@
 
 import { css, html, nothing } from 'lit';
 import { icon } from './icons.js';
+import { suggest } from './writing.js';
 
 /** The hash that opens the panel after loading, e.g. at a new address. */
 export const PAGE_HASH = '#fb-page';
@@ -91,6 +92,26 @@ export class PagePanel {
             this.state = null;
             this.bar.requestUpdate();
         }
+    }
+
+    /**
+     * Fills the title and description for search engines with a
+     * suggestion of the AI from the draft (decision 0430); "Save" takes
+     * them like typed ones.
+     */
+    async snippet() {
+        const state = this.state;
+        this.update({ snippet: true, snippetError: null, snippetDone: false });
+        await this.bar.editing?.flushAll();
+        const result = await suggest(this.bar, 'ai.page-snippet', { id: this.bar.config.page.id, language: this.language });
+
+        if (this.state?.details !== state.details) {
+            return;
+        }
+
+        this.update(result.ok
+            ? { snippet: false, snippetDone: true, values: { ...this.state.values, seoTitle: result.data.title, description: result.data.description } }
+            : { snippet: false, snippetError: result.error });
     }
 
     update(changes) {
@@ -294,6 +315,11 @@ export class PagePanel {
                     : this.field('slug', labels.pageAddress, { hint: labels.pageAddressHint, prefix: language?.prefix, dir: 'ltr' })}
                 ${this.field('seoTitle', labels.pageSeoTitle, { hint: labels.pageSeoTitleHint, placeholder, maxlength: 120, lang, dir })}
                 ${this.field('description', labels.pageDescription, { hint: labels.pageDescriptionHint, multiline: true, maxlength: 300, lang, dir })}
+                ${settings.editable && this.bar.config.ai ? html`<div class="page-ai">
+                    <button type="button" ?disabled=${this.state.busy || this.state.snippet} @click=${() => this.snippet()}>${icon('sparkles')}${labels.aiSnippet}</button>
+                    <p class="hint" role="status">${this.state.snippet ? labels.aiWriting : this.state.snippetDone ? labels.aiSnippetDone : ''}</p>
+                    ${this.state.snippetError ? html`<p class="error" role="alert">${icon('warning')}<span>${this.state.snippetError}</span></p>` : nothing}
+                </div>` : nothing}
             </fieldset>
             ${settings.editable ? html`<div class="page-actions">
                 <button type="submit" class="primary" ?disabled=${this.state.busy}>${labels.pageSave}</button>
@@ -414,7 +440,9 @@ export const pageStyles = css`
 
     .panel [aria-invalid="true"], .panel .prefixed:has([aria-invalid="true"]) { border-color: var(--fb-danger); }
 
-    .panel .page-field .error {
+    .panel .page-ai { display: grid; justify-items: start; gap: var(--fb-space-1); }
+
+    .panel :is(.page-field, .page-ai) .error {
         display: flex;
         gap: var(--fb-space-2);
         margin: 0;
@@ -423,7 +451,7 @@ export const pageStyles = css`
         line-height: var(--fb-leading-snug);
     }
 
-    .panel .page-field .error svg { flex: none; margin-block-start: var(--fb-space-0); }
+    .panel :is(.page-field, .page-ai) .error svg { flex: none; margin-block-start: var(--fb-space-0); }
 
     .panel .page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--fb-space-3); }
 

@@ -29,6 +29,18 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Backend: Writing with the AI in the editing mode. **Write with AI** on
+  the label of a headline, text or rich text of a page opens a dialog
+  with the text so far, rephrase, shorten, expand, correct, a
+  translation from another language of the page and an own instruction;
+  the suggestion stands beside the text with Apply, Again and Discard,
+  and applying saves like an own input. The image dialog suggests the
+  alternative text of the place, the panel Page the title and
+  description for search engines. All of it shows only when `ai.status`
+  says the AI is there for the person.
+- Core: The `text` of a suggestion of `ai.field-write` for a rich text
+  is the HTML of the checked document, no longer the answer of the
+  model.
 - Core: Templates include partials of an extension by the name of its
   package, `{% include '@acme/specials/card.twig' %}` from
   `partials/card.twig`, so the views of a block share markup. A theme

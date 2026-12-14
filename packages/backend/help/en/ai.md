@@ -24,6 +24,21 @@ Admins may use the AI. For other roles, add the permission `ai.use`
 under **Roles**. The AI acts with the rights of the person who asks: it
 cannot change what that person could not change.
 
+## In the editing mode
+
+When the AI is there for you, you find it in three places. It only
+suggests; nothing is saved until you apply it.
+
+- **Write with AI** on the label of a headline, text or rich text of the
+  page: rephrase, shorten, expand, correct, **Translate from** another
+  language of the page, or an own instruction, notes for an empty
+  field. The suggestion stands beside the text so far, with **Apply**,
+  **Again** and **Discard**. Applying can be undone like any input.
+- **Suggestion of the AI** below the alternative text in the image
+  dialog: the AI sees a smaller copy of the image.
+- **Title and description by the AI** in the panel **Page**: from the
+  text of the draft; **Save** keeps them.
+
 ## Costs
 
 Each request counts with its tokens and the prices of its model, by

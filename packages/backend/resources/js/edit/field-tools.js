@@ -13,6 +13,8 @@
  * Clicking the field still edits it; the buttons are further ways.
  */
 
+import { writable } from './writing.js';
+
 const FACTORIES = new Map();
 
 export function registerFieldTools(type, factory) {
@@ -97,10 +99,12 @@ registerFieldTools('text', (field, bar) => {
 });
 
 // Texts empty an optional field with a value (decision 0346); rich text has its toolbar besides.
+// The AI writes a text of the page when it is there for the person (decision 0430).
 for (const type of ['headline', 'text', 'richtext']) {
-    registerFieldTools(type, (field, bar) => (removable(field)
-        ? [{ icon: 'eraser', label: bar.labels.clearField, run: () => bar.editing?.clear(field), tone: 'danger' }]
-        : []));
+    registerFieldTools(type, (field, bar) => [
+        ...(writable(field, bar) ? [{ icon: 'sparkles', label: bar.labels.aiWriteField, run: () => bar.writing?.open(field) }] : []),
+        ...(removable(field) ? [{ icon: 'eraser', label: bar.labels.clearField, run: () => bar.editing?.clear(field), tone: 'danger' }] : []),
+    ]);
 }
 
 registerFieldTools('video', (field, bar) => {

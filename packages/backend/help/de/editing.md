@@ -13,6 +13,10 @@ sich eine Änderung nicht speichern, etwa ohne Verbindung, behält sie
 dieser Browser. Beim nächsten Öffnen der Seite bietet der Status sie
 wieder an: **Jetzt speichern** oder **Verwerfen**.
 
+Ist die KI eingerichtet, hat eine Überschrift oder ein Text am Reiter
+den Knopf **Mit KI schreiben**: Die KI schlägt einen Text vor, Du
+übernimmst ihn oder nicht. Mehr dazu unter **KI**.
+
 Der Block **HTML** zeigt rohes HTML genau so, wie es eingegeben wurde,
 etwa eine Datenschutzerklärung aus einem Generator oder den
 Einbettungscode eines Dienstes. Ein Klick darauf öffnet ein Textfeld.
