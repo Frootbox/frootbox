@@ -29,6 +29,10 @@ backend's own templates, styles and scripts are not part of it.
 
 ### Added
 
+- Rich Text: Paragraphs and headings take an alignment `align` (`start`,
+  `center`, `end`), given as an inline `text-align`.
+- Backend: The toolbar of rich text aligns paragraphs and headings left,
+  centered or right; pressed again, they follow the design.
 - Theme Base: The gallery has a variant "Images at the end": the heading
   and text at the start, the images in a column beside them, with the
   same large view. The text of the gallery is now labelled "Text".

@@ -106,12 +106,13 @@ const RankedHeading = Heading.extend({
                 }
             }
 
-            // Another rank, direction or level makes a new element.
+            // Another rank, direction, alignment or level makes a new element.
             return {
                 dom,
                 contentDOM: dom,
                 update: (updated, next) => updated.type === node.type && rankOf(updated, this.options.levels) === rank
-                    && updated.attrs.dir === node.attrs.dir && (levelOf(next) ?? level) === level,
+                    && updated.attrs.dir === node.attrs.dir && updated.attrs.align === node.attrs.align
+                    && (levelOf(next) ?? level) === level,
             };
         };
     },
@@ -181,6 +182,48 @@ const BlockDirection = Extension.create({
                 tr.doc.nodesBetween(from, to, (node, pos) => {
                     if (DIRECTIONAL.includes(node.type.name)) {
                         tr.setNodeMarkup(pos, undefined, { ...node.attrs, dir: back ? null : other });
+                    }
+                });
+
+                return true;
+            },
+        };
+    },
+});
+
+/** Alignments by start and end, so they follow the direction of the text. */
+export const ALIGNMENTS = ['start', 'center', 'end'];
+
+/**
+ * An optional "align" on paragraphs and headings where it differs from
+ * the design: start, center or end, as an inline style like the server
+ * gives it (decision 0426).
+ */
+const TextAlignment = Extension.create({
+    name: 'textAlignment',
+
+    addGlobalAttributes() {
+        return [{
+            types: ['paragraph', 'heading'],
+            attributes: {
+                align: {
+                    default: null,
+                    parseHTML: (element) => (ALIGNMENTS.includes(element.style.textAlign) ? element.style.textAlign : null),
+                    renderHTML: (attributes) => (attributes.align ? { style: `text-align: ${attributes.align}` } : {}),
+                },
+            },
+        }];
+    },
+
+    addCommands() {
+        return {
+            // Paragraphs and headings in the selection aligned, or back to the design.
+            setTextAlignment: (align) => ({ state, tr }) => {
+                const { from, to } = state.selection;
+
+                tr.doc.nodesBetween(from, to, (node, pos) => {
+                    if (['paragraph', 'heading'].includes(node.type.name)) {
+                        tr.setNodeMarkup(pos, undefined, { ...node.attrs, align: ALIGNMENTS.includes(align) ? align : null });
                     }
                 });
 
@@ -336,6 +379,7 @@ export function createEditor(element, value, { update, selection, blur }) {
             // Strg+Alt+1 to 3 and "# " to "### " give the ranks, Strg+Alt+0 text.
             ...ranks.length > 0 ? [RankedHeading.configure({ levels: ranks, flow })] : [],
             BlockDirection,
+            TextAlignment,
             ...sizes.length > 0 ? [TextSize.configure({ sizes })] : [],
         ],
         editorProps: {

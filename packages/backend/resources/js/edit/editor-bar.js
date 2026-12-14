@@ -62,6 +62,36 @@ function textSizeOf(editor) {
     return parent.type.name === 'paragraph' ? parent.attrs.size ?? null : null;
 }
 
+/** The alignment of the paragraph or heading at the cursor (decision 0426), null as designed. */
+function alignmentOf(editor) {
+    const { parent } = editor.state.selection.$from;
+
+    return ['paragraph', 'heading'].includes(parent.type.name) ? parent.attrs.align ?? null : null;
+}
+
+/**
+ * Left, centered and right as the editor sees them: start and end by the
+ * direction of the text at the cursor, so the icons fit what happens.
+ */
+function alignmentButtons(editor, labels, run) {
+    if (!editor.commands.setTextAlignment) {
+        return [];
+    }
+
+    const { node, offset } = editor.view.domAtPos(editor.state.selection.from);
+    const element = node.nodeType === Node.ELEMENT_NODE ? node.childNodes[offset] ?? node : node.parentElement;
+    const rtl = getComputedStyle(element instanceof Element ? element : editor.view.dom).direction === 'rtl';
+    const current = alignmentOf(editor);
+    // Pressed again, the text goes back to the alignment of the design.
+    const button = (name, align, label) => [name, () => current === align, label, () => run((chain) => chain.setTextAlignment(current === align ? null : align))];
+
+    return [
+        button('alignLeft', rtl ? 'end' : 'start', labels.alignLeft),
+        button('alignCenter', 'center', labels.alignCenter),
+        button('alignRight', rtl ? 'start' : 'end', labels.alignRight),
+    ];
+}
+
 /** What the bar marks: fields, blocks and empty areas (decision 0119). */
 const MARKED = '[data-fb-field], [data-fb-block], fb-area[data-fb-area], fb-list[data-fb-list]';
 
@@ -1953,7 +1983,9 @@ export class EditorBar extends LitElement {
         const coords = editor.view.coordsAtPos(editor.state.selection.from);
         const below = coords.top < 64;
         const top = below ? coords.bottom : coords.top;
-        const left = Math.max(8, Math.min(fromStart(this, coords.left), this.clientWidth - 320));
+        // Kept inside the window by the width it had last time, 320 before it ever showed.
+        const width = this.renderRoot.querySelector('.toolbar')?.offsetWidth || 320;
+        const left = Math.max(8, Math.min(fromStart(this, coords.left), this.clientWidth - width - 8));
         const run = (command) => command(editor.chain().focus()).run();
         const has = (type) => Boolean(editor.schema.nodes[type] ?? editor.schema.marks[type]);
         const table = has('table') ? tableHeaders(editor) : null;
@@ -1964,6 +1996,7 @@ export class EditorBar extends LitElement {
             ['ordered', 'orderedList', labels.orderedList, () => run((chain) => chain.toggleOrderedList())],
             ['quote', 'blockquote', labels.quote, () => run((chain) => chain.toggleBlockquote())],
             ['link', 'link', labels.link, () => this.richLink(editor)],
+            ...alignmentButtons(editor, labels, run),
             // For a paragraph in another language, e.g. English in Arabic (decision 0133).
             ...editor.commands.toggleBlockDirection ? [['direction', () => otherDirection(editor), labels.otherDirection, () => run((chain) => chain.toggleBlockDirection())]] : [],
             // The heads of a table (decision 0187).

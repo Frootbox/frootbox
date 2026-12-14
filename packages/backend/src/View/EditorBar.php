@@ -630,6 +630,10 @@ final readonly class EditorBar
             'orderedList' => $t('Numbered list'),
             'quote' => $t('Quote'),
             'otherDirection' => $t('Other writing direction'),
+            // Alignment of paragraphs and headings (decision 0426).
+            'alignLeft' => $t('Align left'),
+            'alignCenter' => $t('Align centered'),
+            'alignRight' => $t('Align right'),
             'headerRow' => $t('Header row'),
             'headerColumn' => $t('Header column'),
             'rowsAndColumns' => $t('Rows and columns'),
