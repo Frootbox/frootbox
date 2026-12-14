@@ -17,6 +17,7 @@ options:
     label: Space between the images
     choices: { small: Small, medium: Medium, large: Large }
     default: small
+  enlarge: { type: boolean, label: Show larger on click, default: true }
 #}
 <base-gallery class="base-gallery base-gallery--{{ options.shape }} base-gallery--gap-{{ options.gap }} thumb-{{ options.size }}">
   {{ heading('title', 0, {class: 'base-gallery__title'}) }}
@@ -31,7 +32,8 @@ options:
       </li>
     {% endfor %}
   </ul>
-  {# Opened by gallery.js; without it the images stay in the grid. #}
+  {# Opened by gallery.js; without it, or with the option off, the images stay in the grid. #}
+  {% if options.enlarge %}
   <dialog class="base-gallery__dialog" aria-label="{{ t('Images') }}" data-larger="{{ t('Show larger') }}">
     <div class="base-gallery__stage"></div>
     <p class="base-gallery__count"></p>
@@ -45,4 +47,5 @@ options:
       <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </dialog>
+  {% endif %}
 </base-gallery>
